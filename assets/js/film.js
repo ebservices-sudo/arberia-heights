@@ -19,8 +19,8 @@
   var copy = $('#film-copy'), hint = $('#film-hint'), bar = $('#film-bar'), ring = $('#film-ring'), floors = $('#film-floors'), fallback = $('.film-fallback');
   var bands = $$('.film-bands .band').map(function (el) {
     var t = el.querySelector('.band-t'), words = t.textContent.trim().split(/\s+/);
-    t.setAttribute('aria-label', t.textContent.trim());
-    t.innerHTML = words.map(function (w) { return '<span class="w" aria-hidden="true"><span>' + w + '</span></span>'; }).join(' ');
+    var full = t.textContent.trim().replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; });
+    t.innerHTML = '<span class="sr">' + full + '</span>' + words.map(function (w) { return '<span class="w" aria-hidden="true"><span>' + w + '</span></span>'; }).join(' ');
     return { el: el, a: +el.dataset.a, b: +el.dataset.b, op: -1, k: -1, words: Array.prototype.slice.call(t.querySelectorAll('.w > span')) };
   });
 

@@ -564,3 +564,5 @@ figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; }
 .proc-steps.paused li button::after { animation-play-state: paused; }
 
 .int-3d { display: inline-block; margin-top: 10px; color: var(--text); }
+
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
