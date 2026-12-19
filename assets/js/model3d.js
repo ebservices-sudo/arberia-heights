@@ -12,7 +12,7 @@ import { GTAOPass } from '../vendor/GTAOPass.js';
 import { OutputPass } from '../vendor/OutputPass.js';
 
 const P = window.Plans;
-const WALL_H = 2.45, DOOR_H = 2.1, SILL = 0.85, HEAD = 2.3, EPS = 0.02;
+const WALL_H = 2.5, CUT_H = 1.15, DOOR_H = 2.1, SILL = 0.85, HEAD = 2.3, EPS = 0.02;
 const r2 = v => Math.round(v * 100) / 100;
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const easeOut = t => 1 - Math.pow(1 - t, 3);
@@ -234,63 +234,71 @@ export function mount(container, layout, unitNo, opts = {}) {
   unit.open.forEach(d => ops.push({ v: d.v, c: d.c, a: Math.min(d.a, d.b), b: Math.max(d.a, d.b), pass: true }));
   unit.rooms.forEach(rm => windowsOf(rm).forEach(w => ops.push(w)));
   const capped = [M.wall, M.wall, M.cap, M.wall, M.wall, M.wall];
-  lines.forEach(L => {
-    union(L.iv).forEach(([a, b]) => {
-      const mine = ops.filter(op => op.v === L.v && Math.abs(op.c - L.c) < .05);
-      splitRun(a, b, mine).forEach(pc => {
-        const len = pc.b - pc.a + (pc.full ? L.t : 0), mid = (pc.a + pc.b) / 2;
-        const place = (y0, y1) => {
-          const h = y1 - y0; if (h <= .01) return;
-          const m = L.v ? box(L.t, h, len, capped, L.c, y0 + h / 2, mid) : box(len, h, L.t, capped, mid, y0 + h / 2, L.c);
-          m.userData.base = y0; walls.add(m);
-        };
-        if (pc.full) place(0, WALL_H);
-        else if (pc.op.door || pc.op.pass) {
-          place(pc.op.pass ? 2.3 : DOOR_H, WALL_H);
-          if (pc.op.door) {   // slim door frame
-            const fl = pc.b - pc.a, ft = L.t + .02;
-            [[pc.a + .02], [pc.b - .02]].forEach(([p]) => walls.add(L.v ? box(ft, DOOR_H, .04, M.lacquer, L.c, DOOR_H / 2, p) : box(.04, DOOR_H, ft, M.lacquer, p, DOOR_H / 2, L.c)));
-            const top = L.v ? box(ft, .04, fl, M.lacquer, L.c, DOOR_H - .02, mid) : box(fl, .04, ft, M.lacquer, mid, DOOR_H - .02, L.c); walls.add(top);
-          }
-        } else if (pc.op.win) {
-          place(0, SILL); place(HEAD, WALL_H);
-          const fl = pc.b - pc.a;
-          const gl = L.v ? box(.025, HEAD - SILL, fl, M.glass, L.c, (SILL + HEAD) / 2, mid, false) : box(fl, HEAD - SILL, .025, M.glass, mid, (SILL + HEAD) / 2, L.c, false);
-          gl.userData.noAO = true; gl.renderOrder = 2; walls.add(gl);
-          // frame: sill, head, jambs and one mullion
-          const fr = (w, h, d, x, y, z) => walls.add(L.v ? box(d, h, w, M.frame, L.c, y, z) : box(w, h, d, M.frame, x, y, L.c));
-          fr(fl, .05, .07, mid, SILL + .025, mid); fr(fl, .05, .07, mid, HEAD - .025, mid);
-          fr(.05, HEAD - SILL, .07, pc.a + .025, (SILL + HEAD) / 2, pc.a + .025); fr(.05, HEAD - SILL, .07, pc.b - .025, (SILL + HEAD) / 2, pc.b - .025);
-          if (fl > 1.6) fr(.04, HEAD - SILL, .06, mid, (SILL + HEAD) / 2, mid);
-          walls.add(L.v ? box(L.t + .08, .03, fl, M.counter, L.c, SILL + .015, mid) : box(fl, .03, L.t + .08, M.counter, mid, SILL + .015, L.c));
-        }
-      });
-    });
-  });
-
-  /* skirting along every room edge (skips door and passage openings) */
-  const doorOps = ops.filter(op => op.door || op.pass);
-  unit.rooms.forEach(rm => rm.r.forEach(r => {
-    [[false, r.y, r.x, r.x + r.w, 1], [false, r.y + r.h, r.x, r.x + r.w, -1], [true, r.x, r.y, r.y + r.h, 1], [true, r.x + r.w, r.y, r.y + r.h, -1]].forEach(([v, c, a, b, s]) => {
-      const L = lines.get((v ? 'v' : 'h') + r2(c)), t = L ? L.t / 2 : .05;
-      splitRun(a, b, doorOps.filter(op => op.v === v && Math.abs(op.c - c) < .05)).forEach(pc => {
-        if (!pc.full || pc.b - pc.a < .15) return;
-        const len = pc.b - pc.a, mid = (pc.a + pc.b) / 2, off = c + s * (t + .006);
-        const m = v ? box(.012, .07, len, M.skirt, off, .035, mid, false) : box(len, .07, .012, M.skirt, mid, .035, off, false);
-        m.userData.base = 0; walls.add(m);
-      });
-    });
-  }));
-  /* sheer curtains beside the windows of living rooms and bedrooms */
   const sheer = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 1, transparent: true, opacity: .82, side: THREE.DoubleSide });
-  unit.rooms.filter(rm => rm.t === 'living' || rm.t === 'bed').forEach(rm => windowsOf(rm).forEach(w => {
-    const inward = w.c < .1 ? 1 : -1, off = w.c + inward * (.3 / 2 + .14);
-    [w.a - .1, w.b + .1].forEach((p, i) => {
-      const g = new THREE.BoxGeometry(w.v ? .05 : .42, HEAD - .05, w.v ? .42 : .05, 1, 1, 1);
-      const m = w.v ? mesh(g, sheer, off, (HEAD - .05) / 2 + .02, p + (i ? -.12 : .12)) : mesh(g, sheer, p + (i ? -.12 : .12), (HEAD - .05) / 2 + .02, off);
-      m.castShadow = false; m.userData.noAO = true; walls.add(m);
+  const doorOps = ops.filter(op => op.door || op.pass);
+  // walls are rebuilt at a new height when the visitor switches between cut-away and full walls
+  function buildWalls(H) {
+    walls.children.slice().forEach(m => { walls.remove(m); m.geometry.dispose(); geoms.delete(m.geometry); });
+    lines.forEach(L => {
+      union(L.iv).forEach(([a, b]) => {
+        const mine = ops.filter(op => op.v === L.v && Math.abs(op.c - L.c) < .05);
+        splitRun(a, b, mine).forEach(pc => {
+          const len = pc.b - pc.a + (pc.full ? L.t : 0), mid = (pc.a + pc.b) / 2;
+          const place = (y0, y1) => {
+            const h = y1 - y0; if (h <= .01) return;
+            const m = L.v ? box(L.t, h, len, capped, L.c, y0 + h / 2, mid) : box(len, h, L.t, capped, mid, y0 + h / 2, L.c);
+            m.userData.base = y0; walls.add(m);
+          };
+          if (pc.full) place(0, H);
+          else if (pc.op.door || pc.op.pass) {
+            place(pc.op.pass ? 2.3 : DOOR_H, H);
+            if (pc.op.door) {   // slim door frame
+              const fl = pc.b - pc.a, ft = L.t + .02, fh = Math.min(DOOR_H, H);
+              [[pc.a + .02], [pc.b - .02]].forEach(([p]) => walls.add(L.v ? box(ft, fh, .04, M.lacquer, L.c, fh / 2, p) : box(.04, fh, ft, M.lacquer, p, fh / 2, L.c)));
+              if (H > DOOR_H) { const top = L.v ? box(ft, .04, fl, M.lacquer, L.c, DOOR_H - .02, mid) : box(fl, .04, ft, M.lacquer, mid, DOOR_H - .02, L.c); walls.add(top); }
+            }
+          } else if (pc.op.win) {
+            const hd = Math.min(HEAD, H), gh = hd - SILL;
+            place(0, SILL); place(HEAD, H);
+            const fl = pc.b - pc.a;
+            const gl = L.v ? box(.025, gh, fl, M.glass, L.c, (SILL + hd) / 2, mid, false) : box(fl, gh, .025, M.glass, mid, (SILL + hd) / 2, L.c, false);
+            gl.userData.noAO = true; gl.renderOrder = 2; walls.add(gl);
+            // frame: sill, head, jambs and one mullion
+            const fr = (w, h, d, x, y, z) => walls.add(L.v ? box(d, h, w, M.frame, L.c, y, z) : box(w, h, d, M.frame, x, y, L.c));
+            fr(fl, .05, .07, mid, SILL + .025, mid); if (H >= HEAD) fr(fl, .05, .07, mid, HEAD - .025, mid); else fr(fl, .03, .075, mid, hd - .015, mid);
+            fr(.05, gh, .07, pc.a + .025, (SILL + hd) / 2, pc.a + .025); fr(.05, gh, .07, pc.b - .025, (SILL + hd) / 2, pc.b - .025);
+            if (fl > 1.6) fr(.04, gh, .06, mid, (SILL + hd) / 2, mid);
+            walls.add(L.v ? box(L.t + .08, .03, fl, M.counter, L.c, SILL + .015, mid) : box(fl, .03, L.t + .08, M.counter, mid, SILL + .015, L.c));
+          }
+        });
+      });
     });
-  }));
+
+    /* skirting along every room edge (skips door and passage openings) */
+    unit.rooms.forEach(rm => rm.r.forEach(r => {
+      [[false, r.y, r.x, r.x + r.w, 1], [false, r.y + r.h, r.x, r.x + r.w, -1], [true, r.x, r.y, r.y + r.h, 1], [true, r.x + r.w, r.y, r.y + r.h, -1]].forEach(([v, c, a, b, s]) => {
+        const L = lines.get((v ? 'v' : 'h') + r2(c)), t = L ? L.t / 2 : .05;
+        splitRun(a, b, doorOps.filter(op => op.v === v && Math.abs(op.c - c) < .05)).forEach(pc => {
+          if (!pc.full || pc.b - pc.a < .15) return;
+          const len = pc.b - pc.a, mid = (pc.a + pc.b) / 2, off = c + s * (t + .006);
+          const m = v ? box(.012, .07, len, M.skirt, off, .035, mid, false) : box(len, .07, .012, M.skirt, mid, .035, off, false);
+          m.userData.base = 0; walls.add(m);
+        });
+      });
+    }));
+    /* sheer curtains beside the windows of living rooms and bedrooms */
+    if (H > 2) unit.rooms.filter(rm => rm.t === 'living' || rm.t === 'bed').forEach(rm => windowsOf(rm).forEach(w => {
+      const inward = w.c < .1 ? 1 : -1, off = w.c + inward * (.3 / 2 + .14);
+      [w.a - .1, w.b + .1].forEach((p, i) => {
+        const g = new THREE.BoxGeometry(w.v ? .05 : .42, HEAD - .05, w.v ? .42 : .05, 1, 1, 1);
+        const m = w.v ? mesh(g, sheer, off, (HEAD - .05) / 2 + .02, p + (i ? -.12 : .12)) : mesh(g, sheer, p + (i ? -.12 : .12), (HEAD - .05) / 2 + .02, off);
+        m.castShadow = false; m.userData.noAO = true; walls.add(m);
+      });
+    }));
+    walls.children.forEach(m => { m.userData.y0 = m.position.y; });
+  }
+  let wallH = opts.fullWalls ? WALL_H : CUT_H;
+  buildWalls(wallH);
 
   /* ---------- furniture, built from the plan's footprints ---------- */
   const inRoom = (x, y) => { for (const rm of unit.rooms) for (const r of rm.r) if (x >= r.x - EPS && x <= r.x + r.w + EPS && y >= r.y - EPS && y <= r.y + r.h + EPS) return { rm, r }; return null; };
@@ -385,9 +393,9 @@ export function mount(container, layout, unitNo, opts = {}) {
       });
       if (f === 'table' && r.w * r.h > 1) {   // pendant
         const pg = piece(x, z);
-        add(pg, cyl(.004, .004, .95, M.black, x, 2.05, z, 6));
-        const sh = add(pg, mesh(new THREE.SphereGeometry(.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.black, x, 1.56, z)); sh.material = M.black; sh.castShadow = false;
-        add(pg, mesh(new THREE.CircleGeometry(.18, 24).rotateX(Math.PI / 2), M.lamp, x, 1.56, z));
+        add(pg, cyl(.004, .004, .9, M.black, x, 2.08, z, 6));
+        const sh = add(pg, mesh(new THREE.SphereGeometry(.16, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.ceramic, x, 1.62, z)); sh.castShadow = false;
+        add(pg, mesh(new THREE.CircleGeometry(.15, 24).rotateX(Math.PI / 2), M.lamp, x, 1.62, z));
         const vase = piece(x, z); add(vase, cyl(.06, .05, .22, M.ceramic, x + (r.w > r.h ? .3 : 0), top + .11, z + (r.w > r.h ? 0 : .3)));
       }
       used.push(r);
@@ -502,7 +510,7 @@ export function mount(container, layout, unitNo, opts = {}) {
     const dW = (polar < .2 ? Math.max(w, 0) : r * 2) / 2 / Math.tan(hf / 2), dH = (polar < .2 ? bb.h : h) / 2 / Math.tan(vf / 2);
     return Math.max(dW, dH) * (polar < .2 ? 1.16 : 1.12);
   }
-  const view = { top: () => ({ phi: .0001, theta: 0, r: fitDist(0) }), rest: () => ({ phi: .82, theta: restTheta, r: fitDist(.82) }) };
+  const view = { top: () => ({ phi: .0001, theta: 0, r: fitDist(0) }), rest: () => { const ph = +localStorage.getItem('m3dPhi') || .74; return { phi: ph, theta: restTheta, r: fitDist(ph) }; } };
   function setCam(s) { sph.set(s.r, Math.max(.0001, s.phi), s.theta); camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(sph)); camera.lookAt(target); }
   controls.minDistance = 3; controls.maxDistance = 60;
 
@@ -556,19 +564,17 @@ export function mount(container, layout, unitNo, opts = {}) {
   /* ---------- the pop-up: plan from above → walls rise → camera tilts in ---------- */
   let dirty = true, raf = 0, disposed = false, introLabel = 0;
   const DUR = reduce ? 0 : (+localStorage.getItem('m3dDur') || 1900);
-  const wallList = walls.children, pieces = furn.children.slice();
+  const pieces = furn.children.slice();
   pieces.forEach((g, i) => { g.userData.d = .32 + (i / Math.max(1, pieces.length)) * .38; });
   let anim = null;   // {from, to, t0, dur, intro}
   function animateTo(to, dur = 900) { const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); controls.target.copy(target); anim = { from: { phi: s.phi, theta: s.theta, r: s.radius }, to, t0: performance.now(), dur: reduce ? 0 : dur }; dirty = true; }
   function grow(k) {
     const e = easeOut(clamp01(k / .62));
-    wallList.forEach(m => { m.scale.y = Math.max(.002, e); m.position.y = (m.userData.y0 ?? (m.userData.y0 = m.position.y)) * e; });
+    walls.children.forEach(m => { m.scale.y = Math.max(.002, e); m.position.y = (m.userData.y0 ?? (m.userData.y0 = m.position.y)) * e; });
     pieces.forEach(g => { const t = clamp01((k - g.userData.d) / .3), s = t <= 0 ? .0001 : back(t); g.scale.setScalar(Math.max(.0001, s)); });
     introLabel = clamp01((k - .75) / .25);
   }
-  wallList.forEach(m => { m.userData.y0 = m.position.y; });
   resize(); setCam(view.top());
-  container.__m3d = { camera, bb, get aspect() { return aspect; }, fitDist };
   let introT0 = 0;
   if (DUR) { grow(0); controls.enabled = false; } else { grow(1); setCam(view.rest()); introLabel = 1; }
   // first frame = the plan from above; the page cross-fades to it, then it lifts
@@ -606,6 +612,7 @@ export function mount(container, layout, unitNo, opts = {}) {
     top() { controls.autoRotate = false; animateTo(view.top(), 900); kick(); },
     setSpin(on) { controls.autoRotate = !!on; dirty = true; kick(); },
     setLabels(on) { labWrap.classList.toggle('off', !on); },
+    setFullWalls(on) { wallH = on ? WALL_H : CUT_H; buildWalls(wallH); dirty = true; kick(); },
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVis);
       controls.dispose();

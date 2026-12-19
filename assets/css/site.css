@@ -726,7 +726,39 @@ button.xp-cr:hover { color: var(--ink); }
 }
 @media (max-width: 860px) {
   .splan .s-t { font-size: 1.5px; } .splan .s-a { font-size: .95px; } .splan .s-n { font-size: .85px; }
-  .splan .s-lab text.s-a { transform: translateY(.3px); } .splan .s-lab text.s-n { transform: translateY(.75px); }
+  .splan .s-lab text.s-t { transform: translateY(-.55px); } .splan .s-lab text.s-a { transform: translateY(-.1px); } .splan .s-lab text.s-n { transform: translateY(.25px); }
   .splan .s-cl { font-size: .8px; }
 }
 .hero-copy > .h1, .hero-copy > .hero-p, .hero-copy > .hero-actions { width: fit-content; }
+
+/* photoreal render of the apartment */
+.xp-photo { position: absolute; inset: 0; z-index: 2; background: #ece9e3; }
+.xp-photo picture { position: absolute; inset: 64px 24px 64px; display: block; }
+.xp-photo img { width: 100%; height: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); animation: phIn .8s cubic-bezier(.2, .7, .1, 1) both; }
+@keyframes phIn { from { opacity: 0; transform: scale(.96) translateY(10px); filter: blur(6px); } }
+.xp-go3d { position: absolute; right: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 99px; border: 0; background: var(--ink); color: #fff; font-size: 14px; box-shadow: 0 10px 26px rgba(17, 17, 17, .18); transition: transform .25s var(--ease), background .2s var(--ease); }
+.xp-go3d:hover { transform: translateY(-2px); background: #333; }
+.xp-go3d svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
+.xp-note { position: absolute; left: 20px; bottom: 30px; font-size: 12.5px; color: #8a857b; }
+.xp-views { z-index: 4; }
+@media (max-width: 860px) { .xp-photo picture { inset: 52px 4px 60px; } .xp-note { left: 12px; bottom: 74px; } .xp-go3d { right: 50%; transform: translateX(50%); bottom: 12px; } .xp-go3d:hover { transform: translateX(50%); } }
+.xp-views button, .xp-ctrl button { white-space: nowrap; }
+@media (max-width: 860px) {
+  .xp-views button { padding: 0 12px; gap: 6px; } .xp-views button svg { display: none; }
+  .xp-ctrl { gap: 4px; } .xp-ctrl button { padding: 0 10px; gap: 5px; } .xp-ctrl button svg { display: none; }
+  .xp-ctrl #xp-spin { display: none; }
+  .m-lab b { font-size: 10.5px; padding: 2px 6px 0; } .m-lab span { font-size: 9.5px; padding: 0 6px 2px; }
+  .xp-plan { aspect-ratio: 38 / 27.5; }
+  .xp-note { display: none; }
+}
+
+/* one visual language: soft corners on cards, panels and photos */
+.card, .proc-panel, .proc-media, .loc-side, .map, .form, .inset { border-radius: 18px; overflow: hidden; }
+.card { border-color: transparent; box-shadow: 0 1px 0 rgba(17, 17, 17, .04), 0 12px 32px rgba(17, 17, 17, .05); }
+.card:hover { border-color: transparent; }
+.gal button, .pcard .pimg, .bspec-img > picture, .ap-thumbs button { border-radius: 16px; overflow: hidden; }
+.dev-cards .card .cimg, .card .cimg { border-radius: 0; }
+.proc-panel, .loc-side { border-color: transparent; box-shadow: 0 1px 0 rgba(17, 17, 17, .04), 0 12px 32px rgba(17, 17, 17, .05); }
+.inset { border-radius: 14px; }
+.fgrid input, .fgrid select { border-radius: 10px; }
+.facts { border-bottom: 0; }
