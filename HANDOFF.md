@@ -52,6 +52,21 @@ A light, editorial sales website for a **fictional** 16-floor residential tower 
 - Wants **impressive visuals and animation** (this overrides the brief's "calm, no video" rules): scroll film, word-by-word headings, parallax, 3D model.
 - The 3D model was added at the owner's request even though it is a cut-away (the brief had criticized "3D cutaways floating in a void"); it sits on its floor plate on a light background to avoid that look.
 
+
+## Update 19 Dec 2026 (second session): rebuild after the owner's feedback
+
+Work is on branch `claude/tender-fermi-rg6x8q`; **not on `main` (not live) until the owner says so.**
+
+- **Scroll film removed** (`film.js`, `film.mp4`, film images deleted). The hero is the whole tower, full screen, from a **4K upscale** (Higgsfield `upscale_image`, 2 credits each). Text sits on the sky, no white box. Floors are clickable right in the hero.
+- **Nav** is transparent over the sky and turns frosted white after scrolling.
+- **Explorer** (`#xp` in `index.html`, "EXPLORER" block in `app.js`): clicking a floor opens a full-screen panel that grows out of that floor band (clip-path, 0.6 s) and shrinks back on close. Floor rail on the left, filters and unit cards on the right. Routes unchanged: `#floor/N`, `#apartment/ID` (Photo), `#apartment/ID/3d`, `#apartment/ID/plan`.
+- **Plans:** `Plans.renderFloor()` draws one clean block per apartment (type, m², price/status). `Plans.renderUnit()` draws one apartment with room names, no furniture (also used for the PDF and the process inset). The old detailed `render()` is still there but unused.
+- **3D model** (`model3d.js`, rewritten): only the apartment, rounded furniture built from the plan footprints (furniture primitives now carry `f`/`grp`/`gi`), GTAO ambient occlusion (vendored `GTAOPass` with a small patch: objects with `userData.noAO` are skipped), soft VSM shadows. It opens as the plan from above, then walls rise and the camera tilts in. Walls are cut at 1.15 m by default; "Full walls" raises them. Test hooks: `localStorage.m3dDur` (intro ms) and `m3dPhi` (camera tilt).
+- **Photo view:** a photoreal render per layout and unit, `assets/img/render-<layout><unit>-{1024,1600,2048}` (21 files: A1–A6, B1–B6, C1–C6, P1–P3). Made with Higgsfield Nano Banana 3 (2K, ~0.75 credits each) from the 3D reference shots in `tools/render-refs/` (cut-away walls, tilt 0.6). `tools/render_bg.py` evens out each render's background to #ECE9E3 before `export_img.py`.
+- **All AI exteriors** (blue hour, lobby, courtyard, balcony, 3 projects, 3 construction photos) upscaled to 4K on Higgsfield and re-exported up to 2560–3200 px; `export_img.py` quality raised (WebP 86, AVIF 66).
+- **Higgsfield:** owner's Lite plan; about 72 credits left after this session (~38 used). Network hosts added to the environment: `upload.higgsfield.ai`, `d2ol7oe51mr4n9.cloudfront.net`, `d8j0ntlcm91z4.cloudfront.net`. Easiest upload path: push a file to this public repo and use `media_import_url` with its raw.githubusercontent.com URL.
+- ElevenLabs is no longer needed for images.
+
 ## Open items / what to ask next
 
 1. The owner said **"there needs to be more fixed"** but hasn't said what yet. **Ask for the list first** (screenshots help).

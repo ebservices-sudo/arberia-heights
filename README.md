@@ -13,15 +13,15 @@ Live demo: https://ebservices-sudo.github.io/arberia-heights/
 | `config.js` | **Everything a rebrand touches**: names, wordmark, colors, fonts, contact, copy, developer, specs, distances, progress, and the traced floor outlines of the hero photo |
 | `apartments.json` | Every apartment: id, floor, type, net/gross/balcony m², orientation, status, price. Generated, see below |
 | `assets/js/plans.js` | The floor plans, drawn in code as SVG (3 typical floors + 1 penthouse floor). Also the source of every m² |
-| `assets/js/app.js` | Selector (building → floor → apartment), filters, URL routing, PDF export, gallery, map, form |
+| `assets/js/app.js` | Hero floors, explorer (floor → apartment → photo / 3D / plan), filters, URL routing, PDF export, gallery, map, form |
 | `assets/css/site.css` | Design system |
 | `tools/` | Generators: apartment data, hero floor tracing, image export, construction-photo editing |
 
-## The scroll film and the 3D model
+## The explorer, the 3D model and the photo views
 
-- **Scroll film (desktop).** The hero is a pinned stage: at rest it is the building photo with clickable floors; as you scroll, the photo pushes toward a 12th-floor balcony, a warm bloom hands over to `assets/film.mp4`, and the video scrubs through the balcony door into the living room. Logic in `assets/js/film.js`, captions in `config.js` (`copy.film1` to `copy.film4`). Phones, portrait tablets and reduced-motion visitors get the still hero instead; the gate is one media query, identical in `site.css` and `film.js`.
-- **3D model.** Every apartment has a "3D model" tab next to its floor plan, built live from the same plan data (`assets/js/model3d.js`, Three.js in `assets/vendor/`). It loads only when someone opens it.
-- **New film for a client:** make a 16:9 start frame from their hero photo, generate the shots, then encode for scrubbing with a keyframe every 8 frames: `ffmpeg -i in.mp4 -c:v libx264 -crf 27 -preset slow -g 8 -keyint_min 8 -pix_fmt yuv420p -movflags +faststart -an assets/film.mp4`, and update `VIDEO_BYTES` in `film.js`.
+- **Explorer.** Clicking a floor (in the hero or the floor list) opens a full-screen panel that grows out of that floor: the floor as simple blocks, then each apartment as a photoreal image, a live 3D model and a floor plan. Logic in `assets/js/app.js` (EXPLORER block), drawings in `plans.js` (`renderFloor`, `renderUnit`).
+- **3D model.** Built live from the plan data (`assets/js/model3d.js`, Three.js in `assets/vendor/`), loaded only when the explorer opens. Walls are cut at waist height; "Full walls" raises them.
+- **Photo views.** One photoreal render per apartment layout: `assets/img/render-<layout><unit>-*`. To make one for a new layout, capture the 3D model (cut-away walls), have an image model turn it into a photoreal render, then run `tools/render_bg.py` and `tools/export_img.py`.
 
 ## Rebrand for a real client in under an hour
 
