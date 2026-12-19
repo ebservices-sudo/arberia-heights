@@ -24,7 +24,7 @@ function rng(seed) { let s = seed; return () => (s = (s * 1664525 + 1013904223) 
 function canvasTex(size, draw, repeat = true) {
   const c = document.createElement('canvas'); c.width = c.height = size;
   draw(c.getContext('2d'), size);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
@@ -119,7 +119,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.75 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.04;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
   renderer.domElement.setAttribute('role', 'img');
   renderer.domElement.setAttribute('aria-label', '3D model of apartment ' + (opts.id || ''));
@@ -135,8 +135,8 @@ export function mount(container, layout, unitNo, opts = {}) {
   const oak = oakTex(), stone = stoneTex(), deck = deckTex();
   const M = {
     wall: std(0xf6f5f2, .9), cap: std(0xb9b5ae, .95), skirt: std(0xffffff, .5), plinth: std(0xe6e2da, 1),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0xdfeef2, roughness: .04, metalness: 0, transparent: true, opacity: .16, depthWrite: false, envMapIntensity: 1.6 }),
-    frame: std(0x2a2b2d, .45, { metalness: .4 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0xe6f1f4, roughness: .03, metalness: 0, transparent: true, opacity: .22, depthWrite: false, envMapIntensity: 2, clearcoat: 1 }),
+    frame: std(0xa3a5a8, .35, { metalness: .6 }), rail: std(0xc9cbce, .3, { metalness: .7 }),
     oakWood: std(0xb88c5c, .55), oakLight: std(0xd9c5a7, .6), walnut: std(0x6e5038, .5),
     lacquer: std(0xefece6, .38), counter: std(0xdcd8d0, .22), black: std(0x1f1f20, .35, { metalness: .2 }),
     ceramic: std(0xfafaf8, .14), steel: std(0x9c9c9a, .3, { metalness: .8 }),
@@ -168,7 +168,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   const shape = new THREE.Shape(unit.outline.map(p => new THREE.Vector2(p[0], -p[1])));
   const slabGeo = new THREE.ExtrudeGeometry(shape, { depth: .26, bevelEnabled: false }); slabGeo.rotateX(-Math.PI / 2);
   const slab = mesh(slabGeo, M.plinth, 0, -.265, 0, false); root.add(slab);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: .16 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: .22 }));
   ground.rotation.x = -Math.PI / 2; ground.position.set(cx, -.27, cz); ground.receiveShadow = true; root.add(ground); geoms.add(ground.geometry);
 
   const wetRoom = t => t === 'bath' || t === 'store';
@@ -197,7 +197,7 @@ export function mount(container, layout, unitNo, opts = {}) {
       const len = Math.hypot(x2 - x1, z2 - z1); if (len < .2) return;
       const v = x1 === x2, mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
       const g = box(v ? .02 : len, .95, v ? len : .02, M.glass, mx, .5, mz, false); g.userData.noAO = true; g.renderOrder = 2; root.add(g);
-      root.add(box(v ? .05 : len + .02, .045, v ? len + .02 : .05, M.frame, mx, 1.0, mz));
+      root.add(box(v ? .03 : len + .01, .025, v ? len + .01 : .03, M.rail, mx, .99, mz));
     });
     // furnish only proper balconies
     const along = r.w >= r.h, depth = along ? r.h : r.w, length = along ? r.w : r.h;
@@ -484,7 +484,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   const sun = new THREE.DirectionalLight(0xfff0dc, 2.9);
   const span = Math.max(bb.w, bb.h);
   sun.position.set(cx - span * .55, span * 1.25 + 6, cz - span * .35); sun.target.position.set(cx, 0, cz);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 5; sun.shadow.blurSamples = 16;
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
   const sc = sun.shadow.camera, ext = span * .85 + 2; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = .5; sc.far = span * 4 + 20;
   scene.add(sun, sun.target);
   const fill = new THREE.DirectionalLight(0xdfe8ff, .35); fill.position.set(cx + span, span, cz + span); scene.add(fill);
@@ -517,12 +517,15 @@ export function mount(container, layout, unitNo, opts = {}) {
   /* ---------- post: soft contact shadows (GTAO), falls back to plain render ---------- */
   let composer = null, gtao = null;
   try {
-    if (renderer.capabilities.isWebGL2) {
-      composer = new EffectComposer(renderer);
+    // GTAO is off by default: on some GPUs it left a black artefact near the balconies. localStorage.m3dAO = 1 turns it on for testing.
+    if (renderer.capabilities.isWebGL2 && localStorage.getItem('m3dAO')) {
+      // multisampled target: keeps edges smooth under the AO pass
+      const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: coarse ? 2 : 4 });
+      composer = new EffectComposer(renderer, rt);
       composer.addPass(new RenderPass(scene, camera));
       gtao = new GTAOPass(scene, camera, 2, 2);
       gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 1;
-      gtao.updateGtaoMaterial({ radius: .6, distanceExponent: 1.6, thickness: 2, scale: 1.25, samples: coarse ? 8 : 16, distanceFallOff: 1, screenSpaceRadius: false });
+      gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1, thickness: 1, scale: 1, samples: coarse ? 8 : 16, distanceFallOff: 1, screenSpaceRadius: false });
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: coarse ? 8 : 16 });
       composer.addPass(gtao);
       composer.addPass(new OutputPass());
@@ -580,7 +583,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   // first frame = the plan from above; the page cross-fades to it, then it lifts
   if (composer) composer.render(); else renderer.render(scene, camera);
   placeLabels();
-  requestAnimationFrame(() => { opts.onReady && opts.onReady(); if (DUR) { introT0 = performance.now() + 220; animateTo(view.rest(), DUR); anim.t0 = introT0; anim.intro = true; } });
+  requestAnimationFrame(() => { opts.onReady && opts.onReady(); if (opts.onIntroEnd) setTimeout(opts.onIntroEnd, (DUR || 0) + 400); if (DUR) { introT0 = performance.now() + 220; animateTo(view.rest(), DUR); anim.t0 = introT0; anim.intro = true; } });
 
   controls.addEventListener('change', () => { dirty = true; });
   controls.addEventListener('start', () => { anim = null; if (controls.autoRotate) { controls.autoRotate = false; } });

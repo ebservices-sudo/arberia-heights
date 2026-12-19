@@ -66,6 +66,7 @@ Work is on branch `claude/tender-fermi-rg6x8q`; **not on `main` (not live) until
 - **All AI exteriors** (blue hour, lobby, courtyard, balcony, 3 projects, 3 construction photos) upscaled to 4K on Higgsfield and re-exported up to 2560–3200 px; `export_img.py` quality raised (WebP 86, AVIF 66).
 - **Higgsfield:** owner's Lite plan; about 72 credits left after this session (~38 used). Network hosts added to the environment: `upload.higgsfield.ai`, `d2ol7oe51mr4n9.cloudfront.net`, `d8j0ntlcm91z4.cloudfront.net`. Easiest upload path: push a file to this public repo and use `media_import_url` with its raw.githubusercontent.com URL.
 - ElevenLabs is no longer needed for images.
+- **Round 3 (same day):** hero is now the tower at blue hour (`hero-*`, 5K, made with Nano Banana 3 from the day master so the traced floors still line up), centred, white minimal text, white nav until you scroll. All other building photos re-rendered at 4K with Nano Banana 3 (sharper than the upscales). Apartments open in **3D first**, then Photo, then Plan; a "See it as a photo" pill appears after the 3D intro. GTAO is **off** (it drew a black arrow near the balconies on real GPUs; `localStorage.m3dAO=1` turns it back on for testing); the renders that had copied that arrow (A1, B1, C1, P1) were painted out. Higgsfield balance after this round: see `balance`.
 
 ## Open items / what to ask next
 

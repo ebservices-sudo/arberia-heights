@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arbëria Heights · Apartments in Dragodan, Prishtina</title>
 <meta name="description" content="Arbëria Heights is a 16-floor residential tower in Dragodan, Prishtina. 90 apartments, underground parking and a quiet courtyard, ready in 2027.">
-<meta name="theme-color" content="#F6F6F4">
+<meta name="theme-color" content="#0E1A2F">
 <link rel="canonical" href="https://ebservices-sudo.github.io/arberia-heights/">
 <!-- DEPLOY STEP: og:url and og:image are absolute and point at the live address -->
 <meta property="og:type" content="website">
@@ -66,15 +66,6 @@
 
 <!-- 1. HERO: the whole building, sharp, every floor clickable -->
 <section class="hero" id="top" aria-labelledby="hero-h">
-  <div class="hero-copy wrap" id="hero-copy">
-    <p class="hero-k"><span data-c="project.place">Dragodan, Prishtina</span><i></i><span>Ready <span data-c="project.completion">Q4 2027</span></span></p>
-    <h1 id="hero-h" class="h1 split" data-c="copy.heroH1">Find the home you were looking for, above Prishtina</h1>
-    <p class="hero-p" data-c="copy.heroP">Arbëria Heights is a 16-floor residential tower in one of Prishtina’s greenest neighborhoods. 90 apartments, underground parking and a quiet courtyard, ready in 2027.</p>
-    <div class="hero-actions">
-      <a class="btn" href="#choose">Choose your apartment</a>
-      <a class="btn btn-ghost" href="#contact"><span data-c="copy.heroBtn">Book a viewing</span></a>
-    </div>
-  </div>
   <div class="hero-media" id="hero-media">
     <div class="hero-pan" id="hero-pan">
       <picture>
@@ -85,7 +76,21 @@
       <svg class="floors-svg" id="hero-floors" viewBox="0 0 2560 1593" preserveAspectRatio="none" aria-label="Floors of the building"></svg>
     </div>
   </div>
-  <p class="hero-hint" id="hero-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1-1 4z"/></svg><span class="hh-f">Click any floor to see its apartments</span><span class="hh-t">Tap any floor to see its apartments</span></p>
+  <div class="hero-copy wrap" id="hero-copy">
+    <div class="hero-l">
+      <p class="hero-k"><span data-c="project.place">Dragodan, Prishtina</span><i></i><span>Ready <span data-c="project.completion">Q4 2027</span></span></p>
+      <h1 id="hero-h" class="h1 split" data-c="copy.heroH1">Your home, above Prishtina</h1>
+      <p class="sr" data-c="copy.heroP">Arbëria Heights is a 16-floor residential tower in one of Prishtina’s greenest neighborhoods. 90 apartments, underground parking and a quiet courtyard, ready in 2027.</p>
+    </div>
+    <div class="hero-r">
+      <div class="hero-stats"><span><b>16</b>floors</span><span><b>90</b>apartments</span><span><b id="hero-av">63</b>available</span></div>
+      <div class="hero-actions">
+        <a class="btn" href="#choose">Choose your apartment</a>
+        <a class="btn btn-ghost" href="#contact"><span data-c="copy.heroBtn">Book a viewing</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="hero-hint" id="hero-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1-1 4z"/></svg><span class="hh-f">Click a floor to look inside</span><span class="hh-t">Tap a floor to look inside</span></p>
   <a class="hero-down" href="#choose" aria-label="Scroll down to choose an apartment"><span></span></a>
 </section>
 
@@ -338,8 +343,8 @@
           <div class="xp-photo" id="xp-photo" hidden></div>
           <div class="xp-2d" id="xp-2d"></div>
           <div class="xp-views" role="tablist" aria-label="View">
-            <button role="tab" id="xp-vph" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h13v9h-13z M1.5 10.5l4-3.5 3 2.5 2.5-2 3.5 3"/><circle cx="11" cy="6" r="1"/></svg>Photo</button>
             <button role="tab" id="xp-v3d" aria-selected="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 3.2v6.6L8 14.5l-6-3.2V4.7z M2 4.7l6 3.3 6-3.3 M8 8v6.5"/></svg>3D model</button>
+            <button role="tab" id="xp-vph" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h13v9h-13z M1.5 10.5l4-3.5 3 2.5 2.5-2 3.5 3"/><circle cx="11" cy="6" r="1"/></svg>Photo</button>
             <button role="tab" id="xp-v2d" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2z M2 8h6 M8 2v9 M11 8v6"/></svg>Floor plan</button>
           </div>
           <div class="xp-ctrl" id="xp-ctrl">
@@ -349,6 +354,7 @@
             <button id="xp-names" aria-pressed="true" title="Show room names"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h8M2 12h10"/></svg><span>Names</span></button>
             <button id="xp-reset" title="Reset the view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9 M2 1.5v3h3"/></svg><span>Reset</span></button>
           </div>
+          <button class="xp-gophoto" id="xp-gophoto" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h13v9h-13z M1.5 10.5l4-3.5 3 2.5 2.5-2 3.5 3"/></svg>See it as a photo<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
           <p class="xp-hint" id="xp-hint">Drag to turn · scroll or pinch to zoom · right-drag to move</p>
           <div class="xp-load" id="xp-load" hidden><span></span>Building the 3D model</div>
         </div>

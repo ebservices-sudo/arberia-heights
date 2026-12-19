@@ -160,6 +160,7 @@
     observe($('#type-cards'));
 
     drawFloorPolys($('#hero-floors'));
+    var hav = $('#hero-av'); if (hav) hav.textContent = APTS.filter(function (a) { return a.status === 'available'; }).length;
     waveHint();
     buildExplorer();
     drawFloorPolys($('#sel-floors'));
@@ -386,7 +387,7 @@
   // every apartment layout has a photoreal render made from its 3D model (assets/img/render-<layout><unit>-*)
   var renderKey = function (a) { return P.layoutForFloor(a.floor).id + a.unit; };
   function setAptView(v) {
-    var view = v === 'plan' || v === '3d' ? v : 'photo';
+    var view = v === 'plan' || v === 'photo' ? v : '3d';
     $('#xp-vph').setAttribute('aria-selected', view === 'photo'); $('#xp-v3d').setAttribute('aria-selected', view === '3d'); $('#xp-v2d').setAttribute('aria-selected', view === 'plan');
     $('#xp-apt').classList.toggle('flat', view !== '3d');
     var ph = $('#xp-photo');
@@ -400,15 +401,15 @@
           '<img src="assets/img/render-' + key + '-1600.jpg" alt="Photoreal view of apartment ' + curApt.id + ', furnished, seen from above with the walls cut away" decoding="async"></picture>' +
           '<button class="xp-go3d" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 3.2v6.6L8 14.5l-6-3.2V4.7z M2 4.7l6 3.3 6-3.3 M8 8v6.5"/></svg>Explore in 3D</button>' +
           '<p class="xp-note">Illustration of the furnished apartment. Furniture is not included.</p>';
-        $('.xp-go3d', ph).addEventListener('click', function () { go('#apartment/' + curApt.id + '/3d', true); });
+        $('.xp-go3d', ph).addEventListener('click', function () { go('#apartment/' + curApt.id, true); });
       }
       close3d(); $('#xp-2d').classList.add('gone'); $('#xp-load').hidden = true;
     } else if (view === '3d') open3d();
     else { close3d(); $('#xp-2d').classList.remove('gone'); $('#xp-3d').classList.remove('on'); $('#xp-load').hidden = true; }
   }
-  var curView = function () { return $('#xp-v2d').getAttribute('aria-selected') === 'true' ? '/plan' : $('#xp-v3d').getAttribute('aria-selected') === 'true' ? '/3d' : ''; };
-  $('#xp-vph').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id, true); });
-  $('#xp-v3d').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id + '/3d', true); });
+  var curView = function () { return $('#xp-v2d').getAttribute('aria-selected') === 'true' ? '/plan' : $('#xp-vph').getAttribute('aria-selected') === 'true' ? '/photo' : ''; };
+  $('#xp-vph').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id + '/photo', true); });
+  $('#xp-v3d').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id, true); });
   $('#xp-v2d').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id + '/plan', true); });
   function renderInfo(a) {
     var sib = (BYFLOOR[a.floor] || []).slice().sort(function (p, q) { return p.unit - q.unit; }), i = sib.indexOf(a);
@@ -466,7 +467,8 @@
       if (m3dFor !== a.id || xpView !== 'apt') return;
       m3d = mod.mount(box, P.layoutForFloor(a.floor), a.unit, {
         id: a.id, labels: $('#xp-names').getAttribute('aria-pressed') === 'true', spin: $('#xp-spin').getAttribute('aria-pressed') === 'true', fullWalls: $('#xp-walls').getAttribute('aria-pressed') === 'true',
-        onReady: function () { clearTimeout(t); load.hidden = true; box.classList.add('on'); $('#xp-2d').classList.add('gone'); }
+        onReady: function () { clearTimeout(t); load.hidden = true; box.classList.add('on'); $('#xp-2d').classList.add('gone'); },
+        onIntroEnd: function () { if (m3dFor === a.id && xpView === 'apt') $('#xp-gophoto').hidden = false; }
       });
     }).catch(function (e) {
       console.warn(e); clearTimeout(t); load.hidden = true; m3dFor = '';
@@ -474,6 +476,7 @@
     });
   }
   function close3d() {
+    $('#xp-gophoto').hidden = true;
     if (m3d) { m3d.dispose(); m3d = null; }
     m3dFor = ''; $('#xp-3d').classList.remove('on'); $('#xp-3d').innerHTML = '';
   }
@@ -482,6 +485,7 @@
   toggleBtn('#xp-names', function (on) { m3d.setLabels(on); });
   toggleBtn('#xp-walls', function (on) { m3d.setFullWalls(on); });
   $('#xp-top').addEventListener('click', function () { if (m3d) m3d.top(); });
+  $('#xp-gophoto').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id + '/photo', true); });
   $('#xp-reset').addEventListener('click', function () { if (m3d) m3d.reset(); });
 
   // PDF of the plan (jsPDF + svg2pdf, loaded only when asked)
@@ -531,7 +535,7 @@
     var h = decodeURIComponent(location.hash.slice(1)), parts = h.split('/'), prev = lastRoute.split('/')[0];
     lastRoute = h;
     if (parts[0] === 'floor' && +parts[1] >= 1 && +parts[1] <= S.project.floors) { openXp(); showFloor(+parts[1]); return; }
-    if (parts[0] === 'apartment' && BYID[parts[1]]) { openXp(); showApt(BYID[parts[1]], parts[2] || 'photo'); return; }
+    if (parts[0] === 'apartment' && BYID[parts[1]]) { openXp(); showApt(BYID[parts[1]], parts[2] || '3d'); return; }
     var wasXp = xpOpen; if (xpOpen) closeXp();
     if (parts[0] === 'choose') {
       state.type = typeBySlug(parts[1] || ''); filt.type = state.type; renderFloorList();

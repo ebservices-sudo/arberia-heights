@@ -54,7 +54,7 @@ window.SITE = {
   },
 
   copy: {
-    heroH1: 'Find the home you were looking for, above Prishtina',
+    heroH1: 'Your home, above Prishtina',
     heroP: 'Arbëria Heights is a 16-floor residential tower in one of Prishtina\u2019s greenest neighborhoods. 90 apartments, underground parking and a quiet courtyard, ready in 2027.',
     heroBtn: 'Book a viewing',
     selectorH: 'Choose your apartment, floor by floor',
