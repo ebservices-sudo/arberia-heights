@@ -267,6 +267,9 @@ export function mount(container, layout, focusNo, opts = {}) {
   // look from the side that faces the outside of the plate, so the view lands on the windows' side
   const ox = cx < W / 2 ? -1 : 1, oz = cz < D / 2 ? -1 : 1;
   const rest = new THREE.Vector3(cx + ox * span * 1.3, span * 1.05 + 4, cz + oz * span * 1.5 + 4);
+  // tall screens need the camera further back to fit the apartment
+  const asp = (container.clientWidth || 1) / (container.clientHeight || 1);
+  if (asp < 1.1) rest.sub(target).multiplyScalar(1 + (1.1 - asp) * 1.2).add(target);
   const start = rest.clone().add(new THREE.Vector3(ox * 6, 9, oz * 6));
   camera.position.copy(reduce ? rest : start);
   const controls = new OrbitControls(camera, renderer.domElement);

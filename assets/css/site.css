@@ -470,17 +470,22 @@ figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; }
    The media query below is the scrub gate. app/film.js uses the SAME string.
    ===================================================================== */
 .film { display: none; }
-@media (min-width: 721px) and (prefers-reduced-motion: no-preference) and (orientation: landscape) and (pointer: fine), (min-width: 721px) and (prefers-reduced-motion: no-preference) and (orientation: landscape) and (min-height: 561px), (min-width: 1025px) and (prefers-reduced-motion: no-preference) and (orientation: portrait) and (pointer: fine) {
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
   .film { display: block; }
   .hero { display: none; }
 }
 .film { position: relative; height: 560vh; }
-.film-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #dfe6ea; }
-.film-media, .film-push { position: absolute; inset: 0; }
+.film-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #dfe6ea;
+  /* the 16:9 frame always covers the stage; --fx is the focus point kept in view on narrow screens */
+  --fh: max(56.25vw, 100vh); --fx: .5; }
+@supports (height: 100svh) { .film-stage { --fh: max(56.25vw, 100svh); } }
+@media (orientation: portrait) { .film-stage { --fx: .585; } }
+.film-media { position: absolute; inset: 0; }
+.film-push, .film-video { position: absolute; height: var(--fh); width: calc(var(--fh) * 16 / 9); top: calc(50% - var(--fh) / 2); left: clamp(calc(100vw - var(--fh) * 16 / 9), calc(50vw - var(--fx) * var(--fh) * 16 / 9), 0px); }
 .film-push { transform-origin: 58.9% 39.4%; will-change: transform; }
 .film-push picture, .film-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .film-push .floors-svg { transition: opacity .35s var(--ease); }
-.film-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; will-change: opacity; transform: translateZ(0); pointer-events: none; }
+.film-video { object-fit: cover; opacity: 0; will-change: opacity; transform: translateZ(0); pointer-events: none; }
 .film-fallback { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; pointer-events: none; }
 .film-bloom { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 60% 55% at 58% 40%, rgba(255, 246, 228, 1) 0%, rgba(255, 238, 210, .92) 35%, rgba(255, 250, 240, .75) 70%, rgba(255, 255, 255, .6) 100%); }
 .film-veil { position: absolute; inset: 0 0 auto; height: 52%; pointer-events: none; background: linear-gradient(rgba(246, 246, 244, .92) 0%, rgba(246, 246, 244, .7) 38%, rgba(246, 246, 244, 0) 100%); }
@@ -503,7 +508,24 @@ figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; }
 .film-progress span { position: absolute; inset: 0; background: var(--text); transform-origin: left; transform: scaleX(0); }
 .film-ring { position: absolute; right: 24px; bottom: 20px; width: 30px; height: 30px; color: var(--text); transition: opacity .4s var(--ease); }
 .film-ring.done { opacity: 0; }
-@media (max-height: 620px) { .film-hint, .film-ring { display: none; } .film-bands .band { bottom: 6vh; } }
+@media (max-height: 620px) { .film-hint { display: none; } .film-bands .band { bottom: 6vh; } }
+@media (hover: none) { .film-hint { display: none; } }
+@media (max-width: 720px) {
+  .film-copy { left: 14px; right: 14px; width: auto; bottom: 14px; padding: 20px 20px 22px; }
+  .film-copy .h1 { font-size: clamp(26px, 7.4vw, 32px); }
+  .film-p { font-size: 14.5px; margin-top: 10px; }
+  .film-actions { margin-top: 16px; }
+  .film-actions { flex-wrap: nowrap; gap: 8px; }
+  .film-actions .btn { flex: 1 1 0; min-width: 0; padding: 0 10px; font-size: 12.5px; letter-spacing: .04em; }
+  .film-actions .btn-ghost { letter-spacing: 0; }
+  .film-p { display: none; }
+  .film-copy .film-actions { margin-top: 18px; }
+  .film-actions .btn-ghost { font-size: 13.5px; }
+  .film-bands .band { left: 14px; right: 14px; bottom: 14px; max-width: none; padding: 18px 20px 20px; }
+  .film-bands .band-t { font-size: clamp(22px, 6.4vw, 28px); }
+  .band-cta .btn { flex: 1 1 auto; padding: 0 14px; }
+  .film-ring { right: 14px; bottom: auto; top: calc(var(--navh) + 12px); }
+}
 
 /* nav steps aside while the film plays, comes back on any upward scroll */
 .nav { transition: background .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease), transform .45s var(--ease); }

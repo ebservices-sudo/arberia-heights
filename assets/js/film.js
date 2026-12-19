@@ -9,7 +9,7 @@
   'use strict';
   var doc = document, $ = function (s) { return doc.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(doc.querySelectorAll(s)); };
   // MUST match the media query in site.css character for character
-  var SCRUB_Q = '(min-width: 721px) and (prefers-reduced-motion: no-preference) and (orientation: landscape) and (pointer: fine), (min-width: 721px) and (prefers-reduced-motion: no-preference) and (orientation: landscape) and (min-height: 561px), (min-width: 1025px) and (prefers-reduced-motion: no-preference) and (orientation: portrait) and (pointer: fine)';
+  var SCRUB_Q = '(prefers-reduced-motion: no-preference) and (min-height: 500px)';
   var VIDEO_URL = 'assets/film.mp4', VIDEO_BYTES = 6812919;
   var HAND = 0.205;                 // progress where the photo hands over to the video
   var PUSH = 1.18;                  // extra scale reached by the photo push
@@ -58,7 +58,11 @@
         ring.style.setProperty('--ld', 0);
         video.src = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
         video.load();
-        video.addEventListener('loadeddata', function () { ready = true; ring.classList.add('done'); kick(); }, { once: true });
+        video.addEventListener('loadeddata', function () {
+          // iOS only paints seeked frames after the video has played once: a silent play/pause unlocks it
+          var pr = video.play(); if (pr && pr.then) pr.then(function () { video.pause(); }).catch(function () {});
+          ready = true; ring.classList.add('done'); kick();
+        }, { once: true });
       });
     });
   }
