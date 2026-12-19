@@ -17,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Cpath d='M9 24V9h3v15zm5.5 0V13h3v11zm5.5 0V6h3v18z' fill='%23F6F6F4'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" type="image/avif" media="(prefers-reduced-motion: no-preference) and (min-height: 500px)" imagesrcset="assets/img/film-start-1280.avif 1280w, assets/img/film-start-1920.avif 1920w, assets/img/film-start-2560.avif 2560w" imagesizes="(orientation: portrait) 115vh, 100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="assets/img/hero-960.avif 960w, assets/img/hero-1440.avif 1440w, assets/img/hero-1920.avif 1920w, assets/img/hero-2560.avif 2560w, assets/img/hero-3200.avif 3200w, assets/img/hero-4096.avif 4096w" imagesizes="(max-width: 1099px) 92vh, (max-aspect-ratio: 2560/1593) 161vh, 100vw" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/site.css">
 <script src="config.js"></script>
 </head>
@@ -64,66 +64,29 @@
 
 <main id="main" tabindex="-1">
 
-<!-- 1a. FILM HERO (desktop): scroll flies from the street into a 12th-floor apartment -->
-<section class="film" id="film" aria-labelledby="film-h">
-  <div class="film-stage" id="film-stage">
-    <div class="film-media" id="film-media">
-      <div class="film-push" id="film-push">
-        <picture>
-          <source type="image/avif" srcset="assets/img/film-start-1280.avif 1280w, assets/img/film-start-1920.avif 1920w, assets/img/film-start-2560.avif 2560w" sizes="(orientation: portrait) 115vh, 100vw">
-          <source type="image/webp" srcset="assets/img/film-start-1280.webp 1280w, assets/img/film-start-1920.webp 1920w, assets/img/film-start-2560.webp 2560w" sizes="(orientation: portrait) 115vh, 100vw">
-          <img class="film-poster" src="assets/img/film-start-1920.jpg" width="2560" height="1440" alt="Arbëria Heights, a 16-floor residential tower of light stone and glass balconies in Dragodan, Prishtina, in late-afternoon light" fetchpriority="high" decoding="async">
-        </picture>
-        <svg class="floors-svg" id="film-floors" viewBox="0 60 2560 1440" preserveAspectRatio="none" aria-label="Floors of the building"></svg>
-      </div>
-      <video class="film-video" id="film-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <div class="film-fallback" aria-hidden="true"></div>
-      <div class="film-bloom" aria-hidden="true"></div>
-    </div>
-
-    <div class="film-copy" id="film-copy">
-      <h1 class="h1 split" id="film-h" data-c="copy.heroH1">Find the home you were looking for, above Prishtina</h1>
-      <p class="film-p" data-c="copy.heroP">Arbëria Heights is a 16-floor residential tower in one of Prishtina’s greenest neighborhoods. 90 apartments, underground parking and a quiet courtyard, ready in 2027.</p>
-      <div class="film-actions">
-        <a class="btn" href="#contact"><span data-c="copy.heroBtn">Book a viewing</span></a>
-        <a class="btn btn-ghost" href="#choose">Choose your apartment</a>
-      </div>
-    </div>
-
-    <div class="film-bands" aria-live="off">
-      <div class="band" data-a="0.05" data-b="0.19"><p class="band-k" data-c="copy.film1K">Dragodan, Prishtina</p><p class="band-t" data-c="copy.film1">Sixteen floors on a green hill above the city.</p></div>
-      <div class="band" data-a="0.25" data-b="0.45"><p class="band-k" data-c="copy.film2K">Floor 12</p><p class="band-t" data-c="copy.film2">Every apartment opens onto its own balcony.</p></div>
-      <div class="band" data-a="0.51" data-b="0.72"><p class="band-k" data-c="copy.film3K">Step inside</p><p class="band-t" data-c="copy.film3">Oak floors, light stone, and the hills in every window.</p></div>
-      <div class="band band-end" data-a="0.80" data-b="1.01"><p class="band-k" data-c="copy.film4K">Arbëria Heights</p><p class="band-t" data-c="copy.film4">Your home, above Prishtina.</p><div class="band-cta"><a class="btn" href="#choose">Choose your apartment</a><a class="btn btn-ghost btn-glass" href="#contact">Book a viewing</a></div></div>
-    </div>
-
-    <div class="film-hint" id="film-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1-1 4z"/></svg>Hover a floor · or scroll to step inside</div>
-    <div class="film-progress" aria-hidden="true"><span id="film-bar"></span></div>
-    <svg class="film-ring" id="film-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity=".18"/><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="126" style="stroke-dashoffset:var(--ld,126)" transform="rotate(-90 24 24)"/></svg>
-  </div>
-</section>
-
-<!-- 1. HERO -->
+<!-- 1. HERO: the whole building, sharp, every floor clickable -->
 <section class="hero" id="top" aria-labelledby="hero-h">
-  <div class="wrap hero-text">
-    <div class="hero-l">
-      <h1 id="hero-h" class="h1 split" data-c="copy.heroH1">Find the home you were looking for, above Prishtina</h1>
-      <a class="btn" href="#contact"><span data-c="copy.heroBtn">Book a viewing</span></a>
+  <div class="hero-copy wrap" id="hero-copy">
+    <p class="hero-k"><span data-c="project.place">Dragodan, Prishtina</span><i></i><span>Ready <span data-c="project.completion">Q4 2027</span></span></p>
+    <h1 id="hero-h" class="h1 split" data-c="copy.heroH1">Find the home you were looking for, above Prishtina</h1>
+    <p class="hero-p" data-c="copy.heroP">Arbëria Heights is a 16-floor residential tower in one of Prishtina’s greenest neighborhoods. 90 apartments, underground parking and a quiet courtyard, ready in 2027.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#choose">Choose your apartment</a>
+      <a class="btn btn-ghost" href="#contact"><span data-c="copy.heroBtn">Book a viewing</span></a>
     </div>
-    <p class="hero-p lead" data-c="copy.heroP">Arbëria Heights is a 16-floor residential tower in one of Prishtina’s greenest neighborhoods. 90 apartments, underground parking and a quiet courtyard, ready in 2027.</p>
   </div>
-  <div class="hero-media">
-    <div class="hero-stage" id="hero-stage">
+  <div class="hero-media" id="hero-media">
+    <div class="hero-pan" id="hero-pan">
       <picture>
-        <source type="image/avif" srcset="assets/img/hero-640.avif 640w, assets/img/hero-960.avif 960w, assets/img/hero-1440.avif 1440w, assets/img/hero-1920.avif 1920w, assets/img/hero-2560.avif 2560w" sizes="100vw">
-        <source type="image/webp" srcset="assets/img/hero-640.webp 640w, assets/img/hero-960.webp 960w, assets/img/hero-1440.webp 1440w, assets/img/hero-1920.webp 1920w, assets/img/hero-2560.webp 2560w" sizes="100vw">
-        <img class="hero-img" src="assets/img/hero-1440.jpg" width="2560" height="1593" alt="Arbëria Heights, a 16-floor residential tower of light stone and glass balconies in Dragodan, Prishtina, in late-afternoon light" loading="lazy" decoding="async">
+        <source type="image/avif" srcset="assets/img/hero-960.avif 960w, assets/img/hero-1440.avif 1440w, assets/img/hero-1920.avif 1920w, assets/img/hero-2560.avif 2560w, assets/img/hero-3200.avif 3200w, assets/img/hero-4096.avif 4096w" sizes="(max-width: 1099px) 92vh, (max-aspect-ratio: 2560/1593) 161vh, 100vw">
+        <source type="image/webp" srcset="assets/img/hero-960.webp 960w, assets/img/hero-1440.webp 1440w, assets/img/hero-1920.webp 1920w, assets/img/hero-2560.webp 2560w, assets/img/hero-3200.webp 3200w, assets/img/hero-4096.webp 4096w" sizes="(max-width: 1099px) 92vh, (max-aspect-ratio: 2560/1593) 161vh, 100vw">
+        <img class="hero-img" src="assets/img/hero-1920.jpg" width="2560" height="1593" alt="Arbëria Heights, a 16-floor residential tower of light stone and glass balconies in Dragodan, Prishtina, in late-afternoon light" fetchpriority="high" decoding="async">
       </picture>
-      <svg class="floors-svg" id="hero-floors" viewBox="340 0 2220 1593" preserveAspectRatio="none" aria-label="Floors of the building"></svg>
+      <svg class="floors-svg" id="hero-floors" viewBox="0 0 2560 1593" preserveAspectRatio="none" aria-label="Floors of the building"></svg>
     </div>
-    <div class="hero-fade" aria-hidden="true"></div>
-    <p class="hero-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1-1 4z"/></svg>Hover a floor to see what is available</p>
   </div>
+  <p class="hero-hint" id="hero-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1-1 4z"/></svg><span class="hh-f">Click any floor to see its apartments</span><span class="hh-t">Tap any floor to see its apartments</span></p>
+  <a class="hero-down" href="#choose" aria-label="Scroll down to choose an apartment"><span></span></a>
 </section>
 
 <!-- 2. KEY FACTS -->
@@ -143,13 +106,13 @@
 
     <div class="sel" id="sel">
       <!-- step A: building -->
-      <div class="step step-a is-on" id="step-a" aria-labelledby="sel-h">
+      <div class="step step-a" id="step-a">
         <div class="bldg">
           <div class="bldg-img">
             <picture>
-              <source type="image/avif" srcset="assets/img/hero-960.avif 960w, assets/img/hero-1440.avif 1440w, assets/img/hero-1920.avif 1920w, assets/img/hero-2560.avif 2560w" sizes="(min-width: 960px) 1400px, 200vw">
-              <source type="image/webp" srcset="assets/img/hero-960.webp 960w, assets/img/hero-1440.webp 1440w, assets/img/hero-1920.webp 1920w, assets/img/hero-2560.webp 2560w" sizes="(min-width: 960px) 1400px, 200vw">
-              <img src="assets/img/hero-1440.jpg" alt="" width="2560" height="1593" loading="lazy" decoding="async">
+              <source type="image/avif" srcset="assets/img/hero-1920.avif 1920w, assets/img/hero-2560.avif 2560w, assets/img/hero-3200.avif 3200w, assets/img/hero-4096.avif 4096w" sizes="(min-width: 960px) 2000px, 300vw">
+              <source type="image/webp" srcset="assets/img/hero-1920.webp 1920w, assets/img/hero-2560.webp 2560w, assets/img/hero-3200.webp 3200w, assets/img/hero-4096.webp 4096w" sizes="(min-width: 960px) 2000px, 300vw">
+              <img src="assets/img/hero-1920.jpg" alt="" width="2560" height="1593" loading="lazy" decoding="async">
             </picture>
             <svg class="floors-svg" id="sel-floors" viewBox="1090 240 860 1150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
           </div>
@@ -161,69 +124,6 @@
         </div>
       </div>
 
-      <!-- step B: floor -->
-      <div class="step step-b" id="step-b" hidden>
-        <div class="fp-top">
-          <button class="back" data-go="#choose"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>Building</button>
-          <h3 class="h3" id="fp-title">Floor 7</h3>
-          <div class="fp-nav">
-            <button class="btn btn-sm btn-ghost" id="fp-up" aria-label="Floor up">Floor <span aria-hidden="true">↑</span></button>
-            <button class="btn btn-sm btn-ghost" id="fp-down" aria-label="Floor down">Floor <span aria-hidden="true">↓</span></button>
-          </div>
-        </div>
-        <div class="filters" role="group" aria-label="Filters">
-          <label class="f-type">Type
-            <select id="f-type">
-              <option value="">All types</option>
-            </select>
-          </label>
-          <label class="f-area">Area from <output id="f-area-out">50 m²</output>
-            <input type="range" id="f-area" min="50" max="200" step="5" value="50">
-          </label>
-          <label class="f-av"><input type="checkbox" id="f-av"> Available only</label>
-          <p class="fp-count" id="fp-count" aria-live="polite"></p>
-        </div>
-        <div class="fp-body">
-          <div class="plan-box" id="plan-box"></div>
-          <ul class="ulist" id="ulist" aria-label="Apartments on this floor"></ul>
-        </div>
-      </div>
-
-      <!-- step C: apartment -->
-      <div class="step step-c" id="step-c" hidden>
-        <div class="fp-top">
-          <button class="back" id="ap-back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span id="ap-back-l">Floor 7</span></button>
-        </div>
-        <div class="ap">
-          <div class="ap-left">
-            <div class="ap-tabs" role="tablist" aria-label="Apartment view">
-              <button role="tab" id="tab-plan" aria-selected="true" aria-controls="ap-plan">Floor plan</button>
-              <button role="tab" id="tab-3d" aria-selected="false" aria-controls="ap-3d"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 3.2v6.6L8 14.5l-6-3.2V4.7z M2 4.7l6 3.3 6-3.3 M8 8v6.5"/></svg>3D model</button>
-            </div>
-            <div class="ap-plan" id="ap-plan" role="tabpanel" aria-labelledby="tab-plan"></div>
-            <div class="ap-3d" id="ap-3d" role="tabpanel" aria-labelledby="tab-3d" hidden>
-              <div class="m3d" id="m3d"><p class="m3d-load">Building the 3D model…</p></div>
-              <div class="m3d-bar"><span>Drag to turn · scroll or pinch to zoom</span><button class="tlink" id="m3d-reset">Reset view</button></div>
-            </div>
-          </div>
-          <div class="ap-info">
-            <p class="kicker" id="ap-kicker">Apartment</p>
-            <h3 class="h2 ap-id" id="ap-id">A-07-03</h3>
-            <p class="ap-type"><span id="ap-type">2-bedroom</span> <span class="chip" id="ap-status">Available</span></p>
-            <p class="ap-price num" id="ap-price">€126,000</p>
-            <table class="specs-t" id="ap-specs"></table>
-            <div class="ap-actions">
-              <a class="btn" id="ap-book" href="#contact">Book a viewing</a>
-              <a class="btn btn-ghost" id="ap-wa" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1.1-3.6A7.5 7.5 0 1 1 7 16.1z"/><path d="M7.4 6.8c.2 2.6 2.3 5 5 5.6l1-1.2-1.7-.9-.8.8c-1-.4-1.8-1.2-2.2-2.2l.8-.8-.9-1.7z" class="fillc"/></svg>Ask on WhatsApp</a>
-            </div>
-            <button class="tlink" id="ap-pdf">Download floor plan (PDF)</button>
-            <div class="ap-gal">
-              <p class="label">Interiors of this apartment type</p>
-              <div class="ap-thumbs" id="ap-thumbs"></div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </section>
@@ -285,9 +185,9 @@
       <ul class="spec-cols reveal" id="specs"></ul>
       <figure class="bspec-img img-r reveal">
         <picture>
-          <source type="image/avif" srcset="assets/img/lobby-640.avif 640w, assets/img/lobby-1024.avif 1024w, assets/img/lobby-1600.avif 1600w" sizes="(min-width: 960px) 40vw, 100vw">
-          <source type="image/webp" srcset="assets/img/lobby-640.webp 640w, assets/img/lobby-1024.webp 1024w, assets/img/lobby-1600.webp 1600w" sizes="(min-width: 960px) 40vw, 100vw">
-          <img src="assets/img/lobby-1024.jpg" width="2560" height="1920" loading="lazy" decoding="async" alt="The lobby entrance of Arbëria Heights under its slim steel canopy, with stone cladding and an oak-panelled lobby behind the glass">
+          <source type="image/avif" srcset="assets/img/lobby-640.avif 640w, assets/img/lobby-1024.avif 1024w, assets/img/lobby-1600.avif 1600w, assets/img/lobby-2048.avif 2048w, assets/img/lobby-2560.avif 2560w" sizes="(min-width: 960px) 40vw, 100vw">
+          <source type="image/webp" srcset="assets/img/lobby-640.webp 640w, assets/img/lobby-1024.webp 1024w, assets/img/lobby-1600.webp 1600w, assets/img/lobby-2048.webp 2048w, assets/img/lobby-2560.webp 2560w" sizes="(min-width: 960px) 40vw, 100vw">
+          <img src="assets/img/lobby-1600.jpg" width="2560" height="1920" loading="lazy" decoding="async" alt="The lobby entrance of Arbëria Heights under its slim steel canopy, with stone cladding and an oak-panelled lobby behind the glass">
         </picture>
         <figcaption>The lobby entrance on the street side</figcaption>
       </figure>
@@ -390,11 +290,92 @@
   </div>
 </footer>
 
-<!-- floating card that follows the cursor over the building -->
-<div class="fcard" id="fcard" aria-hidden="true"></div>
+<!-- EXPLORER: floor plan → apartment in 3D, opens over the page -->
+<div class="xp" id="xp" hidden>
+  <div class="xp-win" id="xp-win" role="dialog" aria-modal="true" aria-labelledby="xp-title">
+    <header class="xp-head">
+      <a class="logo xp-logo" href="#top" aria-label="Arbëria Heights"><svg class="wordmark" viewBox="0 0 150 40" aria-hidden="true"><text x="0" y="17" data-wm="0">ARBËRIA</text><text x="0" y="37" data-wm="1">HEIGHTS</text></svg></a>
+      <nav class="xp-crumbs" aria-label="Where you are">
+        <button class="xp-cr" id="xp-cr0">Building</button>
+        <svg class="xp-sep" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+        <button class="xp-cr" id="xp-cr1">Floor 7</button>
+        <svg class="xp-sep xp-cr2w" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+        <span class="xp-cr cur xp-cr2w" id="xp-cr2">A-07-03</span>
+      </nav>
+      <h2 class="sr" id="xp-title">Floor 7</h2>
+      <a class="btn btn-sm xp-book" href="#contact" id="xp-book-top">Book a viewing</a>
+      <button class="xp-x" id="xp-x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+    </header>
+
+    <div class="xp-main">
+      <!-- floor -->
+      <section class="xp-floor" id="xp-floor" aria-label="Floor plan">
+        <div class="xp-rail" id="xp-rail">
+          <button class="xp-step" id="xp-up" aria-label="One floor up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg></button>
+          <ol class="xp-floors" id="xp-floors" aria-label="Floors"></ol>
+          <button class="xp-step" id="xp-down" aria-label="One floor down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        </div>
+        <div class="xp-planwrap">
+          <div class="xp-fhead">
+            <p class="xp-fnum"><span id="xp-fnum">7</span><small id="xp-fword">Floor</small></p>
+            <p class="xp-fsum" id="xp-fsum"></p>
+          </div>
+          <div class="xp-plan" id="xp-plan"></div>
+          <p class="xp-tip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1-1 4z"/></svg>Click an apartment to open it in 3D</p>
+        </div>
+        <aside class="xp-side">
+          <div class="xp-chips" id="xp-chips" role="group" aria-label="Show apartment type"></div>
+          <label class="xp-av"><input type="checkbox" id="xp-av"><span>Available only</span></label>
+          <ul class="xp-units" id="xp-units" aria-label="Apartments on this floor"></ul>
+          <p class="legend"><i class="sw available"></i>Available <i class="sw reserved"></i>Reserved <i class="sw sold"></i>Sold</p>
+        </aside>
+      </section>
+
+      <!-- apartment -->
+      <section class="xp-apt" id="xp-apt" aria-label="Apartment" hidden>
+        <div class="xp-stage" id="xp-stage">
+          <div class="xp-3d" id="xp-3d"></div>
+          <div class="xp-2d" id="xp-2d"></div>
+          <div class="xp-views" role="tablist" aria-label="View">
+            <button role="tab" id="xp-v3d" aria-selected="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 3.2v6.6L8 14.5l-6-3.2V4.7z M2 4.7l6 3.3 6-3.3 M8 8v6.5"/></svg>3D model</button>
+            <button role="tab" id="xp-v2d" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2z M2 8h6 M8 2v9 M11 8v6"/></svg>Floor plan</button>
+          </div>
+          <div class="xp-ctrl" id="xp-ctrl">
+            <button id="xp-top" title="View from above"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6-3 6 3-6 3z M2 8.5l6 3 6-3 M2 12l6 3 6-3"/></svg><span>Top</span></button>
+            <button id="xp-spin" aria-pressed="false" title="Turn slowly"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11 3.4 M11 1v3h3"/></svg><span>Turn</span></button>
+            <button id="xp-names" aria-pressed="true" title="Show room names"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h8M2 12h10"/></svg><span>Names</span></button>
+            <button id="xp-reset" title="Reset the view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9 M2 1.5v3h3"/></svg><span>Reset</span></button>
+          </div>
+          <p class="xp-hint" id="xp-hint">Drag to turn · scroll or pinch to zoom · right-drag to move</p>
+          <div class="xp-load" id="xp-load" hidden><span></span>Building the 3D model</div>
+        </div>
+        <aside class="xp-info">
+          <div class="xp-sib">
+            <button class="xp-sb" id="xp-prev"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span></span></button>
+            <button class="xp-sb" id="xp-next"><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          </div>
+          <p class="kicker" id="ap-kicker">Floor 7 · North-east</p>
+          <h3 class="ap-id" id="ap-id">A-07-03</h3>
+          <p class="ap-type"><span id="ap-type">3-bedroom</span><span class="chip" id="ap-status">Available</span></p>
+          <p class="ap-price num" id="ap-price">€126,000</p>
+          <dl class="ap-facts" id="ap-facts"></dl>
+          <table class="specs-t" id="ap-specs"></table>
+          <div class="ap-actions">
+            <a class="btn" id="ap-book" href="#contact">Book a viewing</a>
+            <a class="btn btn-ghost" id="ap-wa" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1.1-3.6A7.5 7.5 0 1 1 7 16.1z"/><path d="M7.4 6.8c.2 2.6 2.3 5 5 5.6l1-1.2-1.7-.9-.8.8c-1-.4-1.8-1.2-2.2-2.2l.8-.8-.9-1.7z" class="fillc"/></svg>WhatsApp</a>
+          </div>
+          <button class="tlink" id="ap-pdf">Download floor plan (PDF)</button>
+          <div class="ap-gal">
+            <p class="label">Interiors of this apartment type</p>
+            <div class="ap-thumbs" id="ap-thumbs"></div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </div>
+</div>
+
 <div class="ftag" id="ftag" aria-hidden="true"><span class="ftag-n"></span><span class="ftag-t"></span><span class="ftag-go">View floor <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
-<!-- unit tooltip on the plan -->
-<div class="utip" id="utip" aria-hidden="true"></div>
 
 <!-- lightbox -->
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
@@ -407,6 +388,5 @@
 
 <script src="assets/js/plans.js"></script>
 <script src="assets/js/app.js"></script>
-<script src="assets/js/film.js"></script>
 </body>
 </html>

@@ -28,7 +28,7 @@
     return '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '"><source type="image/webp" srcset="' + set('webp') + '" sizes="' + sizes + '">' +
       '<img src="assets/img/' + name + '-' + mid + '.jpg" alt="' + esc(alt || '') + '"' + (cls ? ' class="' + cls + '"' : '') + (eager ? '' : ' loading="lazy"') + ' decoding="async"></picture>';
   }
-  var IMGW = { bluehour: [960, 1440, 2048], 'progress-1': [640, 960, 1280], 'progress-2': [640, 960, 1280], 'progress-3': [640, 960, 1280], 'project-1': [640, 960, 1280], 'project-2': [640, 960, 1280], 'project-3': [640, 960, 1280], balcony: [640, 1024, 1600, 2048] };
+  var IMGW = { bluehour: [960, 1440, 2048, 2560, 3200], 'progress-1': [640, 960, 1280, 1920], 'progress-2': [640, 960, 1280, 1920], 'progress-3': [640, 960, 1280, 1920], 'project-1': [640, 960, 1280, 1920], 'project-2': [640, 960, 1280, 1920], 'project-3': [640, 960, 1280, 1920], balcony: [640, 1024, 1600, 2048, 2560], lobby: [640, 1024, 1600, 2048, 2560], courtyard: [640, 1024, 1600, 2048, 2560] };
   var widthsOf = function (n) { return IMGW[n] || [640, 1024, 1600]; };
   var largest = function (n) { var w = widthsOf(n); return 'assets/img/' + n + '-' + w[w.length - 1] + '.webp'; };
   var ALT = {
@@ -65,7 +65,7 @@
   doc.addEventListener('click', function (e) { if (!dd.contains(e.target)) ddSet(false); });
   dd.addEventListener('keydown', function (e) { if (e.key === 'Escape') { ddSet(false); ddBtn.focus(); } });
   var mBtn = $('#menu-btn'), mm = $('#mmenu');
-  function mmSet(open) { mm.hidden = !open; mBtn.setAttribute('aria-expanded', open); mBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); doc.body.style.overflow = open ? 'hidden' : ''; mBtn.innerHTML = open ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>' : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16"/></svg>'; }
+  function mmSet(open) { mm.hidden = !open; mBtn.setAttribute('aria-expanded', open); mBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); doc.body.style.overflow = open ? 'hidden' : ''; doc.documentElement.classList.toggle('mm-open', open); mBtn.innerHTML = open ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>' : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16"/></svg>'; }
   mBtn.addEventListener('click', function () { mmSet(mm.hidden); });
   $$('#mmenu a').forEach(function (a) { a.addEventListener('click', function () { mmSet(false); }); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mm.hidden) { mmSet(false); mBtn.focus(); } });
@@ -159,27 +159,18 @@
     $$('#type-cards .card').forEach(function (c) { c.addEventListener('click', function () { go('#choose/' + c.dataset.type); }); });
     observe($('#type-cards'));
 
-    // filter select
-    $('#f-type').insertAdjacentHTML('beforeend', typeKeys.map(function (k) { return '<option value="' + k + '">' + esc(S.types[k].label) + '</option>'; }).join(''));
-
     drawFloorPolys($('#hero-floors'));
-    drawFloorPolys($('#film-floors'));
-    syncHeroView(); addEventListener('resize', syncHeroView);
     waveHint();
+    buildExplorer();
     drawFloorPolys($('#sel-floors'));
     renderFloorList();
     renderProcess();
   }
 
   /* ---------- building: floor polygons + floor list ---------- */
-  var fcard = $('#fcard');
-  function floorLabel(f) {
-    var list = BYFLOOR[f] || [], av = availOn(f, state.type);
-    var lab = '<b>Floor ' + f + '</b> \u00B7 ' + list.length + ' apartments \u00B7 ';
-    if (state.type) lab += av ? av + ' ' + S.types[state.type].label + ' available' : 'no ' + S.types[state.type].label + ' available';
-    else lab += av ? av + ' available' : 'Sold out';
-    return lab;
-  }
+  var SHORT = { '1+1': '1-bed', '2+1': '2-bed', '3+1': '3-bed', PH: 'Penthouse' };
+  var cap = function (t) { return t[0].toUpperCase() + t.slice(1); };
+  var lastPick = null;
   function drawFloorPolys(svg) {
     // a decorative copy (aria-hidden) stays out of the tab order; the floor list next to it is the keyboard path
     var hidden = svg.getAttribute('aria-hidden') === 'true';
@@ -191,18 +182,18 @@
       var f = +p.dataset.floor;
       p.addEventListener('mouseenter', function () { hotFloor(f, true); showTag(p, f); });
       p.addEventListener('mouseleave', function () { hotFloor(f, false); hideTag(); });
-      p.addEventListener('click', function () { hideTag(); go('#floor/' + f); });
-      p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go('#floor/' + f); } });
+      p.addEventListener('click', function () { hideTag(); pickFloor(f, p); });
+      p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFloor(f, p); } });
       p.addEventListener('focus', function () { hotFloor(f, true); });
       p.addEventListener('blur', function () { hotFloor(f, false); });
     });
   }
-  // the hero SVG shows exactly the crop window the CSS uses for the photo
-  var lastVB = '';
-  function syncHeroView() {
-    var cs = getComputedStyle($('#hero-stage')), vx = parseFloat(cs.getPropertyValue('--vx')) || 0, vw = parseFloat(cs.getPropertyValue('--vw')) || S.hero.width;
-    var vb = vx + ' 0 ' + vw + ' ' + S.hero.height;
-    if (vb !== lastVB) { $('#hero-floors').setAttribute('viewBox', vb); lastVB = vb; }
+  // remember where the click came from: the explorer opens out of that exact spot
+  function pickFloor(f, el) {
+    lastPick = { rect: el.getBoundingClientRect() };
+    $$('.fl.pick').forEach(function (p) { p.classList.remove('pick'); });
+    if (el.classList.contains('fl')) el.classList.add('pick');
+    go('#floor/' + f);
   }
   // the tag that slides in beside a hovered floor: floor number, what is free, "View floor"
   var ftag = $('#ftag');
@@ -224,18 +215,12 @@
   function waveHint() {
     if (reduce.matches || sessionStorage.getItem('ah-wave')) return;
     setTimeout(function () {
-      var svg = [$('#film-floors'), $('#hero-floors')].filter(function (s) { return s && s.getBoundingClientRect().height > 0; })[0];
-      if (!svg || scrollY > 40) return;
+      var svg = $('#hero-floors');
+      if (!svg || scrollY > 40 || svg.getBoundingClientRect().height === 0) return;
       $$('.fl', svg).forEach(function (p, i) { p.style.setProperty('--d', (i * 0.055) + 's'); });
       svg.classList.add('wave'); sessionStorage.setItem('ah-wave', '1');
       setTimeout(function () { svg.classList.remove('wave'); }, 16 * 55 + 900);
-    }, 1700);
-  }
-  function placeCard(el, x, y) {
-    var w = el.offsetWidth, h = el.offsetHeight, nx = x + 18, ny = y + 18;
-    if (nx + w > innerWidth - 8) nx = x - w - 14;
-    if (ny + h > innerHeight - 8) ny = y - h - 14;
-    el.style.transform = 'translate(' + nx + 'px,' + ny + 'px)';
+    }, 2200);
   }
   function hotFloor(f, on) {
     $$('.fl[data-floor="' + f + '"]').forEach(function (p) { p.classList.toggle('hot', on); });
@@ -251,7 +236,7 @@
     }).join('');
     $$('#flist button').forEach(function (b) {
       var f = +b.dataset.floor;
-      b.addEventListener('click', function () { go('#floor/' + f); });
+      b.addEventListener('click', function () { var poly = $('#sel-floors .fl[data-floor="' + f + '"]'); pickFloor(f, poly && poly.getBoundingClientRect().height ? poly : b); });
       b.addEventListener('mouseenter', function () { hotFloor(f, true); });
       b.addEventListener('mouseleave', function () { hotFloor(f, false); });
     });
@@ -259,134 +244,236 @@
     $$('.fl').forEach(function (p) { p.classList.toggle('match', !!t && availOn(+p.dataset.floor, t) > 0); });
   }
 
-  /* ---------- floor plan view ---------- */
-  var utip = $('#utip');
-  function aptMatches(a) {
-    return (!state.type || a.type === state.type) && a.net >= state.minArea && (!state.avail || a.status === 'available');
-  }
-  function statusMap(f) { var m = {}, ids = {}; (BYFLOOR[f] || []).forEach(function (a) { m[a.unit] = a.status; ids[a.unit] = a.id; }); return { m: m, ids: ids }; }
-  function renderFloor(f, crossfade) {
-    var L = P.layoutForFloor(f), sm = statusMap(f), box = $('#plan-box');
-    var paint = function () {
-      box.innerHTML = P.render(L, { status: sm.m, ids: sm.ids, title: 'Floor plan, floor ' + f });
-      $('#fp-title').textContent = 'Floor ' + f + (L.id === 'P' ? ' \u00B7 Penthouses' : '');
-      $('#fp-up').disabled = f >= S.project.floors; $('#fp-down').disabled = f <= 1;
-      renderUnitList(f);
-      applyFilters();
-      $$('#plan-box .unit').forEach(function (g) {
-        var a = BYID[g.dataset.id];
-        g.setAttribute('aria-label', a.id + ', ' + a.typeLabel + ', ' + a.net + ' square metres, ' + a.status + (a.status !== 'sold' ? ', ' + eur(a.price) : ''));
-        g.addEventListener('mouseenter', function () { utip.innerHTML = tipText(a); utip.classList.add('on'); hotUnit(a.id, true); });
-        g.addEventListener('mousemove', function (e) { placeCard(utip, e.clientX, e.clientY); });
-        g.addEventListener('mouseleave', function () { utip.classList.remove('on'); hotUnit(a.id, false); });
-        g.addEventListener('click', function () { utip.classList.remove('on'); go('#apartment/' + a.id); });
-        g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go('#apartment/' + a.id); } });
-      });
-      box.classList.remove('fade');
-    };
-    if (crossfade && !reduce.matches) { box.classList.add('fade'); setTimeout(paint, 250); } else paint();
-  }
-  function tipText(a) {
-    return '<b>' + a.id + '</b> \u00B7 ' + a.typeLabel + ' \u00B7 ' + a.net + ' m\u00B2 \u00B7 ' + (a.status === 'sold' ? '<span class="muted">Sold</span>' : eur(a.price) + (a.status === 'reserved' ? ' <span class="muted">(reserved)</span>' : ''));
-  }
-  function hotUnit(id, on) {
-    var g = $('#plan-box .unit[data-id="' + id + '"]'); if (g) g.classList.toggle('hot', on);
-    var b = $('#ulist button[data-id="' + id + '"]'); if (b) b.classList.toggle('hot', on);
-  }
-  function renderUnitList(f) {
-    var list = (BYFLOOR[f] || []).slice().sort(function (p, q) { return p.unit - q.unit; });
-    $('#ulist').innerHTML = list.map(function (a) {
-      return '<li><button data-id="' + a.id + '"><i class="dot ' + a.status + '" aria-hidden="true"></i><span class="u-id">' + a.id + '</span><span class="u-p">' + (a.status === 'sold' ? 'Sold' : eur(a.price)) + '</span>' +
-        '<span class="u-d">' + a.typeLabel + ' \u00B7 ' + a.net + ' m\u00B2 \u00B7 ' + a.orientation + (a.status === 'reserved' ? ' \u00B7 Reserved' : '') + '</span></button></li>';
-    }).join('');
-    $$('#ulist button').forEach(function (b) {
-      b.addEventListener('click', function () { go('#apartment/' + b.dataset.id); });
-      b.addEventListener('mouseenter', function () { hotUnit(b.dataset.id, true); });
-      b.addEventListener('mouseleave', function () { hotUnit(b.dataset.id, false); });
-    });
-  }
-  function applyFilters() {
-    var f = state.floor; if (!f) return;
-    var n = 0;
-    (BYFLOOR[f] || []).forEach(function (a) {
-      var ok = aptMatches(a); if (ok) n++;
-      var g = $('#plan-box .unit[data-id="' + a.id + '"]'); if (g) g.classList.toggle('off', !ok);
-      var fill = $$('#plan-box .ufill')[a.unit - 1]; if (fill) fill.style.opacity = ok ? 1 : .25;
-      var b = $('#ulist button[data-id="' + a.id + '"]'); if (b) b.classList.toggle('off', !ok);
-    });
-    $('#fp-count').textContent = n + ' of ' + (BYFLOOR[f] || []).length + ' apartments match';
-  }
-  $('#f-type').addEventListener('change', function (e) { state.type = e.target.value; applyFilters(); renderFloorList(); });
-  $('#f-area').addEventListener('input', function (e) { state.minArea = +e.target.value; $('#f-area-out').textContent = state.minArea + ' m\u00B2'; applyFilters(); });
-  $('#f-av').addEventListener('change', function (e) { state.avail = e.target.checked; applyFilters(); });
-  $('#fp-up').addEventListener('click', function () { go('#floor/' + Math.min(S.project.floors, state.floor + 1), true); });
-  $('#fp-down').addEventListener('click', function () { go('#floor/' + Math.max(1, state.floor - 1), true); });
-  $$('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+  /* =====================================================================
+     EXPLORER: opens out of the floor you clicked. Floor plan → apartment → 3D.
+     ===================================================================== */
+  var xp = $('#xp'), xpWin = $('#xp-win'), xpOpen = false, xpView = '', xpTrigger = null;
+  var curFloor = 0, curApt = null, filt = { type: '', avail: false };
+  var EASE = 'cubic-bezier(.76,0,.24,1)';
+  var px = function (v) { return Math.round(v) + 'px'; };
 
-  /* ---------- apartment view ---------- */
-  var current = null;
-  function renderApartment(a) {
-    current = a;
-    if ($('#tab-3d').getAttribute('aria-selected') === 'true') setTimeout(open3d, 0); else close3d();
-    var L = P.layoutForFloor(a.floor), sm = statusMap(a.floor);
-    $('#ap-plan').innerHTML = P.render(L, { status: sm.m, ids: {}, focus: a.unit, title: 'Floor plan of apartment ' + a.id });
+  function buildExplorer() {
+    $('#xp-floors').innerHTML = floorsTop().map(function (f) {
+      return '<li><button data-floor="' + f + '" class="' + (availOn(f) ? '' : 'zero') + '" aria-label="Floor ' + f + '">' + f + '</button></li>';
+    }).join('');
+    $$('#xp-floors button').forEach(function (b) { b.addEventListener('click', function () { go('#floor/' + b.dataset.floor, true); }); });
+    $('#xp-chips').innerHTML = '<button data-t="" aria-pressed="true">All</button>' + typeKeys.map(function (k) { return '<button data-t="' + k + '" aria-pressed="false">' + esc(S.types[k].label) + '</button>'; }).join('');
+    $$('#xp-chips button').forEach(function (b) { b.addEventListener('click', function () { filt.type = b.dataset.t; applyXpFilters(); }); });
+    $('#xp-av').addEventListener('change', function (e) { filt.avail = e.target.checked; applyXpFilters(); });
+  }
+  function rectOfFloor(f) {
+    // a floor of the building that is on screen right now, to fly back into on close
+    var els = $$('.fl[data-floor="' + f + '"]');
+    for (var i = 0; i < els.length; i++) { var r = els[i].getBoundingClientRect(); if (r.height > 2 && r.bottom > 0 && r.top < innerHeight) return r; }
+    return null;
+  }
+  function insetOf(r) { return 'inset(' + px(r.top) + ' ' + px(innerWidth - r.right) + ' ' + px(innerHeight - r.bottom) + ' ' + px(r.left) + ' round 8px)'; }
+  function openXp() {
+    if (xpOpen) return;
+    xpOpen = true; xpTrigger = doc.activeElement; xpView = '';
+    xp.hidden = false; doc.documentElement.classList.add('xp-lock');
+    preload3d();
+    var r = lastPick && lastPick.rect; lastPick = null;
+    if (!reduce.matches && xpWin.animate) {
+      var from = r ? insetOf(r) : 'inset(30% 25% 30% 25% round 24px)';
+      xpWin.animate([{ clipPath: from, opacity: r ? 1 : 0 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }], { duration: r ? 640 : 480, easing: EASE });
+      $('.xp-main').animate([{ transform: 'scale(1.035)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }
+    setTimeout(function () { $('#xp-x').focus({ preventScroll: true }); }, 30);
+  }
+  function closeXp() {
+    if (!xpOpen) return;
+    xpOpen = false;
+    var done = function () {
+      xp.hidden = true; doc.documentElement.classList.remove('xp-lock'); close3d(); xpView = ''; curApt = null;
+      $$('.fl.pick').forEach(function (p) { p.classList.remove('pick'); });
+    };
+    var r = curFloor && rectOfFloor(curFloor);
+    if (reduce.matches || !xpWin.animate) done();
+    else xpWin.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }, { clipPath: r ? insetOf(r) : 'inset(30% 25% 30% 25% round 24px)', opacity: r ? 0.6 : 0 }], { duration: r ? 520 : 360, easing: EASE }).onfinish = done;
+    if (xpTrigger && xpTrigger.focus && xpTrigger !== doc.body) xpTrigger.focus({ preventScroll: true });
+  }
+  function exitXp() { history.replaceState(null, '', location.pathname + location.search); route(); }
+  $('#xp-x').addEventListener('click', exitXp);
+  $('#xp-cr0').addEventListener('click', exitXp);
+  $('#xp-cr1').addEventListener('click', function () { if (curFloor) go('#floor/' + curFloor); });
+  $('#xp-up').addEventListener('click', function () { go('#floor/' + Math.min(S.project.floors, curFloor + 1), true); });
+  $('#xp-down').addEventListener('click', function () { go('#floor/' + Math.max(1, curFloor - 1), true); });
+  addEventListener('keydown', function (e) {
+    if (!xpOpen || !$('#lb').hidden) return;
+    if (e.key === 'Escape') { if (xpView === 'apt' && curApt) go('#floor/' + curApt.floor); else exitXp(); }
+    else if (xpView === 'floor' && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !/INPUT|SELECT/.test((doc.activeElement || {}).tagName)) {
+      e.preventDefault(); go('#floor/' + Math.max(1, Math.min(S.project.floors, curFloor + (e.key === 'ArrowUp' ? 1 : -1))), true);
+    }
+    else if (e.key === 'Tab') {   // keep focus inside the explorer
+      var f = $$('a[href], button:not(:disabled), input, [tabindex="0"]', xpWin).filter(function (el) { return el.offsetParent !== null; }), i = f.indexOf(doc.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  function setView(v) {
+    if (xpView === v) return;
+    var prev = xpView; xpView = v;
+    var show = $(v === 'floor' ? '#xp-floor' : '#xp-apt'), hide = $(v === 'floor' ? '#xp-apt' : '#xp-floor');
+    hide.hidden = true; show.hidden = false;
+    if (prev && !reduce.matches) { show.classList.remove('come'); void show.offsetWidth; show.classList.add('come'); }
+    if (v === 'floor') close3d();
+    $('.xp-main').scrollTop = 0;
+  }
+  function crumbs(f, id) {
+    $('#xp-cr1').textContent = 'Floor ' + f;
+    $('#xp-cr1').classList.toggle('cur', !id);
+    $$('.xp-cr2w').forEach(function (el) { el.style.display = id ? '' : 'none'; });
+    if (id) $('#xp-cr2').textContent = id;
+    $('#xp-title').textContent = id ? 'Apartment ' + id : 'Floor ' + f;
+  }
+
+  /* floor */
+  function showFloor(f) {
+    var dir = curFloor && xpView === 'floor' && f !== curFloor ? (f > curFloor ? 'up' : 'down') : '';
+    curFloor = f; curApt = null;
+    setView('floor'); crumbs(f, null);
+    var L = P.layoutForFloor(f), list = (BYFLOOR[f] || []).slice().sort(function (p, q) { return p.unit - q.unit; }), info = {};
+    list.forEach(function (a) { info[a.unit] = { id: a.id, type: SHORT[a.type], area: a.net + ' m\u00B2', note: a.status === 'sold' ? 'Sold' : a.status === 'reserved' ? 'Reserved' : eur(a.price), status: a.status }; });
+    var box = $('#xp-plan');
+    box.innerHTML = P.renderFloor(L, { info: info, title: 'Floor ' + f + ', one block per apartment' });
+    box.classList.remove('slide-up', 'slide-down');
+    if (!reduce.matches) { if (dir) { void box.offsetWidth; box.classList.add('slide-' + dir); } else $('svg', box).classList.add('enter'); }
+    $('#xp-fnum').textContent = f; $('#xp-fword').textContent = L.id === 'P' ? 'Penthouse floor' : 'Floor';
+    var av = availOn(f);
+    $('#xp-fsum').textContent = list.length + (L.id === 'P' ? ' penthouses' : ' apartments') + ' \u00B7 ' + (av ? av + ' available' : 'all sold');
+    $('#xp-up').disabled = f >= S.project.floors; $('#xp-down').disabled = f <= 1;
+    $$('#xp-floors button').forEach(function (b) { b.setAttribute('aria-current', +b.dataset.floor === f ? 'true' : 'false'); });
+    $('#xp-units').innerHTML = list.map(function (a) {
+      return '<li><button data-id="' + a.id + '" class="' + a.status + '"><span class="t">' + esc(a.typeLabel) + ' \u00B7 ' + a.net + ' m\u00B2</span><span class="p">' + (a.status === 'sold' ? 'Sold' : eur(a.price)) + '</span>' +
+        '<span class="d">' + a.id + ' \u00B7 ' + esc(a.orientation) + '</span><span class="s">' + cap(a.status) + '</span></button></li>';
+    }).join('');
+    $$('#xp-plan .s-unit[data-id], #xp-units button').forEach(function (el) {
+      var id = el.dataset.id, a = BYID[id];
+      if (el.tagName === 'g') el.setAttribute('aria-label', a.id + ', ' + a.typeLabel + ', ' + a.net + ' square metres, ' + a.status + (a.status !== 'sold' ? ', ' + eur(a.price) : ''));
+      el.addEventListener('mouseenter', function () { hotUnit(id, true); });
+      el.addEventListener('mouseleave', function () { hotUnit(id, false); });
+      el.addEventListener('click', function () { pickUnit(id); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickUnit(id); } });
+    });
+    applyXpFilters();
+  }
+  function hotUnit(id, on) { $$('#xp-plan .s-unit[data-id="' + id + '"], #xp-units button[data-id="' + id + '"]').forEach(function (el) { el.classList.toggle('hot', on); }); }
+  function pickUnit(id) {
+    var svg = $('#xp-plan svg'), g = svg && $('.s-unit[data-id="' + id + '"]', svg);
+    if (g && !reduce.matches) { svg.classList.add('picking'); g.classList.add('pick'); setTimeout(function () { go('#apartment/' + id); }, 240); }
+    else go('#apartment/' + id);
+  }
+  function applyXpFilters() {
+    $$('#xp-chips button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === filt.type ? 'true' : 'false'); });
+    $('#xp-av').checked = filt.avail;
+    (BYFLOOR[curFloor] || []).forEach(function (a) {
+      var ok = (!filt.type || a.type === filt.type) && (!filt.avail || a.status === 'available');
+      $$('#xp-plan .s-unit[data-id="' + a.id + '"], #xp-units button[data-id="' + a.id + '"]').forEach(function (el) { el.classList.toggle('off', !ok); });
+    });
+  }
+
+  /* apartment */
+  function showApt(a, view) {
+    var same = curApt && curApt.id === a.id;
+    curApt = a; curFloor = a.floor;
+    setView('apt'); crumbs(a.floor, a.id);
+    if (!same) {
+      renderInfo(a);
+      $('#xp-2d').innerHTML = P.renderUnit(P.layoutForFloor(a.floor), a.unit, { title: 'Floor plan of apartment ' + a.id });
+    }
+    setAptView(view);
+  }
+  function setAptView(v) {
+    var is3 = v !== 'plan';
+    $('#xp-v3d').setAttribute('aria-selected', is3); $('#xp-v2d').setAttribute('aria-selected', !is3);
+    $('#xp-apt').classList.toggle('flat', !is3);
+    if (is3) open3d();
+    else { $('#xp-2d').classList.remove('gone'); $('#xp-3d').classList.remove('on'); $('#xp-load').hidden = true; }
+  }
+  $('#xp-v3d').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id, true); });
+  $('#xp-v2d').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id + '/plan', true); });
+  function renderInfo(a) {
+    var sib = (BYFLOOR[a.floor] || []).slice().sort(function (p, q) { return p.unit - q.unit; }), i = sib.indexOf(a);
+    [['#xp-prev', sib[i - 1]], ['#xp-next', sib[i + 1]]].forEach(function (x) {
+      var b = $(x[0]); b.disabled = !x[1]; $('span', b).textContent = x[1] ? x[1].id : '';
+      b.onclick = x[1] ? function () { go('#apartment/' + x[1].id + ($('#xp-v2d').getAttribute('aria-selected') === 'true' ? '/plan' : ''), true); } : null;
+    });
+    $('#ap-kicker').textContent = 'Floor ' + a.floor + ' \u00B7 ' + a.orientation;
     $('#ap-id').textContent = a.id;
-    $('#ap-kicker').textContent = 'Floor ' + a.floor + ' \u00B7 Apartment ' + a.unit;
     $('#ap-type').textContent = a.typeLabel;
-    var st = $('#ap-status'); st.className = 'chip ' + a.status; st.textContent = a.status[0].toUpperCase() + a.status.slice(1);
+    var st = $('#ap-status'); st.className = 'chip ' + a.status; st.textContent = cap(a.status);
     $('#ap-price').textContent = a.status === 'sold' ? 'Sold' : eur(a.price);
-    $('#ap-back-l').textContent = 'Floor ' + a.floor;
+    $('#ap-facts').innerHTML = [[a.net + ' m\u00B2', 'Net area'], [a.bedrooms, a.bedrooms > 1 ? 'Bedrooms' : 'Bedroom'], [a.bathrooms, a.bathrooms > 1 ? 'Bathrooms' : 'Bathroom']]
+      .map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
     var rows = [
-      ['Net area', a.net + ' m\u00B2'], ['Gross area', a.gross + ' m\u00B2'], [a.type === 'PH' ? 'Roof terrace' : 'Balcony', a.balcony + ' m\u00B2'],
-      ['Floor', a.floor + ' of ' + S.project.floors], ['Orientation', a.orientation + ', ' + a.view.toLowerCase()],
-      ['Bedrooms', a.bedrooms], ['Bathrooms', a.bathrooms],
+      ['Gross area', a.gross + ' m\u00B2'], [a.type === 'PH' ? 'Roof terrace' : 'Balcony', a.balcony + ' m\u00B2'],
+      ['Floor', a.floor + ' of ' + S.project.floors], ['View', a.view],
       ['Parking', 'Spaces on levels \u22121 and \u22122'], ['Storage', 'Private storage unit available']
     ];
-    $('#ap-specs').innerHTML = rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('');
+    $('#ap-specs').innerHTML = rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
     $('#ap-wa').href = wa('Hello, I\u2019m interested in apartment ' + a.id + ' at ' + S.project.name + '.');
-    $('#ap-book').onclick = function () { $('#form-apt').value = a.id; $('#form-type').value = a.type; };
     $('#ap-book').classList.toggle('btn-ghost', a.status === 'sold');
-    $('#ap-book').textContent = a.status === 'sold' ? 'Ask about similar apartments' : 'Book a viewing';
+    $('#ap-book').textContent = a.status === 'sold' ? 'Ask about similar' : 'Book a viewing';
     var gal = S.types[a.type].gallery;
     $('#ap-thumbs').innerHTML = gal.map(function (g, i) { return '<button data-lb="ap" data-i="' + i + '" aria-label="Open image: ' + esc(ALT[g] || g) + '">' + pic(g, '120px', [640, 1024], ALT[g]) + '</button>'; }).join('');
     $('#ap-thumbs').dataset.items = JSON.stringify(gal.map(function (g) { return { src: largest(g), alt: ALT[g] || '' }; }));
   }
-  $('#ap-back').addEventListener('click', function () { if (current) go('#floor/' + current.floor); });
+  // booking from inside the explorer: fill the form, close, glide to it
+  function bookFromXp(e) {
+    e.preventDefault();
+    if (curApt) { $('#form-apt').value = curApt.id; $('#form-type').value = curApt.type; }
+    xpOpen && (xpOpen = false, xp.hidden = true, doc.documentElement.classList.remove('xp-lock'), close3d(), xpView = '', curApt = null);
+    history.replaceState(null, '', '#contact');
+    lastRoute = 'contact';
+    var top = $('#contact').getBoundingClientRect().top + scrollY - 60;
+    scrollTo({ top: top, behavior: reduce.matches ? 'auto' : 'smooth' });
+  }
+  $('#ap-book').addEventListener('click', bookFromXp);
+  $('#xp-book-top').addEventListener('click', bookFromXp);
 
-  // Plan / 3D tabs. The 3D module (and Three.js) load only when someone asks for it.
-  var m3d = null, m3dFor = '';
-  function setTab(which) {
-    var is3d = which === '3d';
-    $('#tab-plan').setAttribute('aria-selected', !is3d); $('#tab-3d').setAttribute('aria-selected', is3d);
-    $('#ap-plan').hidden = is3d; $('#ap-3d').hidden = !is3d;
-    if (is3d) open3d(); else close3d();
+  // the 3D module (and Three.js) start loading the moment the explorer opens
+  var m3d = null, m3dFor = '', m3dMod = null;
+  function preload3d() {
+    if (!m3dMod) m3dMod = import(new URL('assets/js/model3d.js', doc.baseURI).href).catch(function (e) { m3dMod = null; throw e; });
+    return m3dMod;
   }
-  function close3d() { if (m3d) { m3d.dispose(); m3d = null; m3dFor = ''; } }
   function open3d() {
-    var a = current; if (!a || m3dFor === a.id) return;
+    var a = curApt; if (!a) return;
+    if (m3d && m3dFor === a.id) { $('#xp-2d').classList.add('gone'); $('#xp-3d').classList.add('on'); return; }
     close3d(); m3dFor = a.id;
-    var box = $('#m3d'); box.innerHTML = '<p class="m3d-load">Building the 3D model\u2026</p>';
-    import(new URL('assets/js/model3d.js', doc.baseURI).href).then(function (mod) {
-      if (m3dFor !== a.id) return;
-      box.innerHTML = '';
-      m3d = mod.mount(box, P.layoutForFloor(a.floor), a.unit, { id: a.id });
-    }).catch(function (e) { console.warn(e); box.innerHTML = '<p class="m3d-load">3D is not available in this browser. The floor plan has every detail.</p>'; m3dFor = ''; });
+    var box = $('#xp-3d'), load = $('#xp-load');
+    $('#xp-2d').classList.remove('gone');   // the plan shows first, then lifts into 3D
+    var t = setTimeout(function () { load.hidden = false; }, 250);
+    preload3d().then(function (mod) {
+      if (m3dFor !== a.id || xpView !== 'apt') return;
+      m3d = mod.mount(box, P.layoutForFloor(a.floor), a.unit, {
+        id: a.id, labels: $('#xp-names').getAttribute('aria-pressed') === 'true', spin: $('#xp-spin').getAttribute('aria-pressed') === 'true',
+        onReady: function () { clearTimeout(t); load.hidden = true; box.classList.add('on'); $('#xp-2d').classList.add('gone'); }
+      });
+    }).catch(function (e) {
+      console.warn(e); clearTimeout(t); load.hidden = true; m3dFor = '';
+      $('#xp-v3d').disabled = true; setAptView('plan');
+    });
   }
-  $('#tab-plan').addEventListener('click', function () { setTab('plan'); });
-  $('#tab-3d').addEventListener('click', function () { setTab('3d'); });
-  $('#m3d-reset').addEventListener('click', function () { if (m3d) m3d.reset(); });
-  $('.ap-tabs').addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var t = $('#tab-3d').getAttribute('aria-selected') === 'true' ? 'plan' : '3d'; setTab(t); $(t === '3d' ? '#tab-3d' : '#tab-plan').focus(); } });
+  function close3d() {
+    if (m3d) { m3d.dispose(); m3d = null; }
+    m3dFor = ''; $('#xp-3d').classList.remove('on'); $('#xp-3d').innerHTML = '';
+  }
+  function toggleBtn(id, fn) { $(id).addEventListener('click', function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on); if (m3d) fn(on); }); }
+  toggleBtn('#xp-spin', function (on) { m3d.setSpin(on); });
+  toggleBtn('#xp-names', function (on) { m3d.setLabels(on); });
+  $('#xp-top').addEventListener('click', function () { if (m3d) m3d.top(); });
+  $('#xp-reset').addEventListener('click', function () { if (m3d) m3d.reset(); });
 
   // PDF of the plan (jsPDF + svg2pdf, loaded only when asked)
   function loadScript(src) { return new Promise(function (res, rej) { var s = doc.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; doc.head.appendChild(s); }); }
   $('#ap-pdf').addEventListener('click', function () {
-    var a = current; if (!a) return;
+    var a = curApt; if (!a) return;
     var btn = this; btn.textContent = 'Preparing PDF\u2026';
     (window.jspdf ? Promise.resolve() : loadScript('assets/vendor/jspdf.umd.min.js').then(function () { return loadScript('assets/vendor/svg2pdf.umd.min.js'); })).then(function () {
       var jsPDF = window.jspdf.jsPDF, pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      var L = P.layoutForFloor(a.floor), sm = statusMap(a.floor);
       var holder = doc.createElement('div'); holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:1000px';
-      holder.innerHTML = P.render(L, { status: {}, ids: {}, focus: a.unit });
+      holder.innerHTML = P.renderUnit(P.layoutForFloor(a.floor), a.unit, {});
       doc.body.appendChild(holder);
       var svg = holder.querySelector('svg');
       inlineStyles(svg); svg.setAttribute('font-family', 'helvetica');
@@ -412,44 +499,31 @@
       });
       if (el.tagName === 'text') { el.setAttribute('font-family', 'helvetica'); el.setAttribute('font-weight', +cs.fontWeight >= 600 ? 'bold' : 'normal'); }
     });
-    $$('.l-units, .l-dim', svg).forEach(function (g) { if (g.classList.contains('l-units')) g.remove(); });
   }
 
-  /* ---------- router: #choose[/type] · #floor/N · #apartment/ID ---------- */
+  /* ---------- router: #choose[/type] · #floor/N · #apartment/ID[/plan] ---------- */
   function go(hash, replace) {
     if (location.hash === hash) { route(); return; }
     if (replace) { history.replaceState(null, '', hash); route(); } else location.hash = hash;
   }
-  function show(step) {
-    ['a', 'b', 'c'].forEach(function (s) { var el = $('#step-' + s); el.hidden = s !== step; });
-    if (step !== 'c') close3d();
-  }
   var lastRoute = '';
   function route() {
     if (!APTS.length) return;
-    var h = decodeURIComponent(location.hash.slice(1)), parts = h.split('/');
-    var scroll = h !== lastRoute && h !== '' && /^(choose|floor|apartment)/.test(h);
-    var prevStep = lastRoute.split('/')[0];
-    if (parts[0] === 'floor' && +parts[1] >= 1 && +parts[1] <= S.project.floors) {
-      var f = +parts[1], sameFloorView = prevStep === 'floor';
-      state.floor = f; show('b'); renderFloor(f, sameFloorView);
-      $('#f-type').value = state.type;
-    } else if (parts[0] === 'apartment' && BYID[parts[1]]) {
-      var a = BYID[parts[1]]; state.floor = a.floor; show('c'); renderApartment(a);
-      if (parts[2] === '3d') setTab('3d');
-    } else if (parts[0] === 'choose') {
-      state.type = typeBySlug(parts[1] || ''); state.floor = null; show('a'); renderFloorList();
-    } else if (h === '' && lastRoute) {
-      show('a');
-    } else { lastRoute = h; return; }   // a normal in-page anchor: leave the selector as it is
-    if (scroll && !(prevStep === 'floor' && parts[0] === 'floor')) {
-      var navh = parseInt(getComputedStyle(doc.documentElement).getPropertyValue('--navh')) || 76;
-      var top = (parts[0] === 'choose' ? $('#choose .sh') : $('#sel')).getBoundingClientRect().top + scrollY - navh - 16;
-      scrollTo({ top: top, behavior: reduce.matches ? 'auto' : 'smooth' });
-    }
+    var h = decodeURIComponent(location.hash.slice(1)), parts = h.split('/'), prev = lastRoute.split('/')[0];
     lastRoute = h;
+    if (parts[0] === 'floor' && +parts[1] >= 1 && +parts[1] <= S.project.floors) { openXp(); showFloor(+parts[1]); return; }
+    if (parts[0] === 'apartment' && BYID[parts[1]]) { openXp(); showApt(BYID[parts[1]], parts[2] === 'plan' ? 'plan' : '3d'); return; }
+    var wasXp = xpOpen; if (xpOpen) closeXp();
+    if (parts[0] === 'choose') {
+      state.type = typeBySlug(parts[1] || ''); filt.type = state.type; renderFloorList();
+      if (!wasXp && prev !== 'floor' && prev !== 'apartment') {
+        var top = $('#choose .sh').getBoundingClientRect().top + scrollY - 70;
+        scrollTo({ top: top, behavior: reduce.matches ? 'auto' : 'smooth' });
+      }
+    }
   }
   addEventListener('hashchange', route);
+
 
   /* ---------- process (auto-advance while visible, stops on interaction) ---------- */
   var pIdx = 0, pTimer = null, pVisible = false, pStopped = false;
@@ -458,7 +532,7 @@
     $('#proc-steps').innerHTML = steps.map(function (s, i) { return '<li><button data-i="' + i + '">' + esc(s.t) + '</button></li>'; }).join('');
     $('#proc-imgs').innerHTML = steps.map(function (s, i) { return pic(s.img, '(min-width: 900px) 60vw, 100vw', widthsOf(s.img), ALT[s.img] || '', i === 0 ? 'on' : ''); }).join('');
     var L = P.LAYOUTS.A;
-    $('#proc-inset').innerHTML = P.render(L, { status: {}, ids: {}, focus: 4, labels: true }) + '<p class="inset-l"><span>3-bedroom \u00B7 ' + P.unitInfo(L, L.units[3]).net + ' m\u00B2</span><span>Plan</span></p>';
+    $('#proc-inset').innerHTML = P.renderUnit(L, 4, {}) + '<p class="inset-l"><span>3-bedroom \u00B7 ' + P.unitInfo(L, L.units[3]).net + ' m\u00B2</span><span>Plan</span></p>';
     $$('#proc-steps button').forEach(function (b) { b.addEventListener('click', function () { pStopped = true; clearInterval(pTimer); $('#proc-steps').classList.add('stopped'); setStep(+b.dataset.i); }); });
     setStep(0, true);
     new IntersectionObserver(function (es) { pVisible = es[0].isIntersecting; tickProc(); }, { threshold: .35 }).observe($('#proc'));
@@ -536,7 +610,11 @@
   }
   $$('.split').forEach(splitWords);
   $$('.sh .h2').forEach(function (h) { h.classList.add('split'); splitWords(h); });
-  requestAnimationFrame(function () { setTimeout(function () { $$('#film-h, #hero-h').forEach(function (h) { h.classList.add('in'); }); }, 120); });
+  requestAnimationFrame(function () { setTimeout(function () { $('#hero-h').classList.add('in'); }, 160); });
+  // hero: as you scroll past, the tower settles back and the words lift away (one CSS variable)
+  var hero = $('#top'), hsTick = false;
+  function heroScroll() { hsTick = false; var h = hero.offsetHeight || 1, k = Math.max(0, Math.min(1, scrollY / h)); hero.style.setProperty('--hs', k.toFixed(3)); }
+  addEventListener('scroll', function () { if (!hsTick && scrollY < innerHeight * 1.5) { hsTick = true; requestAnimationFrame(heroScroll); } }, { passive: true });
   $$('.gal .g0, .bspec-img, .pcard .pimg').forEach(function (el) { el.classList.add('par'); });
   $$('.reveal, .stagger, .img-r, .tl, .sh').forEach(observe);
 
@@ -561,7 +639,7 @@
   addEventListener('scroll', function () {
     var y = scrollY, dy = y - lastY; lastY = y;
     if (Math.abs(dy) < 4) return;
-    nav.classList.toggle('tuck', dy > 0 && y > 500 && mm.hidden && !dd.classList.contains('open'));
+    nav.classList.toggle('tuck', dy > 0 && y > 700 && mm.hidden && !dd.classList.contains('open'));
   }, { passive: true });
 
   var mapDone = false;

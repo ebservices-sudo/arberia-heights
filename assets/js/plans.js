@@ -133,20 +133,23 @@
 
   /* heights + materials for the 3D model: z = [bottom, top] in metres, m = material.
      The 2D plan ignores these; model3d.js reads them. */
-  function tag(fn, rule) { return function () { var out = fn.apply(null, arguments); out.forEach(function (o, i) { var t = rule(o, i, out); if (t) { o.z = [t[0], t[1]]; o.m = t[2]; } }); return out; }; }
+  // every call gets a group id; each primitive keeps its kind (f), group (grp) and index in the group (gi),
+  // so the 3D model can build a real bed, sofa or kitchen from the same footprint
+  var GRP = 0;
+  function tag(fn, rule, kind) { return function () { var out = fn.apply(null, arguments), g = ++GRP; out.forEach(function (o, i) { o.f = kind; o.grp = g; o.gi = i; var t = rule(o, i, out); if (t) { o.z = [t[0], t[1]]; o.m = t[2]; } }); return out; }; }
   var isRect = function (o) { return o.k === 'rect'; };
-  bed = tag(bed, function (o, i) { if (!isRect(o)) return null; if (i === 0) return [0, .52, 'linen']; if (o.rx === 0.08) return [.52, .64, 'white']; return [0, .5, 'oak']; });
-  wardrobe = tag(wardrobe, function (o, i) { return i === 0 ? [0, 2.2, 'oakLight'] : null; });
-  sofa = tag(sofa, function (o, i) { return i === 0 ? [0, .42, 'fabric'] : i === 1 ? [0, .8, 'fabric'] : null; });
-  table = tag(table, function (o, i) { return i === 0 ? [.71, .76, 'oak'] : [0, .46, 'fabricDark']; });
-  coffee = tag(coffee, function () { return [0, .38, 'oak']; });
-  kitchen = tag(kitchen, function (o, i) { return i === 0 ? [0, .9, 'white'] : null; });
-  wc = tag(wc, function (o) { return o.k === 'rect' ? [0, .75, 'white'] : [0, .4, 'white']; });
-  basin = tag(basin, function (o) { return o.k === 'rect' ? [.8, .88, 'white'] : null; });
-  tub = tag(tub, function (o, i) { return i === 0 ? [0, .55, 'white'] : null; });
-  shower = tag(shower, function (o, i) { return i === 0 ? [0, .04, 'stone'] : null; });
-  washer = tag(washer, function (o, i) { return i === 0 ? [0, .85, 'white'] : null; });
-  desk = tag(desk, function (o, i) { return i === 0 ? [.72, .75, 'oak'] : [0, .46, 'fabricDark']; });
+  bed = tag(bed, function (o, i) { if (!isRect(o)) return null; if (i === 0) return [0, .52, 'linen']; if (o.rx === 0.08) return [.52, .64, 'white']; return [0, .5, 'oak']; }, 'bed');
+  wardrobe = tag(wardrobe, function (o, i) { return i === 0 ? [0, 2.2, 'oakLight'] : null; }, 'wardrobe');
+  sofa = tag(sofa, function (o, i) { return i === 0 ? [0, .42, 'fabric'] : i === 1 ? [0, .8, 'fabric'] : null; }, 'sofa');
+  table = tag(table, function (o, i) { return i === 0 ? [.71, .76, 'oak'] : [0, .46, 'fabricDark']; }, 'table');
+  coffee = tag(coffee, function () { return [0, .38, 'oak']; }, 'coffee');
+  kitchen = tag(kitchen, function (o, i) { return i === 0 ? [0, .9, 'white'] : null; }, 'kitchen');
+  wc = tag(wc, function (o) { return o.k === 'rect' ? [0, .75, 'white'] : [0, .4, 'white']; }, 'wc');
+  basin = tag(basin, function (o) { return o.k === 'rect' ? [.8, .88, 'white'] : null; }, 'basin');
+  tub = tag(tub, function (o, i) { return i === 0 ? [0, .55, 'white'] : null; }, 'tub');
+  shower = tag(shower, function (o, i) { return i === 0 ? [0, .04, 'stone'] : null; }, 'shower');
+  washer = tag(washer, function (o, i) { return i === 0 ? [0, .85, 'white'] : null; }, 'washer');
+  desk = tag(desk, function (o, i) { return i === 0 ? [.72, .75, 'oak'] : [0, .46, 'fabricDark']; }, 'desk');
 
   /* ---------- unit templates (local coords, w x h) ----------
    * door: {v:true (vertical wall at x=c) | false (horizontal wall at y=c), c, a, b, side:+1|-1, hinge:'a'|'b'}
@@ -277,10 +280,12 @@
     return { v: false, c: a2[1], a: a2[0], b: b2[0], side: d.side * (tf.my ? -1 : 1), hinge: d.hinge, main: d.main };
   }
   function tfPrim(o, tf) {
-    if (o.k === 'rect') { var r = tf.r(o); r.k = 'rect'; r.rx = o.rx; r.z = o.z; r.m = o.m; return r; }
-    if (o.k === 'ell') { var c = tf.p(o.cx, o.cy); return { k: 'ell', cx: c[0], cy: c[1], rx: o.rx, ry: o.ry, z: o.z, m: o.m }; }
-    var p1 = tf.p(o.x1, o.y1), p2 = tf.p(o.x2, o.y2);
-    return { k: 'line', x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1] };
+    var out;
+    if (o.k === 'rect') { out = tf.r(o); out.k = 'rect'; out.rx = o.rx; }
+    else if (o.k === 'ell') { var c = tf.p(o.cx, o.cy); out = { k: 'ell', cx: c[0], cy: c[1], rx: o.rx, ry: o.ry }; }
+    else { var p1 = tf.p(o.x1, o.y1), p2 = tf.p(o.x2, o.y2); out = { k: 'line', x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1] }; }
+    out.z = o.z; out.m = o.m; out.f = o.f; out.grp = o.grp; out.gi = o.gi;
+    return out;
   }
 
   function placeTemplate(no, pos, tplFn, rect, mode) {
@@ -601,6 +606,76 @@
       '<g class="l-extra">' + extras + '</g>' +
       '</svg>';
   }
+
+  /* ---------- simple drawings (what visitors see) ---------- */
+  function bigRoom(u) {
+    var big = null, ba = 0;
+    u.rooms.forEach(function (rm) { rm.r.forEach(function (q) { if (rm.t !== 'hall' && area(q) > ba) { ba = area(q); big = q; } }); });
+    return big;
+  }
+  function unitBox(u, withBalc) {
+    var xs = [], ys = [];
+    u.outline.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); });
+    if (withBalc) u.balconies.forEach(function (b) { xs.push(b.r.x, b.r.x + b.r.w); ys.push(b.r.y, b.r.y + b.r.h); });
+    var x0 = Math.min.apply(0, xs), y0 = Math.min.apply(0, ys);
+    return { x: x0, y: y0, w: Math.max.apply(0, xs) - x0, h: Math.max.apply(0, ys) - y0 };
+  }
+  /**
+   * renderFloor(layout, opts): one floor as clean blocks, one per apartment.
+   *  opts.info: {unitNo: {id, type:'2-bed', area:'88 m²', note:'€134,500' | 'Sold', status}}
+   */
+  function renderFloor(layout, opts) {
+    opts = opts || {};
+    var info = opts.info || {}, s = '', units = layout.units;
+    var lob = layout.lobby, c = CORE;
+    s += '<rect class="s-plate" x="0" y="0" width="' + W + '" height="' + D + '"/>';
+    units.forEach(function (u) { u.balconies.forEach(function (b) { s += rectSvg(b.r, 's-balc'); }); });
+    s += rectSvg(lob, 's-lobby') + rectSvg(c, 's-core');
+    s += '<text class="s-cl" x="' + f(c.x + c.w / 2) + '" y="' + f(c.y + c.h / 2 + 0.2) + '">Lifts + stairs</text>';
+    units.forEach(function (u, k) {
+      var inf = info[u.no] || {}, st = inf.status || 'none';
+      var inner = '';
+      u.rooms.forEach(function (rm) { rm.r.forEach(function (r) { inner += rectSvg(r, 's-room'); }); });
+      var big = bigRoom(u), cx = big.x + big.w / 2, cy = big.y + big.h / 2;
+      var lab = inf.type ? '<g class="s-lab" transform="translate(' + f(cx) + ' ' + f(cy) + ')">' +
+        '<text class="s-t" y="-0.35">' + inf.type + '</text>' +
+        '<text class="s-a" y="0.55">' + inf.area + '</text>' +
+        '<text class="s-n" y="1.35">' + inf.note + '</text></g>' : '';
+      s += '<g class="s-unit ' + st + '" data-unit="' + u.no + '"' + (inf.id ? ' data-id="' + inf.id + '" tabindex="0" role="button"' : '') + ' style="--k:' + k + '">' +
+        '<polygon class="s-fill" points="' + poly(u.outline) + '"/>' + '<g class="s-rooms">' + inner + '</g>' +
+        '<polygon class="s-edge" points="' + poly(u.outline) + '"/>' + lab + '</g>';
+    });
+    s += '<rect class="s-env" x="0" y="0" width="' + W + '" height="' + D + '"/>';
+    var vb = [-3, -3.2, W + 6, D + 6.4];
+    return '<svg class="splan" viewBox="' + vb.join(' ') + '" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="' + (opts.title || 'Floor plan') + '">' + s +
+      northArrow(W + 1.7, -1.6) + '</svg>';
+  }
+  /**
+   * renderUnit(layout, unitNo, opts): one apartment, rooms named, no furniture.
+   */
+  function renderUnit(layout, no, opts) {
+    opts = opts || {};
+    var u = layout.units.filter(function (q) { return q.no === no; })[0];
+    var floors = '', walls = '', openings = '', labels = '', balc = '';
+    u.balconies.forEach(function (b) {
+      balc += rectSvg(b.r, 'u-balc');
+      var cx = b.r.x + b.r.w / 2, cy = b.r.y + b.r.h / 2, vert = b.r.h > b.r.w * 1.4;
+      balc += '<text class="u-bl"' + (vert ? ' transform="rotate(-90 ' + f(cx) + ' ' + f(cy) + ')"' : '') + ' x="' + f(cx) + '" y="' + f(cy + 0.12) + '">' + b.n + ' ' + r1(area(b.r)).toFixed(1).replace(/\.0$/, '') + ' m\u00B2</text>';
+    });
+    u.rooms.forEach(function (rm) {
+      rm.r.forEach(function (r) { floors += rectSvg(r, 'u-fl ' + rm.t); walls += rectSvg(r, 'iw'); });
+      openings += windowsFor(rm);
+      labels += roomLabel(rm, false);
+    });
+    walls += '<polygon class="uw" points="' + poly(u.outline) + '"/>';
+    u.open.forEach(function (d) { openings += doorSvg(d, true); });
+    u.doors.forEach(function (d) { openings += doorSvg(d, false); });
+    var b = unitBox(u, true), m = 1.3;
+    var vb = [b.x - m, b.y - m, b.w + 2 * m, b.h + 2 * m + 0.8];
+    return '<svg class="plan uplan" viewBox="' + vb.map(f).join(' ') + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (opts.title || 'Floor plan') + '">' +
+      '<g class="l-balc">' + balc + '</g><g class="l-fl">' + floors + '</g><g class="l-walls">' + walls + '</g><g class="l-open">' + openings + '</g><g class="l-text">' + labels + '</g>' +
+      '<g class="l-extra">' + northArrow(vb[0] + vb[2] - 1.2, vb[1] + 1.3) + scaleBar(vb[0] + 0.5, vb[1] + vb[3] - 1.1) + '</g></svg>';
+  }
   function dimOthers(units, focus) {
     return '<g class="l-dim">' + units.filter(function (u) { return u.no !== focus; }).map(function (u) { return '<polygon points="' + poly(u.outline) + '"/>'; }).join('') + '</g>';
   }
@@ -614,7 +689,7 @@
     a /= 2; return [cx / (6 * a), cy / (6 * a)];
   }
 
-  var API = { W: W, D: D, NET: NET, LAYOUTS: LAYOUTS, layoutForFloor: layoutForFloor, unitInfo: unitInfo, render: render };
+  var API = { W: W, D: D, NET: NET, LAYOUTS: LAYOUTS, layoutForFloor: layoutForFloor, unitInfo: unitInfo, render: render, renderFloor: renderFloor, renderUnit: renderUnit, unitBox: unitBox, CORE: CORE };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Plans = API;
 })(this);

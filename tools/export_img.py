@@ -12,8 +12,8 @@ for w in widths:
     if w > im.width: w = im.width
     h = round(im.height * w / im.width)
     r = im.resize((w, h), Image.LANCZOS)
-    r.save(f'{name}-{w}.webp', 'WEBP', quality=80, method=6)
-    r.save(f'{name}-{w}.avif', 'AVIF', quality=58, speed=4)
+    r.save(f'{name}-{w}.webp', 'WEBP', quality=86, method=6)
+    r.save(f'{name}-{w}.avif', 'AVIF', quality=66, speed=4)
 mid = widths[len(widths) // 2]
-im.resize((mid, round(im.height * mid / im.width)), Image.LANCZOS).save(f'{name}-{mid}.jpg', 'JPEG', quality=82, optimize=True, progressive=True)
+im.resize((mid, round(im.height * mid / im.width)), Image.LANCZOS).save(f'{name}-{mid}.jpg', 'JPEG', quality=86, optimize=True, progressive=True)
 print(name, im.size)
