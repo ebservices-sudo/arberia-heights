@@ -158,7 +158,7 @@ main:focus { outline: none; }
 .flist .fn { font-variant-numeric: tabular-nums; font-weight: 500; }
 .flist .fd { color: var(--muted); font-size: 14px; }
 .flist .fa { font-size: 14px; font-variant-numeric: tabular-nums; }
-.flist .fa.zero { color: var(--sold); }
+.flist .fa.zero { color: var(--muted); }
 .flist .arr { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.4; }
 .legend { margin-top: 16px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .sw { width: 10px; height: 10px; display: inline-block; margin-left: 8px; }

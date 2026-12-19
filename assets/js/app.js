@@ -176,9 +176,11 @@
     return lab;
   }
   function drawFloorPolys(svg) {
+    // a decorative copy (aria-hidden) stays out of the tab order; the floor list next to it is the keyboard path
+    var hidden = svg.getAttribute('aria-hidden') === 'true';
     svg.innerHTML = S.hero.floors.map(function (pts, i) {
       var f = i + 1, av = availOn(f);
-      return '<polygon class="fl' + (av ? '' : ' soldout') + '" data-floor="' + f + '" points="' + pts + '" tabindex="0" role="button" aria-label="Floor ' + f + ', ' + (av ? av + ' available' : 'sold out') + '"/>';
+      return '<polygon class="fl' + (av ? '' : ' soldout') + '" data-floor="' + f + '" points="' + pts + '"' + (hidden ? ' tabindex="-1"' : ' tabindex="0" role="button" aria-label="Floor ' + f + ', ' + (av ? av + ' available' : 'sold out') + '"') + '/>';
     }).join('');
     $$('.fl', svg).forEach(function (p) {
       var f = +p.dataset.floor;
