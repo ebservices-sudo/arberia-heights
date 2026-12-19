@@ -131,6 +131,23 @@
   function desk(x, y, w, h) { return [{ k: 'rect', x: x, y: y, w: w, h: h }, { k: 'rect', x: x + w / 2 - 0.22, y: y + h + 0.05, w: 0.44, h: 0.42, rx: 0.08 }]; }
   function cat() { var a = []; for (var i = 0; i < arguments.length; i++) a = a.concat(arguments[i]); return a; }
 
+  /* heights + materials for the 3D model: z = [bottom, top] in metres, m = material.
+     The 2D plan ignores these; model3d.js reads them. */
+  function tag(fn, rule) { return function () { var out = fn.apply(null, arguments); out.forEach(function (o, i) { var t = rule(o, i, out); if (t) { o.z = [t[0], t[1]]; o.m = t[2]; } }); return out; }; }
+  var isRect = function (o) { return o.k === 'rect'; };
+  bed = tag(bed, function (o, i) { if (!isRect(o)) return null; if (i === 0) return [0, .52, 'linen']; if (o.rx === 0.08) return [.52, .64, 'white']; return [0, .5, 'oak']; });
+  wardrobe = tag(wardrobe, function (o, i) { return i === 0 ? [0, 2.2, 'oakLight'] : null; });
+  sofa = tag(sofa, function (o, i) { return i === 0 ? [0, .42, 'fabric'] : i === 1 ? [0, .8, 'fabric'] : null; });
+  table = tag(table, function (o, i) { return i === 0 ? [.71, .76, 'oak'] : [0, .46, 'fabricDark']; });
+  coffee = tag(coffee, function () { return [0, .38, 'oak']; });
+  kitchen = tag(kitchen, function (o, i) { return i === 0 ? [0, .9, 'white'] : null; });
+  wc = tag(wc, function (o) { return o.k === 'rect' ? [0, .75, 'white'] : [0, .4, 'white']; });
+  basin = tag(basin, function (o) { return o.k === 'rect' ? [.8, .88, 'white'] : null; });
+  tub = tag(tub, function (o, i) { return i === 0 ? [0, .55, 'white'] : null; });
+  shower = tag(shower, function (o, i) { return i === 0 ? [0, .04, 'stone'] : null; });
+  washer = tag(washer, function (o, i) { return i === 0 ? [0, .85, 'white'] : null; });
+  desk = tag(desk, function (o, i) { return i === 0 ? [.72, .75, 'oak'] : [0, .46, 'fabricDark']; });
+
   /* ---------- unit templates (local coords, w x h) ----------
    * door: {v:true (vertical wall at x=c) | false (horizontal wall at y=c), c, a, b, side:+1|-1, hinge:'a'|'b'}
    * open: same shape, no leaf (a passage)
@@ -260,8 +277,8 @@
     return { v: false, c: a2[1], a: a2[0], b: b2[0], side: d.side * (tf.my ? -1 : 1), hinge: d.hinge, main: d.main };
   }
   function tfPrim(o, tf) {
-    if (o.k === 'rect') { var r = tf.r(o); r.k = 'rect'; r.rx = o.rx; return r; }
-    if (o.k === 'ell') { var c = tf.p(o.cx, o.cy); return { k: 'ell', cx: c[0], cy: c[1], rx: o.rx, ry: o.ry }; }
+    if (o.k === 'rect') { var r = tf.r(o); r.k = 'rect'; r.rx = o.rx; r.z = o.z; r.m = o.m; return r; }
+    if (o.k === 'ell') { var c = tf.p(o.cx, o.cy); return { k: 'ell', cx: c[0], cy: c[1], rx: o.rx, ry: o.ry, z: o.z, m: o.m }; }
     var p1 = tf.p(o.x1, o.y1), p2 = tf.p(o.x2, o.y2);
     return { k: 'line', x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1] };
   }

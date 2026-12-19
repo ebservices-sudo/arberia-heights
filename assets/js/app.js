@@ -126,6 +126,9 @@
     APTS = d.apartments;
     APTS.forEach(function (a) { BYID[a.id] = a; (BYFLOOR[a.floor] = BYFLOOR[a.floor] || []).push(a); });
     buildDataViews();
+    // the Interiors link opens a real available 3-bedroom in 3D
+    var demo = APTS.filter(function (x) { return x.type === '3+1' && x.status === 'available'; }).sort(function (p, q) { return q.floor - p.floor; })[0];
+    if (demo) $('#int-3d').href = '#apartment/' + demo.id + '/3d';
     route();
   }).catch(function (e) {
     $('#flist').innerHTML = '<li><p class="label" style="padding:16px 0">Apartment data could not load. Please refresh, or call ' + esc(S.contact.phone) + '.</p></li>';
@@ -160,7 +163,9 @@
     $('#f-type').insertAdjacentHTML('beforeend', typeKeys.map(function (k) { return '<option value="' + k + '">' + esc(S.types[k].label) + '</option>'; }).join(''));
 
     drawFloorPolys($('#hero-floors'));
+    drawFloorPolys($('#film-floors'));
     syncHeroView(); addEventListener('resize', syncHeroView);
+    waveHint();
     drawFloorPolys($('#sel-floors'));
     renderFloorList();
     renderProcess();
@@ -184,10 +189,9 @@
     }).join('');
     $$('.fl', svg).forEach(function (p) {
       var f = +p.dataset.floor;
-      p.addEventListener('mouseenter', function () { hotFloor(f, true); fcard.innerHTML = floorLabel(f); fcard.classList.add('on'); });
-      p.addEventListener('mousemove', function (e) { placeCard(fcard, e.clientX, e.clientY); });
-      p.addEventListener('mouseleave', function () { hotFloor(f, false); fcard.classList.remove('on'); });
-      p.addEventListener('click', function () { fcard.classList.remove('on'); go('#floor/' + f); });
+      p.addEventListener('mouseenter', function () { hotFloor(f, true); showTag(p, f); });
+      p.addEventListener('mouseleave', function () { hotFloor(f, false); hideTag(); });
+      p.addEventListener('click', function () { hideTag(); go('#floor/' + f); });
       p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go('#floor/' + f); } });
       p.addEventListener('focus', function () { hotFloor(f, true); });
       p.addEventListener('blur', function () { hotFloor(f, false); });
@@ -199,6 +203,33 @@
     var cs = getComputedStyle($('#hero-stage')), vx = parseFloat(cs.getPropertyValue('--vx')) || 0, vw = parseFloat(cs.getPropertyValue('--vw')) || S.hero.width;
     var vb = vx + ' 0 ' + vw + ' ' + S.hero.height;
     if (vb !== lastVB) { $('#hero-floors').setAttribute('viewBox', vb); lastVB = vb; }
+  }
+  // the tag that slides in beside a hovered floor: floor number, what is free, "View floor"
+  var ftag = $('#ftag');
+  function showTag(poly, f) {
+    var r = poly.getBoundingClientRect(), list = BYFLOOR[f] || [], av = availOn(f, state.type);
+    $('.ftag-n', ftag).textContent = f;
+    $('.ftag-t', ftag).textContent = list.length + (P.layoutForFloor(f).id === 'P' ? ' penthouses' : ' apartments') + ' \u00B7 ' + (av ? av + (state.type ? ' ' + S.types[state.type].label : '') + ' available' : 'sold out');
+    ftag.classList.add('on');
+    var w = ftag.offsetWidth, h = ftag.offsetHeight, x = r.right + 18, y = r.top + r.height / 2 - h / 2;
+    if (x + w > innerWidth - 12) x = r.left - w - 18;
+    y = Math.max(12, Math.min(innerHeight - h - 12, y));
+    var tf = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+    ftag.style.setProperty('--tf', tf); ftag.style.transform = tf;
+    ftag.classList.remove('in'); void ftag.offsetWidth; ftag.classList.add('in');
+  }
+  function hideTag() { ftag.classList.remove('on', 'in'); }
+  addEventListener('scroll', function () { if (ftag.classList.contains('on')) hideTag(); }, { passive: true });
+  // once per visit: the floors light up bottom to top, so it is obvious they can be clicked
+  function waveHint() {
+    if (reduce.matches || sessionStorage.getItem('ah-wave')) return;
+    setTimeout(function () {
+      var svg = [$('#film-floors'), $('#hero-floors')].filter(function (s) { return s && s.getBoundingClientRect().height > 0; })[0];
+      if (!svg || scrollY > 40) return;
+      $$('.fl', svg).forEach(function (p, i) { p.style.setProperty('--d', (i * 0.055) + 's'); });
+      svg.classList.add('wave'); sessionStorage.setItem('ah-wave', '1');
+      setTimeout(function () { svg.classList.remove('wave'); }, 16 * 55 + 900);
+    }, 1700);
   }
   function placeCard(el, x, y) {
     var w = el.offsetWidth, h = el.offsetHeight, nx = x + 18, ny = y + 18;
@@ -296,6 +327,7 @@
   var current = null;
   function renderApartment(a) {
     current = a;
+    if ($('#tab-3d').getAttribute('aria-selected') === 'true') setTimeout(open3d, 0); else close3d();
     var L = P.layoutForFloor(a.floor), sm = statusMap(a.floor);
     $('#ap-plan').innerHTML = P.render(L, { status: sm.m, ids: {}, focus: a.unit, title: 'Floor plan of apartment ' + a.id });
     $('#ap-id').textContent = a.id;
@@ -320,6 +352,30 @@
     $('#ap-thumbs').dataset.items = JSON.stringify(gal.map(function (g) { return { src: largest(g), alt: ALT[g] || '' }; }));
   }
   $('#ap-back').addEventListener('click', function () { if (current) go('#floor/' + current.floor); });
+
+  // Plan / 3D tabs. The 3D module (and Three.js) load only when someone asks for it.
+  var m3d = null, m3dFor = '';
+  function setTab(which) {
+    var is3d = which === '3d';
+    $('#tab-plan').setAttribute('aria-selected', !is3d); $('#tab-3d').setAttribute('aria-selected', is3d);
+    $('#ap-plan').hidden = is3d; $('#ap-3d').hidden = !is3d;
+    if (is3d) open3d(); else close3d();
+  }
+  function close3d() { if (m3d) { m3d.dispose(); m3d = null; m3dFor = ''; } }
+  function open3d() {
+    var a = current; if (!a || m3dFor === a.id) return;
+    close3d(); m3dFor = a.id;
+    var box = $('#m3d'); box.innerHTML = '<p class="m3d-load">Building the 3D model\u2026</p>';
+    import(new URL('assets/js/model3d.js', doc.baseURI).href).then(function (mod) {
+      if (m3dFor !== a.id) return;
+      box.innerHTML = '';
+      m3d = mod.mount(box, P.layoutForFloor(a.floor), a.unit, { id: a.id });
+    }).catch(function (e) { console.warn(e); box.innerHTML = '<p class="m3d-load">3D is not available in this browser. The floor plan has every detail.</p>'; m3dFor = ''; });
+  }
+  $('#tab-plan').addEventListener('click', function () { setTab('plan'); });
+  $('#tab-3d').addEventListener('click', function () { setTab('3d'); });
+  $('#m3d-reset').addEventListener('click', function () { if (m3d) m3d.reset(); });
+  $('.ap-tabs').addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var t = $('#tab-3d').getAttribute('aria-selected') === 'true' ? 'plan' : '3d'; setTab(t); $(t === '3d' ? '#tab-3d' : '#tab-plan').focus(); } });
 
   // PDF of the plan (jsPDF + svg2pdf, loaded only when asked)
   function loadScript(src) { return new Promise(function (res, rej) { var s = doc.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; doc.head.appendChild(s); }); }
@@ -366,6 +422,7 @@
   }
   function show(step) {
     ['a', 'b', 'c'].forEach(function (s) { var el = $('#step-' + s); el.hidden = s !== step; });
+    if (step !== 'c') close3d();
   }
   var lastRoute = '';
   function route() {
@@ -379,6 +436,7 @@
       $('#f-type').value = state.type;
     } else if (parts[0] === 'apartment' && BYID[parts[1]]) {
       var a = BYID[parts[1]]; state.floor = a.floor; show('c'); renderApartment(a);
+      if (parts[2] === '3d') setTab('3d');
     } else if (parts[0] === 'choose') {
       state.type = typeBySlug(parts[1] || ''); state.floor = null; show('a'); renderFloorList();
     } else if (h === '' && lastRoute) {
@@ -401,7 +459,7 @@
     $('#proc-imgs').innerHTML = steps.map(function (s, i) { return pic(s.img, '(min-width: 900px) 60vw, 100vw', widthsOf(s.img), ALT[s.img] || '', i === 0 ? 'on' : ''); }).join('');
     var L = P.LAYOUTS.A;
     $('#proc-inset').innerHTML = P.render(L, { status: {}, ids: {}, focus: 4, labels: true }) + '<p class="inset-l"><span>3-bedroom \u00B7 ' + P.unitInfo(L, L.units[3]).net + ' m\u00B2</span><span>Plan</span></p>';
-    $$('#proc-steps button').forEach(function (b) { b.addEventListener('click', function () { pStopped = true; clearInterval(pTimer); setStep(+b.dataset.i); }); });
+    $$('#proc-steps button').forEach(function (b) { b.addEventListener('click', function () { pStopped = true; clearInterval(pTimer); $('#proc-steps').classList.add('stopped'); setStep(+b.dataset.i); }); });
     setStep(0, true);
     new IntersectionObserver(function (es) { pVisible = es[0].isIntersecting; tickProc(); }, { threshold: .35 }).observe($('#proc'));
   }
@@ -414,6 +472,8 @@
   }
   function tickProc() {
     clearInterval(pTimer);
+    $('#proc-steps').classList.toggle('stopped', pStopped || reduce.matches);
+    $('#proc-steps').classList.toggle('paused', !pVisible);
     if (pVisible && !pStopped && !reduce.matches) pTimer = setInterval(function () { setStep((pIdx + 1) % S.process.length); }, 6000);
   }
 
@@ -468,7 +528,41 @@
     });
   }, { rootMargin: '0px 0px -8% 0px', threshold: .12 });
   function observe(el) { io.observe(el); }
-  $$('.reveal, .stagger, .img-r, .tl').forEach(observe);
+  // headlines rise word by word
+  function splitWords(el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.setAttribute('aria-label', el.textContent.trim());
+    el.innerHTML = words.map(function (w, i) { return '<span class="w" aria-hidden="true"><span style="--i:' + i + '">' + esc(w) + '</span></span>'; }).join(' ');
+  }
+  $$('.split').forEach(splitWords);
+  $$('.sh .h2').forEach(function (h) { h.classList.add('split'); splitWords(h); });
+  requestAnimationFrame(function () { setTimeout(function () { $$('#film-h, #hero-h').forEach(function (h) { h.classList.add('in'); }); }, 120); });
+  $$('.gal .g0, .bspec-img, .pcard .pimg').forEach(function (el) { el.classList.add('par'); });
+  $$('.reveal, .stagger, .img-r, .tl, .sh').forEach(observe);
+
+  // parallax: a few big photos drift slightly against the scroll (transform only, rests off-screen)
+  var parEls = $$('.par, .proc-imgs'), parTick = false;
+  function parallax() {
+    parTick = false;
+    if (reduce.matches) return;
+    var vh = innerHeight;
+    parEls.forEach(function (el) {
+      var host = el.classList.contains('proc-imgs') ? el.parentNode : el, r = host.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      var d = (r.top + r.height / 2 - vh / 2) / vh, py = Math.max(-36, Math.min(36, -d * 44));
+      var v = py.toFixed(1) + 'px'; if (el._py !== v) { el._py = v; el.style.setProperty('--py', v); }
+    });
+  }
+  addEventListener('scroll', function () { if (!parTick) { parTick = true; requestAnimationFrame(parallax); } }, { passive: true });
+  parallax();
+
+  // the nav steps aside while you scroll down, and comes back as soon as you scroll up
+  var lastY = scrollY;
+  addEventListener('scroll', function () {
+    var y = scrollY, dy = y - lastY; lastY = y;
+    if (Math.abs(dy) < 4) return;
+    nav.classList.toggle('tuck', dy > 0 && y > 500 && mm.hidden && !dd.classList.contains('open'));
+  }, { passive: true });
 
   var mapDone = false;
   new IntersectionObserver(function (es, o) {

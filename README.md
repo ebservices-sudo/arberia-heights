@@ -17,6 +17,12 @@ Live demo: https://ebservices-sudo.github.io/arberia-heights/
 | `assets/css/site.css` | Design system |
 | `tools/` | Generators: apartment data, hero floor tracing, image export, construction-photo editing |
 
+## The scroll film and the 3D model
+
+- **Scroll film (desktop).** The hero is a pinned stage: at rest it is the building photo with clickable floors; as you scroll, the photo pushes toward a 12th-floor balcony, a warm bloom hands over to `assets/film.mp4`, and the video scrubs through the balcony door into the living room. Logic in `assets/js/film.js`, captions in `config.js` (`copy.film1` to `copy.film4`). Phones, portrait tablets and reduced-motion visitors get the still hero instead; the gate is one media query, identical in `site.css` and `film.js`.
+- **3D model.** Every apartment has a "3D model" tab next to its floor plan, built live from the same plan data (`assets/js/model3d.js`, Three.js in `assets/vendor/`). It loads only when someone opens it.
+- **New film for a client:** make a 16:9 start frame from their hero photo, generate the shots, then encode for scrubbing with a keyframe every 8 frames: `ffmpeg -i in.mp4 -c:v libx264 -crf 27 -preset slow -g 8 -keyint_min 8 -pix_fmt yuv420p -movflags +faststart -an assets/film.mp4`, and update `VIDEO_BYTES` in `film.js`.
+
 ## Rebrand for a real client in under an hour
 
 1. **Names, contact, copy, colors** (15 min): edit `config.js`. Every text on the page, the wordmark (two lines), phone/WhatsApp/email, office, hours, the map pin (`contact.map`), developer text and projects, specs and distances live there. The page reads it on load.
@@ -49,5 +55,5 @@ To host it anywhere else (Netlify, Cloudflare Pages, any web server), upload the
 - **Demo data.** The footer says so: "Arbëria Heights is a concept project created for demonstration purposes." The booking form shows an honest success state and sends nothing.
 - **Unit count.** The brief's structure (14 typical floors × 6 + 2 penthouse floors × 3) gives 90 apartments, so the site says 90, not 96.
 - **Penthouses** are 165–198 m². The 32 × 19 m floor plate cannot fit a 210 m² unit next to two 165 m² ones.
-- **Images.** Exteriors (hero, blue hour, lobby, courtyard, balcony view, construction stages, previous projects) were generated with ElevenLabs (Seedream 5 Lite). The hero was corrected by hand to show exactly 16 residential floors, and the construction stages were cut back to the floor the brief states. Interiors are free Unsplash photos (Unsplash License).
+- **Images.** Exteriors (hero, blue hour, lobby, courtyard, balcony view, construction stages, previous projects) were generated with ElevenLabs (Seedream 5 Lite). The hero was corrected by hand to show exactly 16 residential floors, and the construction stages were cut back to the floor the brief states. Interiors are free Unsplash photos (Unsplash License). The scroll film is two Veo 3.1 Lite shots (ElevenLabs) joined into one 12-second scrub.
 - **Map** uses OpenStreetMap tiles, shown in greyscale.

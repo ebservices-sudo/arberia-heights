@@ -56,6 +56,11 @@ window.SITE = {
     heroH1: 'Find the home you were looking for, above Prishtina',
     heroP: 'Arbëria Heights is a 16-floor residential tower in one of Prishtina\u2019s greenest neighborhoods. 90 apartments, underground parking and a quiet courtyard, ready in 2027.',
     heroBtn: 'Book a viewing',
+    // the four caption cards of the scroll film (desktop)
+    film1K: 'Dragodan, Prishtina', film1: 'Sixteen floors on a green hill above the city.',
+    film2K: 'Floor 12', film2: 'Every apartment opens onto its own balcony.',
+    film3K: 'Step inside', film3: 'Oak floors, light stone, and the hills in every window.',
+    film4K: 'Arbëria Heights', film4: 'Your home, above Prishtina.',
     selectorH: 'Choose your apartment, floor by floor',
     selectorP: 'Hover over the building to see what is available on every floor. Click a floor to open its plan.',
     typesH: 'Apartments for every stage of life',
