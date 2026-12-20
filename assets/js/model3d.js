@@ -68,7 +68,7 @@ const rugTex = (c1, c2) => canvasTex(512, (g, S) => {
 }, false);
 const bgTex = () => canvasTex(512, (g, S) => {
   const r = g.createRadialGradient(S * .5, S * .42, S * .05, S * .5, S * .5, S * .75);
-  r.addColorStop(0, '#fbfaf7'); r.addColorStop(.55, '#f1eee8'); r.addColorStop(1, '#e3ded5');
+  r.addColorStop(0, '#26303f'); r.addColorStop(.55, '#182030'); r.addColorStop(1, '#0d131d');
   g.fillStyle = r; g.fillRect(0, 0, S, S);
 }, false);
 
@@ -136,15 +136,20 @@ export function mount(container, layout, unitNo, opts = {}) {
 
   /* materials */
   const std = (color, roughness = .8, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness }, extra));
-  const oak = oakTex(), stone = stoneTex(), deck = deckTex();
+  // real material textures (made for this site), loaded once; the model redraws when they arrive
+  const texBase = new URL('../img/', import.meta.url).href;
+  const loader = new THREE.TextureLoader();
+  const ld = (name, mirror) => { const t = loader.load(texBase + 'tex-' + name + '.jpg', () => { dirty = true; kick(); }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.wrapS = t.wrapT = mirror ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; return t; };
+  const oak = ld('oak', true), stone = ld('stone'), deck = ld('deck', true), walnutT = ld('walnut', true), whiteoakT = ld('whiteoak', true), linenT = ld('linen');
+  linenT.repeat.set(3, 3);
   const M = {
     wall: std(0xf1efea, .9), cap: std(0x8e8a84, .95), skirt: std(0xffffff, .5), plinth: std(0xe6e2da, 1),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xe6f1f4, roughness: .03, metalness: 0, transparent: true, opacity: .22, depthWrite: false, envMapIntensity: 2, clearcoat: 1 }),
     frame: std(0xa3a5a8, .35, { metalness: .6 }), rail: std(0xc9cbce, .3, { metalness: .7 }),
-    oakWood: std(0xb88c5c, .55), oakLight: std(0xd9c5a7, .6), walnut: std(0x6e5038, .5),
+    oakWood: std(0xffffff, .55, { map: walnutT }), oakLight: std(0xffffff, .6, { map: whiteoakT }), walnut: std(0xffffff, .5, { map: walnutT }),
     lacquer: std(0xefece6, .38), counter: std(0xdcd8d0, .22), black: std(0x1f1f20, .35, { metalness: .2 }),
     ceramic: std(0xfafaf8, .14), steel: std(0x9c9c9a, .3, { metalness: .8 }),
-    linen: std(0xf2eee6, .95), duvet: std(0xe9e3d7, .95), sofa: std(0xcbc3b6, 1), sofaDark: std(0x8f877b, 1),
+    linen: std(0xffffff, .95, { map: linenT }), duvet: std(0xf4efe6, .95, { map: linenT }), sofa: std(0xe4dccf, 1, { map: linenT }), sofaDark: std(0x8f877b, 1),
     sage: std(0x93a08a, 1), clay: std(0xc08b6c, 1), ink: std(0x3f4a56, 1),
     leaf: std(0x5d7a4c, .8, { flatShading: true }), leaf2: std(0x48653c, .8, { flatShading: true }), pot: std(0xd8cfc2, .7),
     mirror: std(0xeef2f4, .04, { metalness: 1 }),
@@ -152,7 +157,7 @@ export function mount(container, layout, unitNo, opts = {}) {
     lamp: new THREE.MeshStandardMaterial({ color: 0xfff1da, emissive: 0xffd9a0, emissiveIntensity: .9, roughness: 1 }),
     floorOak: null, floorStone: null, deck: std(0xffffff, .8, { map: deck })
   };
-  M.floorOak = std(0xffffff, .5, { map: oak }); M.floorStone = std(0xffffff, .35, { map: stone });
+  M.floorOak = std(0xffffff, .48, { map: oak }); M.floorStone = std(0xffffff, .3, { map: stone });
 
   const root = new THREE.Group(); scene.add(root);
   const walls = new THREE.Group(); root.add(walls);
@@ -186,13 +191,16 @@ export function mount(container, layout, unitNo, opts = {}) {
     root.add(box(lob.w, .26, lob.h, M.plinth, lob.x + lob.w / 2, -.135, lob.y + lob.h / 2, false));
     root.add(rbox(C.w, 1.15, C.h, std(0xd8d3ca, .9), C.x + C.w / 2, .575, C.y + C.h / 2, .03));
   }
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: .22 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: .45 }));
   ground.rotation.x = -Math.PI / 2; ground.position.set(cx, -.27, cz); ground.receiveShadow = true; root.add(ground); geoms.add(ground.geometry);
+  const poolTex = canvasTex(256, (g, S) => { const r = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); r.addColorStop(0, 'rgba(255,248,236,.16)'); r.addColorStop(.6, 'rgba(255,248,236,.05)'); r.addColorStop(1, 'rgba(255,248,236,0)'); g.fillStyle = r; g.fillRect(0, 0, S, S); }, false);
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.scale.set(Math.max(bb.w, bb.h) * 2.2, Math.max(bb.w, bb.h) * 2.2, 1); pool.position.set(bb.x + bb.w / 2, -.29, bb.y + bb.h / 2); pool.userData.noAO = true; root.add(pool); geoms.add(pool.geometry);
 
   const wetRoom = t => t === 'bath' || t === 'store';
   units.forEach(u => { floorsByUnit[u.no] = []; u.rooms.forEach(rm => rm.r.forEach(r => {
     const mat = (wetRoom(rm.t) ? M.floorStone : M.floorOak).clone();
-    mat.map = mat.map.clone(); mat.map.needsUpdate = true; mat.map.repeat.set(r.w / 1.2, r.h / 1.2);
+    mat.map = mat.map.clone(); mat.map.needsUpdate = true; const ts = wetRoom(rm.t) ? 1.2 : 1.6; mat.map.repeat.set(r.w / ts, r.h / ts);
     const g = new THREE.PlaneGeometry(r.w, r.h); g.rotateX(-Math.PI / 2);
     root.add(mesh(g, mat, r.x + r.w / 2, .004, r.y + r.h / 2, false)); floorsByUnit[u.no].push(mat);
   })); });
@@ -202,7 +210,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   units.flatMap(u => u.balconies).forEach(b => {
     const r = b.r;
     root.add(box(r.w, .16, r.h, M.plinth, r.x + r.w / 2, -.08 - .03, r.y + r.h / 2, false));
-    const dk = M.deck.clone(); dk.map = deck.clone(); dk.map.needsUpdate = true; dk.map.repeat.set(r.w / 1.1, r.h / 1.1);
+    const dk = M.deck.clone(); dk.map = deck.clone(); dk.map.needsUpdate = true; dk.map.repeat.set(r.w / 1.2, r.h / 1.2);
     const dg = new THREE.PlaneGeometry(r.w - .06, r.h - .06); dg.rotateX(-Math.PI / 2);
     root.add(mesh(dg, dk, r.x + r.w / 2, -.025, r.y + r.h / 2, false));
     const out = [];
@@ -721,7 +729,7 @@ export function mount(container, layout, unitNo, opts = {}) {
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVis);
       controls.dispose();
-      const mats = new Set(), texs = new Set([oak, stone, deck, bg]);
+      const mats = new Set(), texs = new Set([oak, stone, deck, walnutT, whiteoakT, linenT, bg]);
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { mats.add(x); if (x.map) texs.add(x.map); }); });
       mats.forEach(m => m.dispose()); texs.forEach(t => t.dispose()); geoms.forEach(g => g.dispose());
       envRT.dispose(); pmrem.dispose();
