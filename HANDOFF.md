@@ -68,6 +68,8 @@ Work is on branch `claude/tender-fermi-rg6x8q`; **not on `main` (not live) until
 - ElevenLabs is no longer needed for images.
 - **Round 3 (same day):** hero is now the tower at blue hour (`hero-*`, 5K, made with Nano Banana 3 from the day master so the traced floors still line up), centred, white minimal text, white nav until you scroll. All other building photos re-rendered at 4K with Nano Banana 3 (sharper than the upscales). Apartments open in **3D first**, then Photo, then Plan; a "See it as a photo" pill appears after the 3D intro. GTAO is **off** (it drew a black arrow near the balconies on real GPUs; `localStorage.m3dAO=1` turns it back on for testing); the renders that had copied that arrow (A1, B1, C1, P1) were painted out. Higgsfield balance after this round: see `balance`.
 
+- **Round 4 (20 Dec): the floor opens in 3D.** Clicking a floor opens the whole floor as a 3D model (`model3d.js` floor mode: `mount(box, layout, null, { info, from: 'front', onPick, onHover })`). It starts level with the floor, as a thin band (like the band you clicked on the building), then walls rise and the camera swings up; one tag per apartment (type, m², price or status), hover tints that apartment and its list card, click flies the camera in (`focus()`) and the apartment model continues from the same angle (`startView`, `noGrow`). "3D | Plan" toggle in the floor view; the flat plan is still there. Filters dim apartments in 3D too. The floor model stays alive while an apartment is open, so going back is instant. Lighting: warmer sun, deeper shadows, darker wall cut tops.
+
 ## Open items / what to ask next
 
 1. The owner said **"there needs to be more fixed"** but hasn't said what yet. **Ask for the list first** (screenshots help).

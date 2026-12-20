@@ -122,7 +122,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.75 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.04;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .98;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
   renderer.domElement.setAttribute('role', 'img');
@@ -132,13 +132,13 @@ export function mount(container, layout, unitNo, opts = {}) {
   const bg = bgTex(); scene.background = bg;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-  scene.environment = envRT.texture; scene.environmentIntensity = 0.55;
+  scene.environment = envRT.texture; scene.environmentIntensity = 0.42;
 
   /* materials */
   const std = (color, roughness = .8, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness }, extra));
   const oak = oakTex(), stone = stoneTex(), deck = deckTex();
   const M = {
-    wall: std(0xf6f5f2, .9), cap: std(0xb9b5ae, .95), skirt: std(0xffffff, .5), plinth: std(0xe6e2da, 1),
+    wall: std(0xf1efea, .9), cap: std(0x8e8a84, .95), skirt: std(0xffffff, .5), plinth: std(0xe6e2da, 1),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xe6f1f4, roughness: .03, metalness: 0, transparent: true, opacity: .22, depthWrite: false, envMapIntensity: 2, clearcoat: 1 }),
     frame: std(0xa3a5a8, .35, { metalness: .6 }), rail: std(0xc9cbce, .3, { metalness: .7 }),
     oakWood: std(0xb88c5c, .55), oakLight: std(0xd9c5a7, .6), walnut: std(0x6e5038, .5),
@@ -501,8 +501,8 @@ export function mount(container, layout, unitNo, opts = {}) {
   }));
 
   /* ---------- lights ---------- */
-  scene.add(new THREE.HemisphereLight(0xf4f7ff, 0xe3d6c4, .6));
-  const sun = new THREE.DirectionalLight(0xfff0dc, 2.9);
+  scene.add(new THREE.HemisphereLight(0xeef3ff, 0xd9c9b2, .5));
+  const sun = new THREE.DirectionalLight(0xffe7c7, 3.4);
   const span = Math.max(bb.w, bb.h);
   sun.position.set(cx - span * .55, span * 1.25 + 6, cz - span * .35); sun.target.position.set(cx, 0, cz);
   sun.castShadow = true; sun.shadow.mapSize.set(floorMode && !coarse ? 4096 : 2048, floorMode && !coarse ? 4096 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
@@ -533,9 +533,9 @@ export function mount(container, layout, unitNo, opts = {}) {
   }
   const view = {
     top: () => ({ phi: .0001, theta: 0, r: fitDist(0) }),
-    rest: () => { const ph = floorMode ? .82 : (+localStorage.getItem('m3dPhi') || .74); return { phi: ph, theta: restTheta, r: fitDist(ph) * (floorMode ? .92 : 1) }; },
+    rest: () => { const ph = floorMode ? .82 : (+localStorage.getItem('m3dPhi') || .74); return { phi: ph, theta: restTheta, r: fitDist(ph) * (floorMode ? .84 : 1) }; },
     // the floor seen from the street, as a thin band, the way it looked on the building
-    front: () => ({ phi: 1.5, theta: 0, r: fitDist(.82) * 1.05 })
+    front: () => ({ phi: 1.49, theta: 0, r: fitDist(.82) * .9 })
   };
   function setCam(s) { sph.set(s.r, Math.max(.0001, s.phi), s.theta); camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(sph)); camera.lookAt(target); }
   controls.minDistance = 3; controls.maxDistance = 60;

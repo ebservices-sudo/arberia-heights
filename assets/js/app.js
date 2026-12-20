@@ -286,7 +286,7 @@
     if (!xpOpen) return;
     xpOpen = false;
     var done = function () {
-      xp.hidden = true; doc.documentElement.classList.remove('xp-lock'); close3d(); xpView = ''; curApt = null;
+      xp.hidden = true; doc.documentElement.classList.remove('xp-lock'); close3d(); disposeFloor3d(); floorOpened = false; xpView = ''; curApt = null; curFloor = 0;
       $$('.fl.pick').forEach(function (p) { p.classList.remove('pick'); });
     };
     var r = curFloor && rectOfFloor(curFloor);
@@ -335,6 +335,7 @@
     setView('floor'); crumbs(f, null);
     var L = P.layoutForFloor(f), list = (BYFLOOR[f] || []).slice().sort(function (p, q) { return p.unit - q.unit; }), info = {};
     list.forEach(function (a) { info[a.unit] = { id: a.id, type: SHORT[a.type], area: a.net + ' m\u00B2', note: a.status === 'sold' ? 'Sold' : a.status === 'reserved' ? 'Reserved' : eur(a.price), status: a.status }; });
+    floorInfo = info; unitIdOf = {}; list.forEach(function (a) { unitIdOf[a.unit] = a.id; });
     var box = $('#xp-plan');
     box.innerHTML = P.renderFloor(L, { info: info, title: 'Floor ' + f + ', one block per apartment' });
     box.classList.remove('slide-up', 'slide-down');
@@ -356,10 +357,65 @@
       el.addEventListener('click', function () { pickUnit(id); });
       el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickUnit(id); } });
     });
+    setFloorView(floorView, dir);
     applyXpFilters();
   }
-  function hotUnit(id, on) { $$('#xp-plan .s-unit[data-id="' + id + '"], #xp-units button[data-id="' + id + '"]').forEach(function (el) { el.classList.toggle('hot', on); }); }
+  function hotUnit(id, on) {
+    $$('#xp-plan .s-unit[data-id="' + id + '"], #xp-units button[data-id="' + id + '"]').forEach(function (el) { el.classList.toggle('hot', on); });
+    if (m3f && floorView === '3d') m3f.setHot(on && BYID[id] ? BYID[id].unit : null);
+  }
+
+  /* the floor in 3D: it opens level with the building, as the band you clicked, then swings up */
+  var m3f = null, m3fKey = '', floorView = '3d', floorOpened = false, nextStartView = null, floorInfo = {}, unitIdOf = {};
+  function setFloorView(v, dir) {
+    floorView = v === '2d' ? '2d' : '3d';
+    $('#xp-fv3d').setAttribute('aria-selected', floorView === '3d'); $('#xp-fv2d').setAttribute('aria-selected', floorView === '2d');
+    $('#xp-fstage').classList.toggle('is3d', floorView === '3d');
+    if (floorView === '3d') ensureFloor3d(dir);
+  }
+  function ensureFloor3d(dir) {
+    var f = curFloor, L = P.layoutForFloor(f), box = $('#xp-f3d');
+    if (m3f && m3fKey === L.id) {   // same layout: keep the model, update prices and status
+      m3f.setInfo(floorInfo); m3f.setHot(null);
+      if (dir && !reduce.matches) { box.classList.remove('swap-up', 'swap-down'); void box.offsetWidth; box.classList.add('swap-' + dir); }
+      else m3f.resetView();
+      return;
+    }
+    disposeFloor3d(); m3fKey = L.id;
+    var first = !floorOpened; floorOpened = true;
+    var load = $('#xp-fload'), t = setTimeout(function () { load.hidden = false; }, 350), key = L.id;
+    preload3d().then(function (mod) {
+      setTimeout(function () {   // let the panel finish growing out of the building first
+        if (m3fKey !== key || !xpOpen || xpView !== 'floor') return;
+        m3f = mod.mount(box, L, null, {
+          floor: f, info: floorInfo, from: 'front', duration: first ? 2300 : 1400,
+          onReady: function () { clearTimeout(t); load.hidden = true; box.classList.add('on'); },
+          onPick: function (no) { if (unitIdOf[no]) pickUnit(unitIdOf[no]); },
+          onHover: function (no) {
+            $$('#xp-units button.hot').forEach(function (b) { b.classList.remove('hot'); });
+            var b = no != null && unitIdOf[no] && $('#xp-units button[data-id="' + unitIdOf[no] + '"]'); if (b) b.classList.add('hot');
+          }
+        });
+        applyXpFilters();
+      }, first && !reduce.matches ? 380 : 0);
+    }).catch(function (e) {
+      console.warn(e); clearTimeout(t); load.hidden = true; m3fKey = '';
+      $('#xp-fv3d').disabled = true; setFloorView('2d');
+    });
+  }
+  function disposeFloor3d() {
+    if (m3f) { m3f.dispose(); m3f = null; }
+    m3fKey = ''; var box = $('#xp-f3d'); box.classList.remove('on'); box.innerHTML = '';
+  }
+  $('#xp-fv3d').addEventListener('click', function () { setFloorView('3d'); });
+  $('#xp-fv2d').addEventListener('click', function () { setFloorView('2d'); });
+
   function pickUnit(id) {
+    var a = BYID[id];
+    if (floorView === '3d' && m3f && a && !reduce.matches) {   // fly into that apartment, then the apartment carries on from the same angle
+      m3f.focus(a.unit).then(function (v) { nextStartView = v; go('#apartment/' + id); });
+      return;
+    }
     var svg = $('#xp-plan svg'), g = svg && $('.s-unit[data-id="' + id + '"]', svg);
     if (g && !reduce.matches) { svg.classList.add('picking'); g.classList.add('pick'); setTimeout(function () { go('#apartment/' + id); }, 240); }
     else go('#apartment/' + id);
@@ -367,10 +423,13 @@
   function applyXpFilters() {
     $$('#xp-chips button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === filt.type ? 'true' : 'false'); });
     $('#xp-av').checked = filt.avail;
+    var dim = {};
     (BYFLOOR[curFloor] || []).forEach(function (a) {
       var ok = (!filt.type || a.type === filt.type) && (!filt.avail || a.status === 'available');
       $$('#xp-plan .s-unit[data-id="' + a.id + '"], #xp-units button[data-id="' + a.id + '"]').forEach(function (el) { el.classList.toggle('off', !ok); });
+      dim[a.unit] = !ok;
     });
+    if (m3f) m3f.setDimmed(dim);
   }
 
   /* apartment */
@@ -461,12 +520,14 @@
     if (m3d && m3dFor === a.id) { $('#xp-2d').classList.add('gone'); $('#xp-3d').classList.add('on'); return; }
     close3d(); m3dFor = a.id;
     var box = $('#xp-3d'), load = $('#xp-load');
-    $('#xp-2d').classList.remove('gone');   // the plan shows first, then lifts into 3D
+    var cont = nextStartView; nextStartView = null;
+    if (!cont) $('#xp-2d').classList.remove('gone');   // from a link: the plan shows first, then lifts into 3D
+    else $('#xp-2d').classList.add('gone');
     var t = setTimeout(function () { load.hidden = false; }, 250);
     preload3d().then(function (mod) {
       if (m3dFor !== a.id || xpView !== 'apt') return;
       m3d = mod.mount(box, P.layoutForFloor(a.floor), a.unit, {
-        id: a.id, labels: $('#xp-names').getAttribute('aria-pressed') === 'true', spin: $('#xp-spin').getAttribute('aria-pressed') === 'true', fullWalls: $('#xp-walls').getAttribute('aria-pressed') === 'true',
+        id: a.id, startView: cont, noGrow: !!cont, duration: cont ? 1100 : undefined, labels: $('#xp-names').getAttribute('aria-pressed') === 'true', spin: $('#xp-spin').getAttribute('aria-pressed') === 'true', fullWalls: $('#xp-walls').getAttribute('aria-pressed') === 'true',
         onReady: function () { clearTimeout(t); load.hidden = true; box.classList.add('on'); $('#xp-2d').classList.add('gone'); },
         onIntroEnd: function () { if (m3dFor === a.id && xpView === 'apt') $('#xp-gophoto').hidden = false; }
       });

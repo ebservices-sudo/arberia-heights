@@ -325,8 +325,16 @@
             <p class="xp-fnum"><span id="xp-fnum">7</span><small id="xp-fword">Floor</small></p>
             <p class="xp-fsum" id="xp-fsum"></p>
           </div>
-          <div class="xp-plan" id="xp-plan"></div>
-          <p class="xp-tip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1-1 4z"/></svg>Click an apartment to open it in 3D</p>
+          <div class="xp-fstage" id="xp-fstage">
+            <div class="xp-plan" id="xp-plan"></div>
+            <div class="xp-f3d" id="xp-f3d"></div>
+            <div class="xp-fviews" role="tablist" aria-label="Floor view">
+              <button role="tab" id="xp-fv3d" aria-selected="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 3.2v6.6L8 14.5l-6-3.2V4.7z M2 4.7l6 3.3 6-3.3 M8 8v6.5"/></svg>3D</button>
+              <button role="tab" id="xp-fv2d" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2z M2 8h6 M8 2v9 M11 8v6"/></svg>Plan</button>
+            </div>
+            <div class="xp-load" id="xp-fload" hidden><span></span>Building the floor in 3D</div>
+          </div>
+          <p class="xp-tip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1-1 4z"/></svg>Click an apartment to step inside</p>
         </div>
         <aside class="xp-side">
           <div class="xp-chips" id="xp-chips" role="group" aria-label="Show apartment type"></div>
