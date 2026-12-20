@@ -70,6 +70,8 @@ Work is on branch `claude/tender-fermi-rg6x8q`; **not on `main` (not live) until
 
 - **Round 4 (20 Dec): the floor opens in 3D.** Clicking a floor opens the whole floor as a 3D model (`model3d.js` floor mode: `mount(box, layout, null, { info, from: 'front', onPick, onHover })`). It starts level with the floor, as a thin band (like the band you clicked on the building), then walls rise and the camera swings up; one tag per apartment (type, m², price or status), hover tints that apartment and its list card, click flies the camera in (`focus()`) and the apartment model continues from the same angle (`startView`, `noGrow`). "3D | Plan" toggle in the floor view; the flat plan is still there. Filters dim apartments in 3D too. The floor model stays alive while an apartment is open, so going back is instant. Lighting: warmer sun, deeper shadows, darker wall cut tops.
 
+- **Round 5 (20 Dec):** real material textures (`assets/img/tex-*.jpg`, made with Nano Banana 3) in the 3D model; explorer, key facts and the chooser use the night theme. Apartments open on the **photo view**, which is now interactive (`photoViewer()` in `app.js`): pops up with a tilt, wheel/pinch/double-click zoom up to 3x, drag to pan when zoomed or to tilt when not, gentle mouse tilt. Renders are background-free cut-outs (Higgsfield `remove_background`, 1 credit each) exported as transparent WebP/AVIF (`render-<layout><unit>-{1024,1600,2048}`). Image-to-3D (Meshy/Hunyuan, 19–38 credits each) was too expensive for 21 layouts. Higgsfield balance after this round: about 25 credits.
+
 ## Open items / what to ask next
 
 1. The owner said **"there needs to be more fixed"** but hasn't said what yet. **Ask for the list first** (screenshots help).

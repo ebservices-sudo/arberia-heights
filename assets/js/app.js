@@ -446,7 +446,7 @@
   // every apartment layout has a photoreal render made from its 3D model (assets/img/render-<layout><unit>-*)
   var renderKey = function (a) { return P.layoutForFloor(a.floor).id + a.unit; };
   function setAptView(v) {
-    var view = v === 'plan' || v === 'photo' ? v : '3d';
+    var view = v === 'plan' || v === '3d' ? v : 'photo';
     $('#xp-vph').setAttribute('aria-selected', view === 'photo'); $('#xp-v3d').setAttribute('aria-selected', view === '3d'); $('#xp-v2d').setAttribute('aria-selected', view === 'plan');
     $('#xp-apt').classList.toggle('flat', view !== '3d');
     var ph = $('#xp-photo');
@@ -456,19 +456,69 @@
       if (ph.dataset.key !== key) {
         ph.dataset.key = key;
         var set = function (ext) { return [1024, 1600, 2048].map(function (w) { return 'assets/img/render-' + key + '-' + w + '.' + ext + ' ' + w + 'w'; }).join(', '); };
-        ph.innerHTML = '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="(max-width: 860px) 100vw, 72vw"><source type="image/webp" srcset="' + set('webp') + '" sizes="(max-width: 860px) 100vw, 72vw">' +
-          '<img src="assets/img/render-' + key + '-1600.jpg" alt="Photoreal view of apartment ' + curApt.id + ', furnished, seen from above with the walls cut away" decoding="async"></picture>' +
+        ph.innerHTML = '<div class="pv" aria-label="Photoreal view, drag to tilt, scroll or pinch to zoom"><div class="pv-card intro"><picture><source type="image/avif" srcset="' + set('avif') + '" sizes="(max-width: 860px) 200vw, 140vw"><source type="image/webp" srcset="' + set('webp') + '" sizes="(max-width: 860px) 200vw, 140vw">' +
+          '<img src="assets/img/render-' + key + '-1600.webp" alt="Photoreal view of apartment ' + curApt.id + ', furnished, seen from above with the walls cut away" decoding="async" draggable="false"></picture></div></div>' +
+          '<div class="pv-ctl"><button type="button" class="pv-in" aria-label="Zoom in">+</button><button type="button" class="pv-out" aria-label="Zoom out">\u2212</button><button type="button" class="pv-reset">Reset</button></div>' +
+          '<p class="pv-hint">Drag to tilt \u00B7 scroll or pinch to zoom \u00B7 double-click to look closer</p>' +
           '<button class="xp-go3d" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 3.2v6.6L8 14.5l-6-3.2V4.7z M2 4.7l6 3.3 6-3.3 M8 8v6.5"/></svg>Explore in 3D</button>' +
           '<p class="xp-note">Illustration of the furnished apartment. Furniture is not included.</p>';
-        $('.xp-go3d', ph).addEventListener('click', function () { go('#apartment/' + curApt.id, true); });
-      }
+        $('.xp-go3d', ph).addEventListener('click', function () { go('#apartment/' + curApt.id + '/3d', true); });
+        photoViewer(ph);
+      } else { var c0 = $('.pv-card', ph); if (c0 && !reduce.matches) { c0.classList.remove('intro'); void c0.offsetWidth; c0.classList.add('intro'); } }
+      nextStartView = null;
       close3d(); $('#xp-2d').classList.add('gone'); $('#xp-load').hidden = true;
     } else if (view === '3d') open3d();
     else { close3d(); $('#xp-2d').classList.remove('gone'); $('#xp-3d').classList.remove('on'); $('#xp-load').hidden = true; }
   }
-  var curView = function () { return $('#xp-v2d').getAttribute('aria-selected') === 'true' ? '/plan' : $('#xp-vph').getAttribute('aria-selected') === 'true' ? '/photo' : ''; };
-  $('#xp-vph').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id + '/photo', true); });
-  $('#xp-v3d').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id, true); });
+  // the photo you can handle: wheel / pinch / double-click to zoom, drag to move when zoomed, drag to tilt when not
+  function photoViewer(ph) {
+    var vp = $('.pv', ph), card = $('.pv-card', ph), img = $('img', ph);
+    var st = { s: 1, x: 0, y: 0, rx: 0, ry: 0 }, pts = new Map(), pinch0 = 0, s0 = 1, raf = 0, dragging = false;
+    var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+    function fit() {
+      var r = vp.getBoundingClientRect(), ar = (img.naturalWidth || 1) / (img.naturalHeight || 1);
+      var w = Math.min(r.width, r.height * ar); card.style.width = w + 'px'; card.style.height = (w / ar) + 'px';
+    }
+    if (img.complete) fit(); img.addEventListener('load', fit);
+    new ResizeObserver(fit).observe(vp);
+    function apply() { raf = 0; card.style.transform = 'translate3d(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px,0) scale(' + st.s.toFixed(3) + ') rotateX(' + st.rx.toFixed(2) + 'deg) rotateY(' + st.ry.toFixed(2) + 'deg)'; ph.classList.toggle('zoomed', st.s > 1.01); }
+    function req(ease) { card.classList.toggle('ease', !!ease); if (!raf) raf = requestAnimationFrame(apply); }
+    function bounds() { var r = card.getBoundingClientRect(), v = vp.getBoundingClientRect(), w = parseFloat(card.style.width) || r.width, h = parseFloat(card.style.height) || r.height; st.x = clamp(st.x, -Math.max(0, (w * st.s - v.width) / 2 + 40), Math.max(0, (w * st.s - v.width) / 2 + 40)); st.y = clamp(st.y, -Math.max(0, (h * st.s - v.height) / 2 + 40), Math.max(0, (h * st.s - v.height) / 2 + 40)); }
+    function zoomAt(ns, cx, cy, ease) {
+      var v = vp.getBoundingClientRect(); ns = clamp(ns, 1, 3);
+      var px = cx - v.left - v.width / 2, py = cy - v.top - v.height / 2;
+      st.x = px - (px - st.x) * ns / st.s; st.y = py - (py - st.y) * ns / st.s; st.s = ns;
+      if (ns <= 1.001) { st.x = st.y = 0; st.s = 1; }
+      st.rx = st.ry = 0; bounds(); req(ease);
+    }
+    vp.addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(st.s * Math.exp(-e.deltaY * .0016), e.clientX, e.clientY, false); }, { passive: false });
+    vp.addEventListener('dblclick', function (e) { zoomAt(st.s > 1.5 ? 1 : 2.4, e.clientX, e.clientY, true); });
+    vp.addEventListener('pointerdown', function (e) {
+      vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); dragging = true; card.classList.remove('intro');
+      if (pts.size === 2) { var a = Array.from(pts.values()); pinch0 = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); s0 = st.s; }
+    });
+    vp.addEventListener('pointermove', function (e) {
+      if (!pts.has(e.pointerId)) {   // just hovering: the photo leans gently towards the pointer
+        if (dragging || st.s > 1.01 || e.pointerType !== 'mouse' || reduce.matches) return;
+        var v = vp.getBoundingClientRect(), nx = (e.clientX - v.left) / v.width - .5, ny = (e.clientY - v.top) / v.height - .5;
+        st.ry = nx * 7; st.rx = -ny * 6; req(true); return;
+      }
+      var p = pts.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      if (pts.size === 2) { var a = Array.from(pts.values()), d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); zoomAt(s0 * d / pinch0, (a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2, false); return; }
+      if (st.s > 1.01) { st.x += dx; st.y += dy; bounds(); }
+      else if (!reduce.matches) { st.ry = clamp(st.ry + dx * .16, -24, 24); st.rx = clamp(st.rx - dy * .13, -18, 18); }
+      req(false);
+    });
+    function up(e) { pts.delete(e.pointerId); if (!pts.size) { dragging = false; if (st.s <= 1.01) { st.rx = st.ry = 0; req(true); } } }
+    vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+    vp.addEventListener('pointerleave', function () { if (!dragging && st.s <= 1.01) { st.rx = st.ry = 0; req(true); } });
+    $('.pv-in', ph).addEventListener('click', function () { var v = vp.getBoundingClientRect(); zoomAt(st.s * 1.5, v.left + v.width / 2, v.top + v.height / 2, true); });
+    $('.pv-out', ph).addEventListener('click', function () { var v = vp.getBoundingClientRect(); zoomAt(st.s / 1.5, v.left + v.width / 2, v.top + v.height / 2, true); });
+    $('.pv-reset', ph).addEventListener('click', function () { st = { s: 1, x: 0, y: 0, rx: 0, ry: 0 }; req(true); });
+  }
+  var curView = function () { return $('#xp-v2d').getAttribute('aria-selected') === 'true' ? '/plan' : $('#xp-v3d').getAttribute('aria-selected') === 'true' ? '/3d' : ''; };
+  $('#xp-vph').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id, true); });
+  $('#xp-v3d').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id + '/3d', true); });
   $('#xp-v2d').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id + '/plan', true); });
   function renderInfo(a) {
     var sib = (BYFLOOR[a.floor] || []).slice().sort(function (p, q) { return p.unit - q.unit; }), i = sib.indexOf(a);
@@ -546,7 +596,7 @@
   toggleBtn('#xp-names', function (on) { m3d.setLabels(on); });
   toggleBtn('#xp-walls', function (on) { m3d.setFullWalls(on); });
   $('#xp-top').addEventListener('click', function () { if (m3d) m3d.top(); });
-  $('#xp-gophoto').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id + '/photo', true); });
+  $('#xp-gophoto').addEventListener('click', function () { if (curApt) go('#apartment/' + curApt.id, true); });
   $('#xp-reset').addEventListener('click', function () { if (m3d) m3d.reset(); });
 
   // PDF of the plan (jsPDF + svg2pdf, loaded only when asked)
@@ -596,7 +646,7 @@
     var h = decodeURIComponent(location.hash.slice(1)), parts = h.split('/'), prev = lastRoute.split('/')[0];
     lastRoute = h;
     if (parts[0] === 'floor' && +parts[1] >= 1 && +parts[1] <= S.project.floors) { openXp(); showFloor(+parts[1]); return; }
-    if (parts[0] === 'apartment' && BYID[parts[1]]) { openXp(); showApt(BYID[parts[1]], parts[2] || '3d'); return; }
+    if (parts[0] === 'apartment' && BYID[parts[1]]) { openXp(); showApt(BYID[parts[1]], parts[2] || 'photo'); return; }
     var wasXp = xpOpen; if (xpOpen) closeXp();
     if (parts[0] === 'choose') {
       state.type = typeBySlug(parts[1] || ''); filt.type = state.type; renderFloorList();

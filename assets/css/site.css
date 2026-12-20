@@ -908,3 +908,26 @@ button.xp-cr:hover { color: var(--ink); }
 .facts { background: #0c121c; color: #f3f2ee; border-bottom: 1px solid rgba(255, 255, 255, .06); }
 .facts-row li { border-left-color: rgba(255, 255, 255, .1); }
 .facts-row .l { color: rgba(243, 242, 238, .58); }
+
+/* ---------- the photo you can handle ---------- */
+.xp .xp-photo .pv { position: absolute; inset: 64px 24px 72px; display: flex; align-items: center; justify-content: center; perspective: 1700px; touch-action: none; cursor: grab; overflow: visible; }
+.xp .xp-photo .pv:active { cursor: grabbing; }
+.xp .xp-photo.zoomed .pv { cursor: move; }
+.xp .xp-photo .pv-card { position: relative; flex: none; transform-style: preserve-3d; will-change: transform; border-radius: 20px; box-shadow: 0 40px 90px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06); }
+.xp .xp-photo .pv-card.ease { transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.xp .xp-photo .pv-card.intro { animation: pvIn 1.15s cubic-bezier(.2, .8, .15, 1) both; }
+@keyframes pvIn { 0% { transform: translateY(70px) rotateX(48deg) scale(.78); opacity: 0; filter: blur(10px); } 55% { opacity: 1; filter: blur(0); } 100% { transform: none; } }
+.xp .xp-photo .pv-card picture { position: static; inset: auto; display: block; width: 100%; height: 100%; }
+.xp .xp-photo .pv-card img { display: block; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 20px; box-shadow: none; animation: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.xp .xp-photo .pv-ctl { position: absolute; left: 18px; bottom: 18px; z-index: 3; display: flex; gap: 6px; }
+.xp .xp-photo .pv-ctl button { min-width: 40px; height: 40px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(14, 21, 32, .78); color: #fff; font-size: 16px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.xp .xp-photo .pv-ctl .pv-reset { font-size: 13.5px; }
+.xp .xp-photo .pv-ctl button:hover { background: rgba(30, 40, 56, .92); }
+.xp .xp-photo .pv-hint { position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; font-size: 12.5px; color: rgba(243, 242, 238, .55); pointer-events: none; }
+.xp .xp-photo .xp-note { display: none; }
+@media (max-width: 860px) { .xp .xp-photo .pv { inset: 52px 8px 66px; } .xp .xp-photo .pv-hint { display: none; } .xp .xp-photo .pv-ctl { left: 10px; bottom: 12px; } .xp .xp-photo .pv-ctl button { height: 36px; min-width: 36px; } }
+@media (prefers-reduced-motion: reduce) { .xp .xp-photo .pv-card.intro { animation: none; } }
+/* cut-out renders: the apartment floats on the night stage with a soft pool of light and shadow */
+.xp .xp-photo .pv-card { box-shadow: none; border-radius: 0; }
+.xp .xp-photo .pv-card::before { content: ""; position: absolute; left: 6%; right: 6%; top: 18%; bottom: 4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 244, 226, .14), rgba(255, 244, 226, 0)); transform: translateZ(-1px); pointer-events: none; }
+.xp .xp-photo .pv-card img { border-radius: 0; filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .5)); }
