@@ -61,10 +61,19 @@ const deckTex = () => canvasTex(512, (g, S) => {
   const rnd = rng(3); g.fillStyle = '#8a8178'; g.fillRect(0, 0, S, S);
   for (let i = 0; i < 8; i++) { const v = 150 + rnd() * 18; g.fillStyle = `rgb(${v},${v - 8},${v - 18})`; g.fillRect(0, i * S / 8 + 2, S, S / 8 - 4); }
 });
-const rugTex = (c1, c2) => canvasTex(512, (g, S) => {
+const RUG_CANVAS = new Map();   // the woven pattern is drawn once per colour pair, then reused by every rug on every floor
+const rugTex = (c1, c2) => {
+  const key = c1 + c2; let cv = RUG_CANVAS.get(key);
+  if (!cv) { cv = rugTexDraw(c1, c2).image; RUG_CANVAS.set(key, cv); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
+};
+const rugTexDraw = (c1, c2) => canvasTex(256, (g, S) => {
   const rnd = rng(9); g.fillStyle = c1; g.fillRect(0, 0, S, S);
-  for (let k = 0; k < 9000; k++) { g.fillStyle = `rgba(255,255,255,${rnd() * .05})`; g.fillRect(rnd() * S, rnd() * S, 2, 2); g.fillStyle = `rgba(0,0,0,${rnd() * .04})`; g.fillRect(rnd() * S, rnd() * S, 2, 2); }
-  g.strokeStyle = c2; g.lineWidth = 10; g.strokeRect(26, 26, S - 52, S - 52);
+  // speckle through pixel data (fast) instead of thousands of fillRect calls
+  const im = g.getImageData(0, 0, S, S), d = im.data;
+  for (let k = 0; k < d.length; k += 4) { const n = (rnd() - .5) * 14; d[k] += n; d[k + 1] += n; d[k + 2] += n; }
+  g.putImageData(im, 0, 0);
+  g.strokeStyle = c2; g.lineWidth = 5; g.strokeRect(13, 13, S - 26, S - 26);
 }, false);
 const bgTex = () => canvasTex(512, (g, S) => {
   const r = g.createRadialGradient(S * .5, S * .42, S * .05, S * .5, S * .5, S * .75);
@@ -72,6 +81,7 @@ const bgTex = () => canvasTex(512, (g, S) => {
   g.fillStyle = r; g.fillRect(0, 0, S, S);
 }, false);
 
+const GEO_CACHE = new Map();
 /* ---------- small geometry helpers ---------- */
 function windowsOf(room) {
   if (!['living', 'bed', 'kitchen', 'study'].includes(room.t)) return [];
@@ -110,6 +120,7 @@ function splitRun(a, b, ops) {
 }
 
 export function mount(container, layout, unitNo, opts = {}) {
+  performance.mark('m3-start');
   let shadowDirty = true;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -166,9 +177,13 @@ export function mount(container, layout, unitNo, opts = {}) {
   const furn = new THREE.Group(); root.add(furn);
   const geoms = new Set();
   const mesh = (geo, mat, x, y, z, cast = true) => { geoms.add(geo); const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; return m; };
-  const box = (w, h, d, mat, x, y, z, cast) => mesh(new THREE.BoxGeometry(w, h, d), mat, x, y, z, cast);
-  const rbox = (w, h, d, mat, x, y, z, r = .04, cast) => mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001)), mat, x, y, z, cast);
-  const cyl = (rt, rb, h, mat, x, y, z, seg = 28) => mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat, x, y, z);
+  // identical parts share one geometry (chairs, legs, cushions repeat dozens of times on a floor); the cache lives for the page
+  const q = v => Math.round(v * 1000);
+  const shared = (key, make) => { let g = GEO_CACHE.get(key); if (!g) { g = make(); GEO_CACHE.set(key, g); } return g; };
+  const RSEG = floorMode ? 2 : 3, CSEG = floorMode ? 14 : 28;
+  const box = (w, h, d, mat, x, y, z, cast) => mesh(shared('b' + q(w) + ',' + q(h) + ',' + q(d), () => new THREE.BoxGeometry(w, h, d)), mat, x, y, z, cast);
+  const rbox = (w, h, d, mat, x, y, z, r = .04, cast) => { const rr = Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001); return mesh(shared('r' + RSEG + ',' + q(w) + ',' + q(h) + ',' + q(d) + ',' + q(rr), () => new RoundedBoxGeometry(w, h, d, RSEG, rr)), mat, x, y, z, cast); };
+  const cyl = (rt, rb, h, mat, x, y, z, seg = 28) => { const sg = Math.min(seg, CSEG); return mesh(shared('c' + q(rt) + ',' + q(rb) + ',' + q(h) + ',' + sg, () => new THREE.CylinderGeometry(rt, rb, h, sg)), mat, x, y, z); };
   // a piece of furniture: a group placed at its footprint, so it can pop in from its own base
   const piece = (cx, cz) => { const g = new THREE.Group(); g.position.set(cx, 0, cz); furn.add(g); return g; };
   const add = (g, m) => { m.position.x -= g.position.x; m.position.z -= g.position.z; g.add(m); return m; };
@@ -332,6 +347,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   let wallH = opts.fullWalls ? WALL_H : CUT_H;
   buildWalls(wallH);
 
+  performance.mark('m3-walls');
   /* ---------- furniture, built from the plan's footprints ---------- */
   const inRoom = (x, y) => { for (const rm of allRooms) for (const r of rm.r) if (x >= r.x - EPS && x <= r.x + r.w + EPS && y >= r.y - EPS && y <= r.y + r.h + EPS) return { rm, r }; return null; };
   const groups = new Map();
@@ -511,9 +527,10 @@ export function mount(container, layout, unitNo, opts = {}) {
     if (free && (rm.t === 'living' || idx < 2)) plant(free[0], free[1], rm.t === 'living' ? 1.15 : .85);
   }));
 
+  performance.mark('m3-furn');
   /* ---------- baked contact shadows: soft darkening where walls and furniture meet the floor ---------- */
   const aoMat = (() => {
-    const PX = Math.min(floorMode ? 26 : 44, 2048 / Math.max(bb.w, bb.h, 1)), mg = .5;
+    const PX = Math.min(floorMode ? 20 : 40, 2048 / Math.max(bb.w, bb.h, 1)), mg = .5;
     const X0 = bb.x - mg, Z0 = bb.y - mg, Wc = Math.ceil((bb.w + mg * 2) * PX), Hc = Math.ceil((bb.h + mg * 2) * PX);
     const N = Wc * Hc, wallA = new Float32Array(N), furnA = new Float32Array(N), mask = new Uint8Array(N);
     const fill = (arr, x0, z0, x1, z1, v) => {
@@ -543,6 +560,7 @@ export function mount(container, layout, unitNo, opts = {}) {
     return mat;
   })();
 
+  performance.mark('m3-ao');
   /* ---------- lights ---------- */
   scene.add(new THREE.HemisphereLight(0xfbf8f2, 0xcfc2b0, .38));
   const sun = new THREE.DirectionalLight(0xfff3e4, 3.9);
@@ -697,6 +715,7 @@ export function mount(container, layout, unitNo, opts = {}) {
     dirty = true;
   }
 
+  performance.mark('m3-built');
   /* ---------- the pop-up: plan from above → walls rise → camera tilts in ---------- */
   let dirty = true, raf = 0, disposed = false, introLabel = 0;
   // animation clock: a slow frame (shader compile, GC, a busy phone) advances it by at most 34 ms, so motion never jumps
@@ -722,12 +741,15 @@ export function mount(container, layout, unitNo, opts = {}) {
   // so the very first moving frame is already a fast one
   let started = false;
   const start = () => {
-    if (started || disposed) return; started = true;
+    if (started || disposed) return;
+    const wait = (opts.holdUntil || 0) - performance.now();   // the page may still be growing the panel: show nothing until it has
+    if (wait > 16) { setTimeout(start, wait); return; }
+    started = true; performance.mark('m3-compiled');
     if (composer) composer.render(); else renderer.render(scene, camera);
     placeLabels();
     requestAnimationFrame(() => {
       if (disposed) return;
-      opts.onReady && opts.onReady();
+      performance.mark('m3-ready'); opts.onReady && opts.onReady();
       if (DUR) { animateTo(opts.restView || view.rest(), DUR); anim.t0 = vt + (opts.from === 'front' ? 0 : 60); anim.intro = true; }
       else introDone();
       kick();

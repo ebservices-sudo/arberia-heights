@@ -278,7 +278,11 @@
     if (!reduce.matches && xpWin.animate) {
       var from = r ? insetOf(r) : 'inset(30% 25% 30% 25% round 24px)';
       var gd = r ? 680 : 480; growEnd = performance.now() + gd;
-      xpWin.animate([{ clipPath: from, opacity: r ? 1 : 0 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }], { duration: gd, easing: 'cubic-bezier(.65, 0, .25, 1)' });
+      // transform + opacity run on the compositor: the model can be built during this without a single dropped frame
+      var W0 = innerWidth, H0 = innerHeight, t0 = r ? 'translate(' + px(r.left) + ',' + px(r.top) + ') scale(' + Math.max(.02, r.width / W0).toFixed(4) + ',' + Math.max(.012, r.height / H0).toFixed(4) + ')' : 'translate(' + px(W0 * .2) + ',' + px(H0 * .25) + ') scale(.6,.5)';
+      xpWin.style.transformOrigin = '0 0';
+      xpWin.animate([{ transform: t0, opacity: r ? 1 : 0, borderRadius: '8px' }, { transform: 'none', opacity: 1, borderRadius: '0px' }], { duration: gd, easing: 'cubic-bezier(.65, 0, .25, 1)' });
+      $('#xp-x').animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], { duration: gd + 200, easing: 'linear' });
     }
     setTimeout(function () { $('#xp-x').focus({ preventScroll: true }); }, 30);
   }
@@ -385,12 +389,12 @@
     }
     disposeFloor3d(); m3fKey = L.id;
     var first = !floorOpened; floorOpened = true;
-    var load = $('#xp-fload'), t = setTimeout(function () { load.hidden = false; }, 250), key = L.id;
+    var load = $('#xp-fload'), t = setTimeout(function () { load.hidden = false; }, 900), key = L.id;
     preload3d().then(function (mod) {
       setTimeout(function () {   // let the panel finish growing out of the building first
         if (m3fKey !== key || !xpOpen || xpView !== 'floor') return;
         m3f = mod.mount(box, L, null, {
-          floor: f, info: floorInfo, from: 'front', duration: first ? 1500 : 850, frame: xp.classList.contains('cine') ? null : floorFrame(),
+          floor: f, info: floorInfo, from: 'front', duration: first ? 1500 : 850, holdUntil: growEnd, frame: xp.classList.contains('cine') ? null : floorFrame(),
           onIntroEnd: function () { setTimeout(reveal, 150); },
           onReady: function () { clearTimeout(t); load.hidden = true; box.classList.add('on'); if (xp.classList.contains('cine')) { clearTimeout(cineT); cineT = setTimeout(reveal, 6000); } },
           onPick: function (no) { if (unitIdOf[no]) pickUnit(unitIdOf[no]); },
@@ -400,7 +404,7 @@
           }
         });
         applyXpFilters();
-      }, Math.max(0, growEnd - performance.now()));   // build the model once the panel has finished growing: nothing heavy runs during that animation
+      }, first ? 40 : 0);   // building starts right away, during the (compositor) grow; the fly-in waits for the grow to end
     }).catch(function (e) {
       console.warn(e); clearTimeout(t); load.hidden = true; m3fKey = ''; reveal();
       $('#xp-fv3d').disabled = true; setFloorView('2d');
@@ -576,7 +580,12 @@
   // the 3D module (and Three.js) start loading the moment the explorer opens
   var m3d = null, m3dFor = '', m3dMod = null;
   (function warm3d() {
-    var go = function () { try { preload3d().catch(function () {}); } catch (e) {} };
+    var go = function () {
+      try { preload3d().catch(function () {}); } catch (e) {}
+      // material photos into the browser cache, so the first 3D frame already has them
+      ['oak', 'stone', 'deck', 'walnut', 'whiteoak', 'linen'].forEach(function (n) { var i = new Image(); i.crossOrigin = 'anonymous'; i.src = 'assets/img/tex-' + n + '.jpg'; });
+      go = function () {};
+    };
     addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(go, { timeout: 2500 }); }, { once: true });
     addEventListener('pointerdown', go, { once: true, passive: true });
   })();
