@@ -722,16 +722,35 @@ export function mount(container, layout, unitNo, opts = {}) {
   let vt = 0, lastReal = 0, introEnded = false;
   const DUR = reduce ? 0 : (+localStorage.getItem('m3dDur') || opts.duration || 1900);
   const pieces = furn.children.slice();
+  // apartment intro: the apartment arrives closed, with its roof on; the roof lifts away and the rooms are revealed
+  let roof = null;
+  if (!floorMode && !reduce && (+localStorage.getItem('m3dDur') !== 1)) {
+    const rshape = new THREE.Shape(unit.outline.map(p => new THREE.Vector2(p[0], -p[1])));
+    const rg = new THREE.ExtrudeGeometry(rshape, { depth: .16, bevelEnabled: false }); rg.rotateX(-Math.PI / 2); geoms.add(rg);
+    roof = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0xa9a39a, roughness: .9, transparent: true }));
+    roof.castShadow = false; roof.receiveShadow = true; roof.userData.noAO = true; root.add(roof);
+  }
   pieces.forEach((g, i) => { g.userData.d = .32 + (i / Math.max(1, pieces.length)) * .38; });
   let anim = null;   // {from, to, t0, dur, intro}
   function animateTo(to, dur = 900) { const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); controls.target.copy(target); anim = { from: { phi: s.phi, theta: s.theta, r: s.radius }, to, t0: vt, dur: reduce ? 0 : dur }; dirty = true; kick(); }
+  function roofAt(k) {
+    if (!roof) return;
+    // the lid rises and slides away from the viewer, tipping back a little, then fades
+    const ng = !!opts.noGrow, lift = ease(clamp01((k - (ng ? .04 : .3)) / (ng ? .5 : .42))), op = 1 - clamp01((k - (ng ? .22 : .42)) / .26);
+    const away = Math.max(bb.w, bb.h) * .55 * lift;
+    roof.position.set(-Math.sin(restTheta) * away, wallH * (ng ? 1 : easeOut(clamp01(k / .62))) + lift * 2.2, -Math.cos(restTheta) * away);
+    roof.material.opacity = op; roof.visible = op > .01;
+    shadowDirty = true;
+  }
   function grow(k) {
     const e = easeOut(clamp01(k / .62)); aoMat.opacity = e; shadowDirty = true;
+    roofAt(k);
     walls.children.forEach(m => { m.scale.y = Math.max(.002, e); m.position.y = (m.userData.y0 ?? (m.userData.y0 = m.position.y)) * e; });
     pieces.forEach(g => { const t = clamp01((k - g.userData.d) / .3), s = t <= 0 ? .0001 : back(t); g.scale.setScalar(Math.max(.0001, s)); });
     introLabel = clamp01((k - .75) / .25);
   }
   resize(); setCam(opts.from === 'front' ? view.front() : opts.startView ? Object.assign({ r: fitDist(opts.startView.phi) * 1.25 }, opts.startView) : view.top());
+  roofAt(DUR ? 0 : 1);
   if (DUR && !opts.noGrow) { grow(0); controls.enabled = false; } else if (DUR) { grow(1); introLabel = 0; controls.enabled = false; } else { grow(1); setCam(view.rest()); introLabel = 1; }
   function introDone() {
     if (introEnded) return; introEnded = true;
@@ -759,7 +778,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   if (renderer.compileAsync) { renderer.compileAsync(scene, camera).then(start, start); setTimeout(start, 1500); } else start();
 
   controls.addEventListener('change', () => { dirty = true; });
-  controls.addEventListener('start', () => { if (anim && anim.intro) { if (!opts.noGrow) grow(1); introLabel = 1; controls.enabled = true; introDone(); } anim = null; if (controls.autoRotate) { controls.autoRotate = false; } });
+  controls.addEventListener('start', () => { if (anim && anim.intro) { if (!opts.noGrow) grow(1); roofAt(1); introLabel = 1; controls.enabled = true; introDone(); } anim = null; if (controls.autoRotate) { controls.autoRotate = false; } });
   const ro = new ResizeObserver(resize); ro.observe(container);
   let visible = true;
   const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) kick(); }); io.observe(container);
@@ -774,10 +793,10 @@ export function mount(container, layout, unitNo, opts = {}) {
     }
     if (anim) {
       const k = anim.dur ? clamp01((now - anim.t0) / anim.dur) : 1, e = ease(Math.max(0, k));
-      if (anim.intro && !opts.noGrow) grow(Math.max(0, (now - anim.t0) / anim.dur)); else if (anim.intro) introLabel = clamp01(((now - anim.t0) / anim.dur - .6) / .4);
+      if (anim.intro && !opts.noGrow) grow(Math.max(0, (now - anim.t0) / anim.dur)); else if (anim.intro) { introLabel = clamp01(((now - anim.t0) / anim.dur - .6) / .4); roofAt(Math.max(0, (now - anim.t0) / anim.dur)); }
       let dt = anim.to.theta - anim.from.theta; dt = Math.atan2(Math.sin(dt), Math.cos(dt));
       setCam({ phi: anim.from.phi + (anim.to.phi - anim.from.phi) * e, theta: anim.from.theta + dt * e, r: anim.from.r + (anim.to.r - anim.from.r) * e });
-      if (k >= 1 && (!anim.intro || now - anim.t0 > anim.dur)) { if (anim.intro) { grow(1); controls.enabled = true; introDone(); } anim = null; controls.update(); }
+      if (k >= 1 && (!anim.intro || now - anim.t0 > anim.dur)) { if (anim.intro) { grow(1); roofAt(1); controls.enabled = true; introDone(); } anim = null; controls.update(); }
       dirty = true;
     } else if (controls.update()) dirty = true;
     if (controls.autoRotate) dirty = true;

@@ -215,6 +215,7 @@
   // once per visit: the floors light up bottom to top, so it is obvious they can be clicked
   function waveHint() {
     if (reduce.matches || sessionStorage.getItem('ah-wave')) return;
+    if ($('#top').classList.contains('intro')) { setTimeout(waveHint, 700); return; }
     setTimeout(function () {
       var svg = $('#hero-floors');
       if (!svg || scrollY > 40 || svg.getBoundingClientRect().height === 0) return;
@@ -466,7 +467,22 @@
       $('#xp-2d').innerHTML = P.renderUnit(P.layoutForFloor(a.floor), a.unit, { title: 'Floor plan of apartment ' + a.id });
     }
     setAptView(view);
+    var top = S.project.floors;
+    $('#xp-lift').hidden = a.floor >= top;
+    if (liftOut) { liftOut.cancel(); liftOut = null; }
+    if (liftIn && !reduce.matches) { liftIn = false; $('#xp-apt').animate([{ transform: 'translateY(-9%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
   }
+  // one tap up to the penthouse: the apartment sinks away like a lift leaving the floor, the penthouse arrives from above
+  var liftIn = false, liftOut = null;
+  function penthouse() {
+    var top = S.project.floors, list = (BYFLOOR[top] || []).slice().sort(function (p, q) { return p.unit - q.unit; });
+    var ph = list.filter(function (x) { return x.status === 'available'; })[0] || list[0];
+    if (!ph) return;
+    var goPh = function () { liftIn = true; go('#apartment/' + ph.id, true); };
+    if (reduce.matches) return goPh();
+    liftOut = $('#xp-apt').animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(9%)', opacity: 0 }], { duration: 320, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }); liftOut.onfinish = goPh;
+  }
+  $('#xp-lift').addEventListener('click', penthouse);
   // every apartment layout has a photoreal render made from its 3D model (assets/img/render-<layout><unit>-*)
   var renderKey = function (a) { return P.layoutForFloor(a.floor).id + a.unit; };
   function setAptView(v) {
@@ -605,7 +621,7 @@
     preload3d().then(function (mod) {
       if (m3dFor !== a.id || xpView !== 'apt') return;
       m3d = mod.mount(box, P.layoutForFloor(a.floor), a.unit, {
-        id: a.id, startView: cont, noGrow: !!cont, duration: cont ? 750 : 1100, labels: $('#xp-names').getAttribute('aria-pressed') === 'true', spin: $('#xp-spin').getAttribute('aria-pressed') === 'true', fullWalls: $('#xp-walls').getAttribute('aria-pressed') === 'true',
+        id: a.id, startView: cont, noGrow: !!cont, duration: cont ? 750 : 1900, labels: $('#xp-names').getAttribute('aria-pressed') === 'true', spin: $('#xp-spin').getAttribute('aria-pressed') === 'true', fullWalls: $('#xp-walls').getAttribute('aria-pressed') === 'true',
         onReady: function () { clearTimeout(t); load.hidden = true; box.classList.add('on'); $('#xp-2d').classList.add('gone'); },
         onIntroEnd: function () { if (m3dFor === a.id && xpView === 'apt') $('#xp-gophoto').hidden = false; }
       });
@@ -772,7 +788,78 @@
   }
   $$('.split').forEach(splitWords);
   $$('.sh .h2').forEach(function (h) { h.classList.add('split'); splitWords(h); });
-  requestAnimationFrame(function () { setTimeout(function () { $('#hero-h').classList.add('in'); }, 160); });
+  /* ---------- hero arrival: the camera comes down through the clouds onto the tower (once per visit) ---------- */
+  (function heroIntro() {
+    var heroEl = $('#top'), vid = $('#hero-intro');
+    var showCopy = function () { $('#hero-h').classList.add('in'); };
+    var conn = navigator.connection || {};
+    var play = vid && !reduce.matches && !sessionStorage.getItem('ah-intro') && !/^#(floor|apartment)/.test(location.hash) && scrollY < 40 && !conn.saveData;
+    if (!play) { requestAnimationFrame(function () { setTimeout(showCopy, 160); }); return; }
+    sessionStorage.setItem('ah-intro', '1');
+    heroEl.classList.add('intro', 'introed');
+    var ended = false, skipEvents = ['wheel', 'keydown', 'touchmove', 'pointerdown'];
+    function finish(fast) {
+      if (ended) return; ended = true;
+      skipEvents.forEach(function (ev) { removeEventListener(ev, skip, true); });
+      heroEl.classList.remove('intro');
+      setTimeout(showCopy, fast ? 0 : 150);
+      setTimeout(function () { vid.pause(); vid.src = ''; }, 1000);
+    }
+    function skip() { finish(true); }
+    skipEvents.forEach(function (ev) { addEventListener(ev, skip, { capture: true, passive: true }); });
+    vid.defaultPlaybackRate = 1.15;
+    vid.src = 'assets/video/intro-descent.mp4';
+    vid.addEventListener('loadedmetadata', function () { vid.playbackRate = 1.15; });
+    vid.addEventListener('ended', function () { finish(); });
+    var pr = vid.play(); if (pr && pr.catch) pr.catch(skip);
+    setTimeout(function () { if (!ended && vid.currentTime < .15) skip(); }, 3200);   // slow network: just show the tower
+    setTimeout(function () { if (!ended) finish(); }, 9000);
+  })();
+
+  /* ---------- turn the tower: drag sideways on the photo, it swings round to the corner and back ---------- */
+  (function heroSpin() {
+    var heroEl = $('#top'), media = $('#hero-media'), cv = $('#hero-spin'); if (!cv || !media) return;
+    var N = 39, frames = [], loading = false, cur = 0, target = 0, raf = 0, drag = null, moved = false, idleT = 0, ctx = cv.getContext('2d'), shown = -1;
+    function load() {
+      if (loading) return; loading = true;
+      for (var i = 0; i < N; i++) (function (i) { var im = new Image(); im.decoding = 'async'; im.onload = function () { im.ok = true; if (Math.round(cur) === i) kick(); }; im.src = 'assets/img/spin/s' + (i < 10 ? '0' : '') + i + '.webp'; frames[i] = im; })(i);
+    }
+    function nearest(i) { for (var d = 0; d < N; d++) { if (frames[i - d] && frames[i - d].ok) return i - d; if (frames[i + d] && frames[i + d].ok) return i + d; } return -1; }
+    function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+    function tick() {
+      raf = 0;
+      cur += (target - cur) * (drag ? .35 : .12);
+      if (Math.abs(target - cur) < .02) cur = target;
+      var j = nearest(Math.max(0, Math.min(N - 1, Math.round(cur))));
+      if (j >= 0 && j !== shown) { ctx.drawImage(frames[j], 0, 0, cv.width, cv.height); shown = j; }
+      if (cur !== target) kick();
+      else if (!drag && target === 0) heroEl.classList.remove('spinning');
+    }
+    function back() { clearTimeout(idleT); idleT = setTimeout(function () { target = 0; kick(); }, 2200); }
+    media.addEventListener('pointerenter', load, { once: true });
+    addEventListener('load', function () { setTimeout(load, 4000); }, { once: true });
+    media.addEventListener('pointerdown', function (e) {
+      if (heroEl.classList.contains('intro') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (e.pointerType === 'mouse') e.preventDefault();   // no native image drag, no text selection
+      load(); drag = { x: e.clientX, y: e.clientY, from: cur, w: media.clientWidth || 1, id: e.pointerId, on: false }; moved = false;
+    });
+    addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) { if (Math.abs(dy) > 12) drag = null; return; }
+        drag.on = true; moved = true; clearTimeout(idleT); heroEl.classList.add('spinning'); hideTag();
+        $$('.floors-svg .fl.hot').forEach(function (f) { f.classList.remove('hot'); });
+      }
+      // pulling the tower to the left turns it: the whole swing is just under half the photo's width
+      target = Math.max(0, Math.min(N - 1, drag.from - dx / (drag.w * .45) * (N - 1)));
+      kick();
+    }, { passive: true });
+    function end() { if (!drag) return; var was = drag.on; drag = null; if (was) back(); }
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    // a drag must not count as a click on the floor under the finger
+    media.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  })();
   // hero: as you scroll past, the tower settles back and the words lift away (one CSS variable)
   var hero = $('#top'), hsTick = false;
   function heroScroll() { hsTick = false; var h = hero.offsetHeight || 1, k = Math.max(0, Math.min(1, scrollY / h)); hero.style.setProperty('--hs', k.toFixed(3)); }

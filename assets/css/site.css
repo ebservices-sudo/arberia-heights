@@ -995,3 +995,33 @@ button.xp-cr:hover { color: var(--ink); }
 .xp .u-tag { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
 .xp .u-tag.hot { background: var(--ink); }
 .xp-f3d canvas { will-change: transform; }
+
+/* =====================================================================
+   Round 8: arrive through the clouds, turn the tower, lift to the penthouse
+   ===================================================================== */
+/* the intro clip and the turn frames are the same 16:9 window of the hero photo (rows 153-1593 of 1593), so they line up exactly */
+.hero-intro, .hero-spin { position: absolute; left: 0; width: 100%; top: 9.605%; height: 90.395%; object-fit: fill; pointer-events: none; opacity: 0; z-index: 1; }
+.floors-svg { z-index: 2; }
+.hero-intro { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%); mask-image: linear-gradient(to bottom, transparent 0, #000 9%); transition: opacity .9s var(--ease); background: #0e1a2f; }
+.hero.intro .hero-intro { opacity: 1; transition: none; }
+.hero.introed .hero-pan picture { animation: none; }
+.hero .hero-copy, .hero .hero-hint, .hero .floors-svg, .hero .hero-down { transition: opacity .8s var(--ease), translate .9s cubic-bezier(.2, .8, .2, 1); }
+.hero.intro .hero-copy, .hero.intro .hero-hint, .hero.intro .hero-down { opacity: 0; translate: 0 18px; pointer-events: none; }
+.hero.intro .floors-svg { opacity: 0; pointer-events: none; }
+.hero.intro .hero-copy > * { pointer-events: none; }
+/* turning the tower */
+.hero-media { touch-action: pan-y; }
+.hero-spin { transition: opacity .25s linear; }
+.hero.spinning .hero-spin { opacity: 1; }
+.hero.spinning .floors-svg { opacity: 0; pointer-events: none; transition-duration: .2s; }
+.hero.spinning .hero-media { cursor: grabbing; }
+@media (hover: hover) { .hero-media { cursor: grab; } }
+/* one tap up to the penthouse */
+.xp-lift { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px; margin: 4px 0 14px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .22); background: transparent; color: var(--xt, #fff); font-size: 13.5px; transition: background .25s var(--ease), color .25s var(--ease); }
+.xp-lift svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.xp-lift:hover { background: #fff; color: var(--ink); }
+.xp-lift[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .hero-intro { display: none; } }
+.hero.intro .hero-hint { visibility: hidden; }
+.hero.spinning .ftag, .hero.intro .ftag { opacity: 0 !important; pointer-events: none !important; }
+.hero-img, .hero-spin { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }

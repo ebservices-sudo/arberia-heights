@@ -93,3 +93,11 @@ Work is on branch `claude/tender-fermi-rg6x8q`; **not on `main` (not live) until
 - Floor view: the 3D floor fills the whole window (transparent canvas over a CSS night gradient); rail, info, list and tags float over it. First entry from the building shows only the model (`.xp.cine`), then panels cascade in and the model glides into the free area via `m3f.setFrame({l,r,t,b}, ms)` (camera view offset + zoom).
 - Faster: model3d.js is preloaded on idle; floor fly-in 1.5 s first time, 0.85 s between floors.
 - Cache busting: bump `?v=` in index.html (and window.ASSET_V for the 3D module) on each release so phones fetch new files.
+
+## Round 8 (Dec 21): reel-inspired (omnyalab "Burj Al Waha")
+- Intro: `assets/video/intro-descent.mp4` (Higgsfield Grok Video Lite "rise into clouds" from the hero frame, reversed). Plays once per session over the hero, in the exact 16:9 window of the hero photo (rows 153-1593), ends on the hero frame. Skips on scroll/tap/key, slow network, reduced motion, deep links. `sessionStorage.ah-intro`.
+- Turn the tower: `assets/img/spin/s00-s38.webp` (frames of a Higgsfield orbit clip from the hero frame, ~45 degrees round to the corner). Drag sideways on the hero (canvas `#hero-spin`), glides back to the front after 2.2 s idle; floors hide while turned.
+- Apartment intro: the roof (unit outline slab) lifts and slides away, then fades (`roofAt` in model3d.js).
+- "Up to the penthouse" button in the apartment panel: lift-style transition to the first available top-floor apartment.
+- Speed: rug texture drawn once (was 2+ s on phones), shared geometry cache, AO bake lighter, model builds during a transform-based grow. `performance.mark('m3-*')` marks stay for profiling.
+- Credits: ~13 used on the two videos; ~12.5 left.
