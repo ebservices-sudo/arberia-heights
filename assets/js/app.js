@@ -273,7 +273,7 @@
     if (xpOpen) return;
     xpOpen = true; xpTrigger = doc.activeElement; xpView = '';
     xp.hidden = false; doc.documentElement.classList.add('xp-lock');
-    preload3d();
+    preload3d(); cineNext = true;
     var r = lastPick && lastPick.rect; lastPick = null;
     if (!reduce.matches && xpWin.animate) {
       var from = r ? insetOf(r) : 'inset(30% 25% 30% 25% round 24px)';
@@ -286,7 +286,7 @@
     if (!xpOpen) return;
     xpOpen = false;
     var done = function () {
-      xp.hidden = true; doc.documentElement.classList.remove('xp-lock'); close3d(); disposeFloor3d(); floorOpened = false; xpView = ''; curApt = null; curFloor = 0;
+      xp.hidden = true; doc.documentElement.classList.remove('xp-lock'); close3d(); disposeFloor3d(); endCine(); xp.classList.remove('vfloor'); floorOpened = false; xpView = ''; curApt = null; curFloor = 0;
       $$('.fl.pick').forEach(function (p) { p.classList.remove('pick'); });
     };
     var r = curFloor && rectOfFloor(curFloor);
@@ -315,7 +315,7 @@
     if (xpView === v) return;
     var prev = xpView; xpView = v;
     var show = $(v === 'floor' ? '#xp-floor' : '#xp-apt'), hide = $(v === 'floor' ? '#xp-apt' : '#xp-floor');
-    hide.hidden = true; show.hidden = false;
+    hide.hidden = true; show.hidden = false; xp.classList.toggle('vfloor', v === 'floor'); if (v !== 'floor') endCine();
     if (prev && !reduce.matches) { show.classList.remove('come'); void show.offsetWidth; show.classList.add('come'); }
     if (v === 'floor') close3d();
     $('.xp-main').scrollTop = 0;
@@ -333,6 +333,7 @@
     var dir = curFloor && xpView === 'floor' && f !== curFloor ? (f > curFloor ? 'up' : 'down') : '';
     curFloor = f; curApt = null;
     setView('floor'); crumbs(f, null);
+    if (cineNext) { cineNext = false; if (!reduce.matches && floorView === '3d') { xp.classList.add('cine'); clearTimeout(cineT); cineT = setTimeout(reveal, 9000); } }
     var L = P.layoutForFloor(f), list = (BYFLOOR[f] || []).slice().sort(function (p, q) { return p.unit - q.unit; }), info = {};
     list.forEach(function (a) { info[a.unit] = { id: a.id, type: SHORT[a.type], area: a.net + ' m\u00B2', note: a.status === 'sold' ? 'Sold' : a.status === 'reserved' ? 'Reserved' : eur(a.price), status: a.status }; });
     floorInfo = info; unitIdOf = {}; list.forEach(function (a) { unitIdOf[a.unit] = a.id; });
@@ -369,6 +370,7 @@
   var m3f = null, m3fKey = '', floorView = '3d', floorOpened = false, nextStartView = null, floorInfo = {}, unitIdOf = {};
   function setFloorView(v, dir) {
     floorView = v === '2d' ? '2d' : '3d';
+    if (floorView === '2d') reveal();
     $('#xp-fv3d').setAttribute('aria-selected', floorView === '3d'); $('#xp-fv2d').setAttribute('aria-selected', floorView === '2d');
     $('#xp-fstage').classList.toggle('is3d', floorView === '3d');
     if (floorView === '3d') ensureFloor3d(dir);
@@ -388,7 +390,8 @@
       setTimeout(function () {   // let the panel finish growing out of the building first
         if (m3fKey !== key || !xpOpen || xpView !== 'floor') return;
         m3f = mod.mount(box, L, null, {
-          floor: f, info: floorInfo, from: 'front', duration: first ? 1250 : 850,
+          floor: f, info: floorInfo, from: 'front', duration: first ? 1500 : 850, frame: xp.classList.contains('cine') ? null : floorFrame(),
+          onIntroEnd: function () { setTimeout(reveal, 150); },
           onReady: function () { clearTimeout(t); load.hidden = true; box.classList.add('on'); },
           onPick: function (no) { if (unitIdOf[no]) pickUnit(unitIdOf[no]); },
           onHover: function (no) {
@@ -399,10 +402,27 @@
         applyXpFilters();
       }, first && !reduce.matches ? 140 : 0);
     }).catch(function (e) {
-      console.warn(e); clearTimeout(t); load.hidden = true; m3fKey = '';
+      console.warn(e); clearTimeout(t); load.hidden = true; m3fKey = ''; reveal();
       $('#xp-fv3d').disabled = true; setFloorView('2d');
     });
   }
+  // first view of a floor: only the model (.cine), then the panels arrive and the model glides into the space they leave
+  var cineNext = false, cineT = 0;
+  function floorFrame() {
+    var st = $('#xp-fstage'), W = st.clientWidth, H = st.clientHeight, rail = $('#xp-rail'), side = $('.xp-side'), fh = $('.xp-fhead');
+    if (!W || !H) return {};
+    if (side.offsetLeft < W / 2) return { l: 8, r: 8, t: Math.max(rail.offsetTop + rail.offsetHeight, fh.offsetTop + fh.offsetHeight) + 6, b: H - side.offsetTop + 6 };
+    return { l: rail.offsetLeft + rail.offsetWidth + 12, r: W - side.offsetLeft + 12, t: fh.offsetTop + fh.offsetHeight + 4, b: 64 };
+  }
+  function endCine() { clearTimeout(cineT); xp.classList.remove('cine'); }
+  function reveal() {
+    if (!xp.classList.contains('cine')) return;
+    endCine();
+    if (m3f) m3f.setFrame(floorFrame(), 1000);
+  }
+  function refit() { if (m3f && xpView === 'floor' && !xp.classList.contains('cine')) m3f.setFrame(floorFrame()); }
+  addEventListener('resize', refit);
+  if (window.ResizeObserver) new ResizeObserver(refit).observe($('.xp-side'));
   function disposeFloor3d() {
     if (m3f) { m3f.dispose(); m3f = null; }
     m3fKey = ''; var box = $('#xp-f3d'); box.classList.remove('on'); box.innerHTML = '';

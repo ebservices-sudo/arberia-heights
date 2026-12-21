@@ -86,3 +86,10 @@ Work is on branch `claude/tender-fermi-rg6x8q`; **not on `main` (not live) until
 - GitHub settings (Pages, visibility) can't be changed from the session; the owner clicks them.
 - Copy rules from the brief: no em dashes; banned words (unparalleled, elevate, redefine, seamless, sanctuary, unlock, curated, "luxury like never before"); no fake testimonials/awards/stats; every ë correct (Arbëria, Gërmia). Footer disclaimer stays.
 - Talk to the owner in plain, short sentences; they answer best with clickable choices.
+
+## Round 7 (Dec 21)
+- Apartments open in the real 3D model first (route `#apartment/ID`); photo at `/photo`, plan at `/plan`. Photo view is flat zoom/pan only (the fake CSS tilt looked stretched).
+- 3D realism: baked contact shadows (canvas alphaMap plane at y .0065, built from wall and furniture footprints in model3d.js), sun placed relative to the default camera (about 50° up, far side), cooler light, lighter wall caps, higher-contrast oak texture. Names labels off by default.
+- Floor view: the 3D floor fills the whole window (transparent canvas over a CSS night gradient); rail, info, list and tags float over it. First entry from the building shows only the model (`.xp.cine`), then panels cascade in and the model glides into the free area via `m3f.setFrame({l,r,t,b}, ms)` (camera view offset + zoom).
+- Faster: model3d.js is preloaded on idle; floor fly-in 1.5 s first time, 0.85 s between floors.
+- Cache busting: bump `?v=` in index.html (and window.ASSET_V for the 3D module) on each release so phones fetch new files.

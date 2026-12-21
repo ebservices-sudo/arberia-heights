@@ -119,7 +119,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   const unionBox = list => { const bs = list.map(u => P.unitBox(u, true)); const x0 = Math.min(...bs.map(b => b.x)), y0 = Math.min(...bs.map(b => b.y)), x1 = Math.max(...bs.map(b => b.x + b.w)), y1 = Math.max(...bs.map(b => b.y + b.h)); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
 
   /* renderer */
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: floorMode, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.75 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .98;
@@ -129,7 +129,8 @@ export function mount(container, layout, unitNo, opts = {}) {
   renderer.domElement.setAttribute('aria-label', floorMode ? '3D model of floor ' + (opts.floor || '') : '3D model of apartment ' + (opts.id || ''));
 
   const scene = new THREE.Scene();
-  const bg = bgTex(); scene.background = bg;
+  // the floor is drawn on a clear canvas, so the page's own night backdrop runs straight through behind it
+  const bg = floorMode ? null : bgTex(); scene.background = bg; if (floorMode) renderer.setClearColor(0x000000, 0);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture; scene.environmentIntensity = 0.42;
@@ -143,7 +144,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   const oak = ld('oak', true), stone = ld('stone'), deck = ld('deck', true), walnutT = ld('walnut', true), whiteoakT = ld('whiteoak', true), linenT = ld('linen');
   linenT.repeat.set(3, 3);
   const M = {
-    wall: std(0xf1efea, .9), cap: std(0x8e8a84, .95), skirt: std(0xffffff, .5), plinth: std(0xe6e2da, 1),
+    wall: std(0xf1efea, .9), cap: std(0xc9c4bc, .95), skirt: std(0xffffff, .5), plinth: std(0xe6e2da, 1),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xe6f1f4, roughness: .03, metalness: 0, transparent: true, opacity: .22, depthWrite: false, envMapIntensity: 2, clearcoat: 1 }),
     frame: std(0xa3a5a8, .35, { metalness: .6 }), rail: std(0xc9cbce, .3, { metalness: .7 }),
     oakWood: std(0xffffff, .55, { map: walnutT }), oakLight: std(0xffffff, .6, { map: whiteoakT }), walnut: std(0xffffff, .5, { map: walnutT }),
@@ -508,11 +509,45 @@ export function mount(container, layout, unitNo, opts = {}) {
     if (free && (rm.t === 'living' || idx < 2)) plant(free[0], free[1], rm.t === 'living' ? 1.15 : .85);
   }));
 
+  /* ---------- baked contact shadows: soft darkening where walls and furniture meet the floor ---------- */
+  const aoMat = (() => {
+    const PX = Math.min(48, 2048 / Math.max(bb.w, bb.h, 1)), mg = .5;
+    const X0 = bb.x - mg, Z0 = bb.y - mg, Wc = Math.ceil((bb.w + mg * 2) * PX), Hc = Math.ceil((bb.h + mg * 2) * PX);
+    const N = Wc * Hc, wallA = new Float32Array(N), furnA = new Float32Array(N), mask = new Uint8Array(N);
+    const fill = (arr, x0, z0, x1, z1, v) => {
+      const a = Math.max(0, Math.floor((x0 - X0) * PX)), b = Math.min(Wc, Math.ceil((x1 - X0) * PX)), c = Math.max(0, Math.floor((z0 - Z0) * PX)), d = Math.min(Hc, Math.ceil((z1 - Z0) * PX));
+      for (let j = c; j < d; j++) for (let i = a; i < b; i++) { const k = j * Wc + i; arr[k] = Math.max(arr[k], v); }
+    };
+    const bx = new THREE.Box3();
+    walls.children.forEach(m => { if (m.userData.noAO || m.userData.base !== 0 || !Array.isArray(m.material)) return; bx.setFromObject(m); fill(wallA, bx.min.x, bx.min.z, bx.max.x, bx.max.z, 1); });
+    furn.children.forEach(g => { bx.setFromObject(g); const h = bx.max.y - Math.max(0, bx.min.y); if (h < .12) return; fill(furnA, bx.min.x + .03, bx.min.z + .03, bx.max.x - .03, bx.max.z - .03, h > 1.2 ? .95 : h > .6 ? .7 : .55); });
+    units.forEach(u => { u.rooms.forEach(rm => rm.r.forEach(r => fill(mask, r.x, r.y, r.x + r.w, r.y + r.h, 1))); u.balconies.forEach(b => fill(mask, b.r.x, b.r.y, b.r.x + b.r.w, b.r.y + b.r.h, 1)); });
+    const blur = (a, rad) => {   // three box passes ≈ gaussian
+      const t = new Float32Array(N);
+      for (let pass = 0; pass < 3; pass++) {
+        for (let j = 0; j < Hc; j++) { let acc = 0; const o = j * Wc; for (let i = -rad; i < Wc; i++) { if (i + rad < Wc) acc += a[o + i + rad]; if (i - rad - 1 >= 0) acc -= a[o + i - rad - 1]; if (i >= 0) t[o + i] = acc / (rad * 2 + 1); } }
+        for (let i = 0; i < Wc; i++) { let acc = 0; for (let j = -rad; j < Hc; j++) { if (j + rad < Hc) acc += t[(j + rad) * Wc + i]; if (j - rad - 1 >= 0) acc -= t[(j - rad - 1) * Wc + i]; if (j >= 0) a[j * Wc + i] = acc / (rad * 2 + 1); } }
+      }
+    };
+    blur(wallA, Math.max(2, Math.round(.14 * PX))); blur(furnA, Math.max(1, Math.round(.06 * PX)));
+    const cv = document.createElement('canvas'); cv.width = Wc; cv.height = Hc;
+    const g2 = cv.getContext('2d'), img = g2.createImageData(Wc, Hc);
+    for (let k = 0; k < N; k++) { const a = mask[k] ? 1 - (1 - Math.min(1, wallA[k] * 1.3) * .62) * (1 - Math.min(1, furnA[k] * 1.3) * .55) : 0, v = Math.round(a * 255); img.data[k * 4] = img.data[k * 4 + 1] = img.data[k * 4 + 2] = v; img.data[k * 4 + 3] = 255; }   // alphaMap reads the green channel
+    g2.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 8;
+    const mat = new THREE.MeshBasicMaterial({ color: 0x1a140e, map: null, alphaMap: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const pg = new THREE.PlaneGeometry(Wc / PX, Hc / PX); pg.rotateX(-Math.PI / 2);
+    const pm = new THREE.Mesh(pg, mat); pm.position.set(X0 + Wc / PX / 2, .0065, Z0 + Hc / PX / 2); pm.userData.noAO = true; pm.renderOrder = 1; root.add(pm); geoms.add(pg);
+    return mat;
+  })();
+
   /* ---------- lights ---------- */
-  scene.add(new THREE.HemisphereLight(0xeef3ff, 0xd9c9b2, .5));
-  const sun = new THREE.DirectionalLight(0xffe7c7, 3.4);
+  scene.add(new THREE.HemisphereLight(0xfbf8f2, 0xcfc2b0, .38));
+  const sun = new THREE.DirectionalLight(0xfff3e4, 3.9);
   const span = Math.max(bb.w, bb.h);
-  sun.position.set(cx - span * .55, span * 1.25 + 6, cz - span * .35); sun.target.position.set(cx, 0, cz);
+  // sun from the far side and a little to the left of the default view, about 50 degrees up: walls and furniture throw readable shadows towards the viewer
+  const camTheta = floorMode ? .32 : Math.atan2((cx < P.W / 2 ? 1 : -1) * .8, cz < P.D / 2 ? 1 : -1), sunTheta = camTheta + Math.PI + .75, sunD = span * 1.1 + 4;
+  sun.position.set(cx + Math.sin(sunTheta) * sunD, sunD * 1.15, cz + Math.cos(sunTheta) * sunD); sun.target.position.set(cx, 0, cz);
   sun.castShadow = true; sun.shadow.mapSize.set(floorMode && !coarse ? 4096 : 2048, floorMode && !coarse ? 4096 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
   const sc = sun.shadow.camera, ext = span * .85 + 2; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = .5; sc.far = span * 4 + 20;
   scene.add(sun, sun.target);
@@ -521,6 +556,19 @@ export function mount(container, layout, unitNo, opts = {}) {
   /* ---------- camera ---------- */
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 400);
   const target = new THREE.Vector3(bb.x + bb.w / 2, .3, bb.y + bb.h / 2);
+  // the free part of the screen (panels may float over the canvas): the model is scaled and shifted to sit in its middle
+  let frame = Object.assign({ l: 0, r: 0, t: 0, b: 0 }, opts.frame || {}), frameCur = { ox: 0, oy: 0, z: 1 }, frameAnim = null;
+  function frameTarget() {
+    const w = container.clientWidth || 1, h = container.clientHeight || 1;
+    const fw = Math.max(120, w - frame.l - frame.r), fh = Math.max(120, h - frame.t - frame.b);
+    return { ox: (frame.l - frame.r) / 2, oy: (frame.t - frame.b) / 2, z: Math.min(1, Math.min(fw / w, fh / h) * 1.12) };
+  }
+  function applyFrame(f) {
+    const w = container.clientWidth || 1, h = container.clientHeight || 1;
+    camera.zoom = f.z;
+    if (Math.abs(f.ox) > .1 || Math.abs(f.oy) > .1) camera.setViewOffset(w, h, -f.ox, -f.oy, w, h); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(target); controls.enableDamping = true; controls.dampingFactor = .085;
   controls.minPolarAngle = 0; controls.maxPolarAngle = 1.38; controls.zoomSpeed = 1; controls.rotateSpeed = .95;
@@ -541,7 +589,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   }
   const view = {
     top: () => ({ phi: .0001, theta: 0, r: fitDist(0) }),
-    rest: () => { const ph = floorMode ? .82 : (+localStorage.getItem('m3dPhi') || .74); return { phi: ph, theta: restTheta, r: fitDist(ph) * (floorMode ? .84 : 1) }; },
+    rest: () => { const ph = floorMode ? .82 : (+localStorage.getItem('m3dPhi') || .74); return { phi: ph, theta: restTheta, r: fitDist(ph) * (floorMode ? .96 : 1) }; },
     // the floor seen from the street, as a thin band, the way it looked on the building
     front: () => ({ phi: 1.49, theta: 0, r: fitDist(.82) * .9 })
   };
@@ -642,7 +690,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   /* ---------- size ---------- */
   function resize() {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
-    aspect = w / h; renderer.setSize(w, h, false); camera.aspect = aspect; camera.updateProjectionMatrix();
+    aspect = w / h; renderer.setSize(w, h, false); camera.aspect = aspect; frameCur = frameAnim ? frameCur : frameTarget(); applyFrame(frameCur);
     if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
     dirty = true;
   }
@@ -655,7 +703,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   let anim = null;   // {from, to, t0, dur, intro}
   function animateTo(to, dur = 900) { const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); controls.target.copy(target); anim = { from: { phi: s.phi, theta: s.theta, r: s.radius }, to, t0: performance.now(), dur: reduce ? 0 : dur }; dirty = true; }
   function grow(k) {
-    const e = easeOut(clamp01(k / .62));
+    const e = easeOut(clamp01(k / .62)); aoMat.opacity = e;
     walls.children.forEach(m => { m.scale.y = Math.max(.002, e); m.position.y = (m.userData.y0 ?? (m.userData.y0 = m.position.y)) * e; });
     pieces.forEach(g => { const t = clamp01((k - g.userData.d) / .3), s = t <= 0 ? .0001 : back(t); g.scale.setScalar(Math.max(.0001, s)); });
     introLabel = clamp01((k - .75) / .25);
@@ -680,6 +728,11 @@ export function mount(container, layout, unitNo, opts = {}) {
   function kick() { if (!raf && !disposed) raf = requestAnimationFrame(loop); }
   function loop(now) {
     raf = 0; if (disposed) return;
+    if (frameAnim) {
+      const k = clamp01((now - frameAnim.t0) / frameAnim.dur), e = ease(k), A = frameAnim.from, B = frameTarget();
+      frameCur = { ox: A.ox + (B.ox - A.ox) * e, oy: A.oy + (B.oy - A.oy) * e, z: A.z + (B.z - A.z) * e }; applyFrame(frameCur); dirty = true;
+      if (k >= 1) frameAnim = null;
+    }
     if (anim) {
       const k = anim.dur ? clamp01((now - anim.t0) / anim.dur) : 1, e = ease(Math.max(0, k));
       if (anim.intro && !opts.noGrow) grow(Math.max(0, (now - anim.t0) / anim.dur)); else if (anim.intro) introLabel = clamp01(((now - anim.t0) / anim.dur - .6) / .4);
@@ -698,6 +751,12 @@ export function mount(container, layout, unitNo, opts = {}) {
   if (opts.spin) controls.autoRotate = true;
 
   return {
+    setFrame(fr, dur = 0) {
+      frame = Object.assign({ l: 0, r: 0, t: 0, b: 0 }, fr);
+      if (dur && !reduce) frameAnim = { from: Object.assign({}, frameCur), t0: performance.now(), dur };
+      else { frameAnim = null; frameCur = frameTarget(); applyFrame(frameCur); }
+      dirty = true; kick();
+    },
     reset() { controls.autoRotate = false; animateTo(view.rest(), 900); kick(); },
     top() { controls.autoRotate = false; animateTo(view.top(), 900); kick(); },
     setSpin(on) { controls.autoRotate = !!on; dirty = true; kick(); },
@@ -729,8 +788,8 @@ export function mount(container, layout, unitNo, opts = {}) {
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVis);
       controls.dispose();
-      const mats = new Set(), texs = new Set([oak, stone, deck, walnutT, whiteoakT, linenT, bg]);
-      scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { mats.add(x); if (x.map) texs.add(x.map); }); });
+      const mats = new Set(), texs = new Set([oak, stone, deck, walnutT, whiteoakT, linenT, bg].filter(Boolean));
+      scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { mats.add(x); if (x.map) texs.add(x.map); if (x.alphaMap) texs.add(x.alphaMap); }); });
       mats.forEach(m => m.dispose()); texs.forEach(t => t.dispose()); geoms.forEach(g => g.dispose());
       envRT.dispose(); pmrem.dispose();
       if (composer) { composer.dispose && composer.dispose(); gtao && gtao.dispose && gtao.dispose(); }

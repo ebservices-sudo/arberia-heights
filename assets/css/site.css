@@ -931,3 +931,60 @@ button.xp-cr:hover { color: var(--ink); }
 .xp .xp-photo .pv-card { box-shadow: none; border-radius: 0; }
 .xp .xp-photo .pv-card::before { content: ""; position: absolute; left: 6%; right: 6%; top: 18%; bottom: 4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 244, 226, .14), rgba(255, 244, 226, 0)); transform: translateZ(-1px); pointer-events: none; }
 .xp .xp-photo .pv-card img { border-radius: 0; filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .5)); }
+
+/* =====================================================================
+   Floor view, round 7: the 3D floor fills the whole window. Panels float
+   over it and only arrive once the model has landed (.xp.cine = model only).
+   ===================================================================== */
+.xp .xp-head { position: absolute; top: 0; left: 0; right: 0; z-index: 6; }
+.xp .xp-main { position: absolute; inset: 0; }
+.xp .xp-apt { top: 72px; }
+.xp.vfloor .xp-head { background: linear-gradient(rgba(12, 18, 28, .7), rgba(12, 18, 28, 0)); border-bottom-color: transparent; }
+.xp .xp-floor { display: block; }
+.xp .xp-planwrap { position: static; padding: 0; overflow: visible; display: block; }
+.xp .xp-fstage { position: absolute; inset: 0; margin: 0; border-radius: 0; box-shadow: none; z-index: 0;
+  background: radial-gradient(110% 85% at 50% 46%, #1b2740 0%, #121b2c 42%, #0c121c 100%); }
+.xp .xp-fstage .xp-plan { inset: 168px 392px 76px 124px; border-radius: 18px; }
+.xp .xp-rail, .xp .xp-side { position: absolute; z-index: 3; border: 1px solid var(--xl); border-radius: 22px; background: rgba(16, 24, 37, .62); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); box-shadow: 0 20px 50px rgba(0, 0, 0, .28); }
+.xp .xp-rail { left: 16px; top: 88px; bottom: 16px; width: 76px; }
+.xp .xp-side { right: 16px; top: 88px; bottom: 16px; width: 344px; }
+.xp .xp-fhead { position: absolute; z-index: 3; left: 124px; top: 92px; pointer-events: none; }
+.xp .xp-tip { position: absolute; z-index: 3; bottom: 22px; left: calc(108px + (100% - 484px) / 2); transform: translateX(-50%); background: rgba(16, 24, 37, .62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.xp .xp-fviews { right: 392px; top: 96px; background: rgba(16, 24, 37, .7); box-shadow: none; border: 1px solid var(--xl); }
+.xp .xp-fviews button { color: var(--xm); } .xp .xp-fviews button[aria-selected="true"] { background: #fff; color: var(--ink); }
+.xp #xp-fload { left: calc(108px + (100% - 484px) / 2); transform: translateX(-50%); bottom: 50%; }
+@media (max-width: 1180px) {
+  .xp .xp-side { width: 300px; } .xp .xp-rail { width: 68px; }
+  .xp .xp-fhead { left: 112px; } .xp .xp-fviews { right: 348px; }
+  .xp .xp-fstage .xp-plan { inset: 168px 348px 76px 112px; }
+  .xp .xp-tip, .xp #xp-fload { left: calc(100px + (100% - 432px) / 2); }
+}
+@media (max-width: 860px) {
+  .xp .xp-apt { position: relative; top: auto; margin-top: 60px; }
+  .xp.vfloor .xp-main { overflow: hidden; }
+  .xp .xp-floor { position: absolute; inset: 0; }
+  .xp .xp-rail { left: 8px; right: 8px; top: 62px; bottom: auto; width: auto; height: 54px; flex-direction: row; padding: 0 8px; border-radius: 18px; }
+  .xp .xp-step { width: 36px; height: 36px; }
+  .xp .xp-fstage { aspect-ratio: auto; height: auto; }
+  .xp .xp-fhead { left: 18px; right: 150px; top: 126px; gap: 4px 12px; }
+  .xp .xp-fsum { font-size: 13px; }
+  .xp .xp-side { display: block; }
+  .xp .xp-fnum { font-size: 38px; }
+  .xp .xp-side { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 38%; overflow: auto; padding: 14px 12px 12px; border-radius: 22px; }
+  .xp .xp-units { overflow: visible; }
+  .xp .xp-fviews { right: 12px; top: 130px; }
+  .xp .xp-fstage .xp-plan { inset: 196px 8px calc(38% + 18px) 8px; }
+  .xp .xp-tip { display: none; }
+  .xp #xp-fload { left: 50%; }
+}
+/* model only, then everything else arrives in a short cascade */
+.xp .xp-head > :not(.xp-x), .xp .xp-rail, .xp .xp-side, .xp .xp-fhead, .xp .xp-tip, .xp .xp-fviews, .xp .m-labs {
+  transition: opacity .55s var(--ease), translate .75s cubic-bezier(.2, .8, .2, 1); }
+.xp .xp-fhead { transition-delay: .05s; } .xp .xp-rail { transition-delay: .12s; } .xp .xp-side { transition-delay: .2s; }
+.xp .xp-fviews { transition-delay: .28s; } .xp .xp-tip { transition-delay: .4s; } .xp .m-labs { transition-delay: .45s; }
+.xp.cine .xp-head > :not(.xp-x), .xp.cine .xp-rail, .xp.cine .xp-side, .xp.cine .xp-fhead, .xp.cine .xp-tip, .xp.cine .xp-fviews, .xp.cine .m-labs { opacity: 0; pointer-events: none; transition-delay: 0s; transition-duration: .2s; }
+.xp.cine .xp-rail { translate: -28px 0; } .xp.cine .xp-side { translate: 32px 0; } .xp.cine .xp-fhead { translate: 0 14px; }
+.xp.cine .xp-head > :not(.xp-x) { translate: 0 -10px; } .xp.cine .xp-tip { translate: 0 14px; } .xp.cine .xp-fviews { translate: 0 -8px; }
+.xp.cine .xp-head { background: none; }
+@media (max-width: 860px) { .xp.cine .xp-rail { translate: 0 -24px; } .xp.cine .xp-side { translate: 0 60px; } }
+@media (prefers-reduced-motion: reduce) { .xp .xp-rail, .xp .xp-side, .xp .xp-fhead, .xp .xp-tip, .xp .xp-fviews, .xp .m-labs { transition: none; } }
