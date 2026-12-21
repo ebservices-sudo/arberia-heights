@@ -910,13 +910,13 @@ button.xp-cr:hover { color: var(--ink); }
 .facts-row .l { color: rgba(243, 242, 238, .58); }
 
 /* ---------- the photo you can handle ---------- */
-.xp .xp-photo .pv { position: absolute; inset: 64px 24px 72px; display: flex; align-items: center; justify-content: center; perspective: 1700px; touch-action: none; cursor: grab; overflow: visible; }
-.xp .xp-photo .pv:active { cursor: grabbing; }
+.xp .xp-photo .pv { position: absolute; inset: 64px 24px 72px; display: flex; align-items: center; justify-content: center; perspective: 1700px; touch-action: none; cursor: zoom-in; overflow: visible; }
+.xp .xp-photo.zoomed .pv:active { cursor: grabbing; }
 .xp .xp-photo.zoomed .pv { cursor: move; }
 .xp .xp-photo .pv-card { position: relative; flex: none; transform-style: preserve-3d; will-change: transform; border-radius: 20px; box-shadow: 0 40px 90px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06); }
 .xp .xp-photo .pv-card.ease { transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
-.xp .xp-photo .pv-card.intro { animation: pvIn 1.15s cubic-bezier(.2, .8, .15, 1) both; }
-@keyframes pvIn { 0% { transform: translateY(70px) rotateX(48deg) scale(.78); opacity: 0; filter: blur(10px); } 55% { opacity: 1; filter: blur(0); } 100% { transform: none; } }
+.xp .xp-photo .pv-card.intro { animation: pvIn .7s cubic-bezier(.2, .8, .15, 1) both; }
+@keyframes pvIn { 0% { transform: translateY(24px) scale(.94); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .xp .xp-photo .pv-card picture { position: static; inset: auto; display: block; width: 100%; height: 100%; }
 .xp .xp-photo .pv-card img { display: block; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 20px; box-shadow: none; animation: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .xp .xp-photo .pv-ctl { position: absolute; left: 18px; bottom: 18px; z-index: 3; display: flex; gap: 6px; }

@@ -523,7 +523,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   const target = new THREE.Vector3(bb.x + bb.w / 2, .3, bb.y + bb.h / 2);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(target); controls.enableDamping = true; controls.dampingFactor = .085;
-  controls.minPolarAngle = 0; controls.maxPolarAngle = 1.38; controls.zoomSpeed = .8; controls.rotateSpeed = .7;
+  controls.minPolarAngle = 0; controls.maxPolarAngle = 1.38; controls.zoomSpeed = 1; controls.rotateSpeed = .95;
   controls.enablePan = true; controls.screenSpacePanning = true;
   controls.autoRotateSpeed = .5;
   // look from the core side, towards the windows: the outer walls stay at the back, rooms stay in view
@@ -669,7 +669,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   requestAnimationFrame(() => {
     opts.onReady && opts.onReady();
     if (opts.onIntroEnd) setTimeout(opts.onIntroEnd, (DUR || 0) + 400);
-    if (DUR) { introT0 = performance.now() + (opts.from === 'front' ? 120 : 220); animateTo(opts.restView || view.rest(), DUR); anim.t0 = introT0; anim.intro = true; }
+    if (DUR) { introT0 = performance.now() + (opts.from === 'front' ? 0 : 60); animateTo(opts.restView || view.rest(), DUR); anim.t0 = introT0; anim.intro = true; }
   });
 
   controls.addEventListener('change', () => { dirty = true; });
