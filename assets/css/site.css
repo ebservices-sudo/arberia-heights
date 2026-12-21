@@ -988,3 +988,10 @@ button.xp-cr:hover { color: var(--ink); }
 .xp.cine .xp-head { background: none; }
 @media (max-width: 860px) { .xp.cine .xp-rail { translate: 0 -24px; } .xp.cine .xp-side { translate: 0 60px; } }
 @media (prefers-reduced-motion: reduce) { .xp .xp-rail, .xp .xp-side, .xp .xp-fhead, .xp .xp-tip, .xp .xp-fviews, .xp .m-labs { transition: none; } }
+
+/* smoothness: no live blur over the moving 3D canvas (it is recomputed every frame); solid glass-dark panels instead */
+.xp .xp-rail, .xp .xp-side { background: rgba(15, 22, 34, .9); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.xp .xp-tip, .xp .xp-fviews { background: rgba(15, 22, 34, .88); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.xp .u-tag { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
+.xp .u-tag.hot { background: var(--ink); }
+.xp-f3d canvas { will-change: transform; }

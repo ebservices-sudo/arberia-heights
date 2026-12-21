@@ -110,6 +110,7 @@ function splitRun(a, b, ops) {
 }
 
 export function mount(container, layout, unitNo, opts = {}) {
+  let shadowDirty = true;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
   // one apartment, or (unitNo == null) the whole floor: every apartment, the core, all balconies
@@ -326,6 +327,7 @@ export function mount(container, layout, unitNo, opts = {}) {
       });
     }));
     walls.children.forEach(m => { m.userData.y0 = m.position.y; });
+    shadowDirty = true;
   }
   let wallH = opts.fullWalls ? WALL_H : CUT_H;
   buildWalls(wallH);
@@ -511,7 +513,7 @@ export function mount(container, layout, unitNo, opts = {}) {
 
   /* ---------- baked contact shadows: soft darkening where walls and furniture meet the floor ---------- */
   const aoMat = (() => {
-    const PX = Math.min(48, 2048 / Math.max(bb.w, bb.h, 1)), mg = .5;
+    const PX = Math.min(floorMode ? 26 : 44, 2048 / Math.max(bb.w, bb.h, 1)), mg = .5;
     const X0 = bb.x - mg, Z0 = bb.y - mg, Wc = Math.ceil((bb.w + mg * 2) * PX), Hc = Math.ceil((bb.h + mg * 2) * PX);
     const N = Wc * Hc, wallA = new Float32Array(N), furnA = new Float32Array(N), mask = new Uint8Array(N);
     const fill = (arr, x0, z0, x1, z1, v) => {
@@ -697,37 +699,52 @@ export function mount(container, layout, unitNo, opts = {}) {
 
   /* ---------- the pop-up: plan from above → walls rise → camera tilts in ---------- */
   let dirty = true, raf = 0, disposed = false, introLabel = 0;
+  // animation clock: a slow frame (shader compile, GC, a busy phone) advances it by at most 34 ms, so motion never jumps
+  let vt = 0, lastReal = 0, introEnded = false;
   const DUR = reduce ? 0 : (+localStorage.getItem('m3dDur') || opts.duration || 1900);
   const pieces = furn.children.slice();
   pieces.forEach((g, i) => { g.userData.d = .32 + (i / Math.max(1, pieces.length)) * .38; });
   let anim = null;   // {from, to, t0, dur, intro}
-  function animateTo(to, dur = 900) { const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); controls.target.copy(target); anim = { from: { phi: s.phi, theta: s.theta, r: s.radius }, to, t0: performance.now(), dur: reduce ? 0 : dur }; dirty = true; }
+  function animateTo(to, dur = 900) { const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); controls.target.copy(target); anim = { from: { phi: s.phi, theta: s.theta, r: s.radius }, to, t0: vt, dur: reduce ? 0 : dur }; dirty = true; kick(); }
   function grow(k) {
-    const e = easeOut(clamp01(k / .62)); aoMat.opacity = e;
+    const e = easeOut(clamp01(k / .62)); aoMat.opacity = e; shadowDirty = true;
     walls.children.forEach(m => { m.scale.y = Math.max(.002, e); m.position.y = (m.userData.y0 ?? (m.userData.y0 = m.position.y)) * e; });
     pieces.forEach(g => { const t = clamp01((k - g.userData.d) / .3), s = t <= 0 ? .0001 : back(t); g.scale.setScalar(Math.max(.0001, s)); });
     introLabel = clamp01((k - .75) / .25);
   }
   resize(); setCam(opts.from === 'front' ? view.front() : opts.startView ? Object.assign({ r: fitDist(opts.startView.phi) * 1.25 }, opts.startView) : view.top());
-  let introT0 = 0;
   if (DUR && !opts.noGrow) { grow(0); controls.enabled = false; } else if (DUR) { grow(1); introLabel = 0; controls.enabled = false; } else { grow(1); setCam(view.rest()); introLabel = 1; }
-  // first frame = the plan from above; the page cross-fades to it, then it lifts
-  if (composer) composer.render(); else renderer.render(scene, camera);
-  placeLabels();
-  requestAnimationFrame(() => {
-    opts.onReady && opts.onReady();
-    if (opts.onIntroEnd) setTimeout(opts.onIntroEnd, (DUR || 0) + 400);
-    if (DUR) { introT0 = performance.now() + (opts.from === 'front' ? 0 : 60); animateTo(opts.restView || view.rest(), DUR); anim.t0 = introT0; anim.intro = true; }
-  });
+  function introDone() {
+    if (introEnded) return; introEnded = true;
+    if (opts.onIntroEnd) setTimeout(opts.onIntroEnd, DUR ? 250 : 400);
+  }
+  // shaders compile off the main thread where the browser allows it, and the first frame is drawn before anything shows,
+  // so the very first moving frame is already a fast one
+  let started = false;
+  const start = () => {
+    if (started || disposed) return; started = true;
+    if (composer) composer.render(); else renderer.render(scene, camera);
+    placeLabels();
+    requestAnimationFrame(() => {
+      if (disposed) return;
+      opts.onReady && opts.onReady();
+      if (DUR) { animateTo(opts.restView || view.rest(), DUR); anim.t0 = vt + (opts.from === 'front' ? 0 : 60); anim.intro = true; }
+      else introDone();
+      kick();
+    });
+  };
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  if (renderer.compileAsync) { renderer.compileAsync(scene, camera).then(start, start); setTimeout(start, 1500); } else start();
 
   controls.addEventListener('change', () => { dirty = true; });
-  controls.addEventListener('start', () => { anim = null; if (controls.autoRotate) { controls.autoRotate = false; } });
+  controls.addEventListener('start', () => { if (anim && anim.intro) { if (!opts.noGrow) grow(1); introLabel = 1; controls.enabled = true; introDone(); } anim = null; if (controls.autoRotate) { controls.autoRotate = false; } });
   const ro = new ResizeObserver(resize); ro.observe(container);
   let visible = true;
   const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) kick(); }); io.observe(container);
   function kick() { if (!raf && !disposed) raf = requestAnimationFrame(loop); }
   function loop(now) {
-    raf = 0; if (disposed) return;
+    raf = 0; if (disposed || !started) return;
+    vt += lastReal ? Math.min(Math.max(now - lastReal, 0), 34) : 16; lastReal = now; now = vt;
     if (frameAnim) {
       const k = clamp01((now - frameAnim.t0) / frameAnim.dur), e = ease(k), A = frameAnim.from, B = frameTarget();
       frameCur = { ox: A.ox + (B.ox - A.ox) * e, oy: A.oy + (B.oy - A.oy) * e, z: A.z + (B.z - A.z) * e }; applyFrame(frameCur); dirty = true;
@@ -738,11 +755,11 @@ export function mount(container, layout, unitNo, opts = {}) {
       if (anim.intro && !opts.noGrow) grow(Math.max(0, (now - anim.t0) / anim.dur)); else if (anim.intro) introLabel = clamp01(((now - anim.t0) / anim.dur - .6) / .4);
       let dt = anim.to.theta - anim.from.theta; dt = Math.atan2(Math.sin(dt), Math.cos(dt));
       setCam({ phi: anim.from.phi + (anim.to.phi - anim.from.phi) * e, theta: anim.from.theta + dt * e, r: anim.from.r + (anim.to.r - anim.from.r) * e });
-      if (k >= 1 && (!anim.intro || now - anim.t0 > anim.dur)) { if (anim.intro) { grow(1); controls.enabled = true; } anim = null; controls.update(); }
+      if (k >= 1 && (!anim.intro || now - anim.t0 > anim.dur)) { if (anim.intro) { grow(1); controls.enabled = true; introDone(); } anim = null; controls.update(); }
       dirty = true;
     } else if (controls.update()) dirty = true;
     if (controls.autoRotate) dirty = true;
-    if (dirty) { dirty = false; if (composer) composer.render(); else renderer.render(scene, camera); placeLabels(); }
+    if (dirty) { dirty = false; if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; } if (composer) composer.render(); else renderer.render(scene, camera); placeLabels(); }
     if (visible && !document.hidden) raf = requestAnimationFrame(loop);
   }
   kick();
@@ -753,7 +770,7 @@ export function mount(container, layout, unitNo, opts = {}) {
   return {
     setFrame(fr, dur = 0) {
       frame = Object.assign({ l: 0, r: 0, t: 0, b: 0 }, fr);
-      if (dur && !reduce) frameAnim = { from: Object.assign({}, frameCur), t0: performance.now(), dur };
+      if (dur && !reduce) frameAnim = { from: Object.assign({}, frameCur), t0: vt, dur };
       else { frameAnim = null; frameCur = frameTarget(); applyFrame(frameCur); }
       dirty = true; kick();
     },

@@ -277,8 +277,8 @@
     var r = lastPick && lastPick.rect; lastPick = null;
     if (!reduce.matches && xpWin.animate) {
       var from = r ? insetOf(r) : 'inset(30% 25% 30% 25% round 24px)';
-      xpWin.animate([{ clipPath: from, opacity: r ? 1 : 0 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }], { duration: r ? 640 : 480, easing: EASE });
-      $('.xp-main').animate([{ transform: 'scale(1.035)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      var gd = r ? 680 : 480; growEnd = performance.now() + gd;
+      xpWin.animate([{ clipPath: from, opacity: r ? 1 : 0 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }], { duration: gd, easing: 'cubic-bezier(.65, 0, .25, 1)' });
     }
     setTimeout(function () { $('#xp-x').focus({ preventScroll: true }); }, 30);
   }
@@ -392,7 +392,7 @@
         m3f = mod.mount(box, L, null, {
           floor: f, info: floorInfo, from: 'front', duration: first ? 1500 : 850, frame: xp.classList.contains('cine') ? null : floorFrame(),
           onIntroEnd: function () { setTimeout(reveal, 150); },
-          onReady: function () { clearTimeout(t); load.hidden = true; box.classList.add('on'); },
+          onReady: function () { clearTimeout(t); load.hidden = true; box.classList.add('on'); if (xp.classList.contains('cine')) { clearTimeout(cineT); cineT = setTimeout(reveal, 6000); } },
           onPick: function (no) { if (unitIdOf[no]) pickUnit(unitIdOf[no]); },
           onHover: function (no) {
             $$('#xp-units button.hot').forEach(function (b) { b.classList.remove('hot'); });
@@ -400,14 +400,14 @@
           }
         });
         applyXpFilters();
-      }, first && !reduce.matches ? 140 : 0);
+      }, Math.max(0, growEnd - performance.now()));   // build the model once the panel has finished growing: nothing heavy runs during that animation
     }).catch(function (e) {
       console.warn(e); clearTimeout(t); load.hidden = true; m3fKey = ''; reveal();
       $('#xp-fv3d').disabled = true; setFloorView('2d');
     });
   }
   // first view of a floor: only the model (.cine), then the panels arrive and the model glides into the space they leave
-  var cineNext = false, cineT = 0;
+  var cineNext = false, cineT = 0, growEnd = 0;
   function floorFrame() {
     var st = $('#xp-fstage'), W = st.clientWidth, H = st.clientHeight, rail = $('#xp-rail'), side = $('.xp-side'), fh = $('.xp-fhead');
     if (!W || !H) return {};
