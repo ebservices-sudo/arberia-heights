@@ -43,7 +43,8 @@ function next(){const n=Q.k>.5?Q.b:Q.a,O=byTime(),a=near(cfg?.rest??9,sh),at=B.d
  if(tower&&TOW){
   /* 1: the hand and the slider: all angles very small, this angle sharp, this angle at the other times. The next step waits for the one before, so nothing fights for the line */
   const j=mini(n)||deep('d0')||(Q.k?mini(Q.a)||mini(Q.b):null)||(cfg.mid&&(down?.go||Math.abs(aim-ang)>9)?around(n+'~',27,9):one(n,a));if(j)return j;if(!TOW.hasSheet(n))return null;
-  const k=smallJob(FLOOR,NOW())||O.map(mini).find(Boolean)||O.map(t=>one(t,a)).find(Boolean)||smallJob(FLOOR,NOW(),1)||(cfg.mid?around(n+'~',27,9):null)||around(n,cfg.wide*(cfg.id=='pc'?2:cfg.mid?0:1),cfg.wide)||picJob(FLOOR,NOW())||(cfg.mid?around(n+'~',72,9):null)||around(n,cfg.wide*(cfg.id=='pc'?20:cfg.mid?1:3),cfg.wide);if(k)return k}
+  const m0=smallJob(FLOOR,NOW())||O.map(mini).find(Boolean);if(m0)return m0;/* phone: nothing bigger starts before the slider works for all four times */if(cfg.id!='pc'&&O.some(t=>!TOW.hasSheet(t)))return null;
+  const k=O.map(t=>one(t,a)).find(Boolean)||smallJob(FLOOR,NOW(),1)||(cfg.mid?around(n+'~',27,9):null)||around(n,cfg.wide*(cfg.id=='pc'?2:cfg.mid?0:1),cfg.wide)||picJob(FLOOR,NOW())||(cfg.mid?around(n+'~',72,9):null)||around(n,cfg.wide*(cfg.id=='pc'?20:cfg.mid?1:3),cfg.wide);if(k)return k}
  else{const p=picJob(FLOOR,NOW());if(p)return p}
  if(!boot3d&&(idle()||at!='tower')&&G3){boot3d=true;return()=>load3d()}
  /* 2: a floor or a home is open: first everything for what is on the screen */
