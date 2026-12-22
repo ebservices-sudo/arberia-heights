@@ -43,7 +43,7 @@ function next(){const n=Q.k>.5?Q.b:Q.a,O=byTime(),a=near(cfg?.rest??9,sh),at=B.d
  if(tower&&TOW){
   /* 1: the hand and the slider: all angles very small, this angle sharp, this angle at the other times. The next step waits for the one before, so nothing fights for the line */
   const j=mini(n)||deep('d0')||(Q.k?mini(Q.a)||mini(Q.b):null)||(cfg.mid&&(down?.go||Math.abs(aim-ang)>9)?around(n+'~',27,9):one(n,a));if(j)return j;if(!TOW.hasSheet(n))return null;
-  const k=O.map(mini).find(Boolean)||O.map(t=>one(t,a)).find(Boolean)||(cfg.mid?around(n+'~',27,9):null)||around(n,cfg.wide*(cfg.id=='pc'?2:cfg.mid?0:1),cfg.wide)||picJob(FLOOR,NOW())||(cfg.mid?around(n+'~',72,9):null)||around(n,cfg.wide*(cfg.id=='pc'?20:cfg.mid?1:3),cfg.wide);if(k)return k}
+  const k=smallJob(FLOOR,NOW())||O.map(mini).find(Boolean)||O.map(t=>one(t,a)).find(Boolean)||smallJob(FLOOR,NOW(),1)||(cfg.mid?around(n+'~',27,9):null)||around(n,cfg.wide*(cfg.id=='pc'?2:cfg.mid?0:1),cfg.wide)||picJob(FLOOR,NOW())||(cfg.mid?around(n+'~',72,9):null)||around(n,cfg.wide*(cfg.id=='pc'?20:cfg.mid?1:3),cfg.wide);if(k)return k}
  else{const p=picJob(FLOOR,NOW());if(p)return p}
  if(!boot3d&&(idle()||at!='tower')&&G3){boot3d=true;return()=>load3d()}
  /* 2: a floor or a home is open: first everything for what is on the screen */
@@ -132,7 +132,10 @@ const SHOT=$('#shot'),PICS=new Map;let PIC=null,V=null,G3=!!window.WebGL2Renderi
 const tall=()=>innerWidth<innerHeight,sideOf=a=>tall()?(mod(a)<180?90:270):near(90,a),frontId=(n,s,t)=>`fl/shot/${tall()?'t':'w'}/${layout(n).id[0]}${s}_${t}.webp`,backId=(n,s,t)=>`fl/shot/${tall()?'t':'w'}/${n}-${s}_${t}.webp`;
 function picLoad(id,lowly){const p=PICS.get(id);if(p&&(lowly||p.img||!p.low))return p.p;const e={low:lowly};PICS.set(id,e);return e.p=grab(BIG+id,{low:lowly}).then(async b=>{const i=new Image;i.src=URL.createObjectURL(b);await i.decode().catch(()=>{});e.img=i;return i}).catch(x=>{if(PICS.get(id)===e)PICS.delete(id);throw x})}
 function picJob(n,t,lowly=true){if(!G3)return null;const s=PIC?.side??sideOf(sh);for(const id of[frontId(n,s,t),backId(n,s,t)])if(!PICS.has(id)||!lowly&&!PICS.get(id).img)return()=>picLoad(id,lowly);return null}
-const picHere=(n,s,t)=>PICS.get(frontId(n,s,t))?.img;
+/* phones: a small picture of the floor comes first, so a tap never waits; the sharp one takes its place */
+const smallId=(n,s,t)=>frontId(n,s,t).replace('/t/','/s/');
+function smallJob(n,t,both){if(!G3||!tall())return null;const s=sideOf(sh);for(const q of both?[s,360-s]:[s]){const id=smallId(n,q,t);if(!PICS.has(id)&&!PICS.get(frontId(n,q,t))?.img)return()=>picLoad(id,true)}return null}
+const picHere=(n,s,t)=>PICS.get(frontId(n,s,t))?.img??(tall()?PICS.get(smallId(n,s,t))?.img:undefined);
 /* the pictures for the time on the slider; between two times both are shown */
 function picLight(){const q=PIC;if(!q)return;const L=TIMES.filter(t=>picHere(FLOOR,q.side,t)),m=mixOf(tv);for(const t of[m.a,m.b])for(const id of[frontId(FLOOR,q.side,t),backId(FLOOR,q.side,t)])if(!PICS.get(id)?.img)picLoad(id,false).then(()=>{if(PIC==q)picLight()}).catch(()=>{});
  let a=m.a,b=m.b,k=m.k;if(!L.includes(a)){const i=TIMES.indexOf(a);a=L.includes(b)?b:L.sort((x,y)=>Math.abs(TIMES.indexOf(x)-i)-Math.abs(TIMES.indexOf(y)-i))[0];k=0}if(k&&!L.includes(b)){b=a;k=0}if(!a)return;
@@ -151,7 +154,7 @@ const either=(n,side)=>Promise.race([picLoad(frontId(n,side,NOW()),false),(async
 /* the side of the building where a home has its windows */
 const ownSide=id=>{const f=flat(id),k=layout(f.floor).id[0]+f.unit;return tall()?(({C1:270,C6:270,C3:90,C4:90,P1:270,P2:90})[k]??(mod(ang)<180?90:270)):({C1:180,C2:180,C3:180,P2:180,P1:270})[k]??0};
 async function flyPic(direct,from){moving=true;const n=FLOOR,side=from??sideOf(ang);light(0);$('#tag').hidden=true;
- const got=picHere(n,side,NOW())?Promise.resolve():must(either(n,side));picLoad(backId(n,side,NOW()),false).catch(()=>{});
+ const ask=PICS.get(frontId(n,side,NOW()))?.img?null:must(either(n,side)),got=picHere(n,side,NOW())?Promise.resolve():ask??Promise.resolve();ask?.catch(()=>{});picLoad(backId(n,side,NOW()),false).catch(()=>{});
  LAY.hidden=false;HTML.classList.add('lock');let here=false,street=false;got.then(()=>here=true);picLoad(backId(n,side,NOW()),false).then(()=>street=true).catch(()=>{});
  if(!direct&&!calm){const a0=ang,da=Math.max(-40,Math.min(40,turn180(side-ang)));vel=0;aim=null;B.dataset.at='flight';let t0=0,tIn=0;await new Promise(done=>{const f=t=>{t0||=t;const s=(t-t0)/1000,u=Math.min(1,s/.85),z=u*u*(3-2*u),k=1.85**(z*1)*(1+Math.max(0,s-.85)*.03);ang=sh=a0+da*z;const p=pose(mod(ang)),m=see(p,lens(p),0,0,base(n)+1.6),g=[innerWidth/2,innerHeight*.46];zoom={k,x:m[0]+(g[0]-m[0])*z-k*m[0],y:m[1]+(g[1]-m[1])*z-k*m[1]};if(here&&s>.32&&(street||s>.8)&&!tIn){tIn=t;picOpen(side);SHOT.style.transform='scale(.9)';SHOT.getBoundingClientRect();SHOT.classList.add('on');SHOT.style.transform=''}tIn&&t-tIn>480&&u==1?done():requestAnimationFrame(f)};requestAnimationFrame(f);wake()});zoom=null;aim=ang=sh=near(cfg.rest,a0)}
  else{await got;picOpen(side);SHOT.classList.add('on');await wait(calm?1:300)}
