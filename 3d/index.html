@@ -12,7 +12,12 @@
 <meta property="og:url" content="https://ebservices-sudo.github.io/arberia-heights/3d/">
 <meta property="og:image" content="https://ebservices-sudo.github.io/arberia-heights/assets/img/hero-1440.jpg">
 <link rel="stylesheet" href="site.css">
-<link rel="preload" as="fetch" crossorigin href="tower/p/000.webp">
+<link rel="preload" as="fetch" crossorigin href="tower/p/000.webp" media="(min-width:600px) and (min-height:600px)">
+<link rel="preload" as="fetch" crossorigin href="phone/t/blue/000.webp" media="(max-width:599px),(max-height:599px)">
+<link rel="modulepreload" href="tower.js"><link rel="modulepreload" href="plan.js"><link rel="modulepreload" href="net.js">
+<script>/* a start file that does not arrive: one quiet new try, then a clear message. Never a dead page */
+(()=>{const bad=()=>{if(window.TOUR||document.getElementById('boot')||!document.body)return;const d=document.createElement('div');d.id='boot';d.setAttribute('role','alert');d.style='position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;background:#10151f;color:#fff;font:17px/1.5 system-ui,sans-serif';d.innerHTML='<p>The connection is slow or was lost.</p><button style="min-height:48px;padding:0 26px;border:0;border-radius:99px;background:#f6ead8;color:#1b1a18;font:500 16px system-ui,sans-serif">Try again</button>';d.lastChild.onclick=()=>location.reload();document.body.append(d);const t=setInterval(()=>{if(window.TOUR){d.remove();clearInterval(t)}},300)};
+addEventListener('error',e=>{if(!/^(SCRIPT|LINK)$/.test(e.target.tagName)||e.target.rel=='modulepreload'||e.target.rel=='preload')return;let k=1;try{k=+sessionStorage.boot||0;sessionStorage.boot=k+1}catch{}k<1?setTimeout(()=>location.reload(),900):setTimeout(bad,50)},true);setTimeout(bad,15000)})()</script>
 <script type="importmap">{"imports":{"three":"./home/lib/three.module.min.js"}}</script>
 </head>
 <body data-at="tower">
@@ -20,6 +25,7 @@
 <svg id="hit" aria-hidden="true"><polygon id="lit"/></svg>
 <img id="blur" alt="" aria-hidden="true">
 <canvas id="c" tabindex="-1" aria-label="3D view of the apartment. Drag to turn, scroll to zoom."></canvas>
+<img id="shot" alt="" aria-hidden="true">
 <canvas id="hold" aria-hidden="true"></canvas>
 <div id="pins"></div>
 
@@ -42,6 +48,7 @@
   <div class="bottom"><button id="prev" class="pill round" aria-label="Previous room">←</button><div><h2 id="roomName"></h2><p id="roomHint"></p></div><button id="next" class="pill round" aria-label="Next room">→</button></div></div>
 <section id="sheet"><div id="sheetPic"></div><aside id="sheetSide" class="glass"></aside></section>
 <div id="note" class="pill small" role="status"></div>
+<div id="wait" class="glass" hidden><span id="waitText" role="status"></span> <b id="waitNum" aria-hidden="true"></b><button id="again" class="pill warm small">Try again</button><i></i></div>
 <p id="legal"></p>
 
 <!-- parts the 3D viewer needs; the row of room buttons shows only with ?test -->

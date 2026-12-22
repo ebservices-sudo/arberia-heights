@@ -87,7 +87,7 @@ window.SITE = {
     { t: 'Choose your apartment', p: 'Pick a floor and a plan on this site or at the sales office. Every price and every status is shown here.', img: 'bluehour', inset: 'plan' },
     { t: 'Reserve with \u20AC2,000', p: 'A \u20AC2,000 reservation takes the apartment off the market while you prepare the contract. It counts toward the price.', img: 'lobby', inset: 'plan' },
     { t: 'Sign the contract', p: 'The contract names your apartment, its floor plan, the specifications and the handover date.', img: 'courtyard', inset: 'plan' },
-    { t: 'Pay in installments', p: '30% at signing, 40% in installments during construction, 30% at handover. Mortgages through partner banks.', img: 'progress-3', inset: 'plan' },
+    { t: 'Pay in installments', p: '30% at signing, 40% in installments during construction, 30% at handover. Mortgages through partner banks.', img: 'living', inset: 'plan' },
     { t: 'Get your keys', p: 'Handover is planned for Q4 2027. We walk through the apartment with you before you sign for the keys.', img: 'balcony', inset: 'plan' }
   ],
 
@@ -112,11 +112,6 @@ window.SITE = {
     steps: [
       { t: 'Permit', state: 'done' }, { t: 'Foundations', state: 'done' },
       { t: 'Structure', state: 'current', note: '45%' }, { t: 'Facade' }, { t: 'Interiors' }, { t: 'Handover', note: 'Q4 2027' }
-    ],
-    photos: [
-      { img: 'progress-1', date: 'March 2026', cap: 'Structure up to floor 5' },
-      { img: 'progress-2', date: 'July 2026', cap: 'Structure at floor 9, two cranes on site' },
-      { img: 'progress-3', date: 'November 2026', cap: 'Facade work started on the lower floors' }
     ]
   },
 

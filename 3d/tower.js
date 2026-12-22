@@ -55,7 +55,7 @@ export function makeTower(cv,{F,mob}){
   drop(n,keep){const S=TX[n];if(!S)return;S.full=false;for(const [a,t] of S.T)if(a!==keep){gl.deleteTexture(t);S.T.delete(a);S.M.delete(a)}},
   /* one picture of another time of day for the angle you look at, so the slider answers at once */
   has:(n,a)=>set(n).T.has(a),async warm(n,a,blob){const S=set(n);if(S.T.has(a)||S.wait.has(a))return;S.wait.add(a);try{up.push([n,a,await createImageBitmap(blob,mob?{resizeWidth:W,resizeHeight:H,resizeQuality:'medium'}:{})])}catch{S.wait.delete(a)}},
-  async depth(u){const b=await (await fetch(u)).arrayBuffer(),v=new DataView(b),n=v.getUint32(0,true);let o=4+n*8;for(let i=0;i<n;i++){const a=v.getUint32(4+i*8,true),l=v.getUint32(8+i*8,true),q=await createImageBitmap(new Blob([new Uint8Array(b,o,l)],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});DP.set(a,tex(q,{r:1}));q.close();o+=l}},
+  async depth(f){const b=await (await f).arrayBuffer(),v=new DataView(b),n=v.getUint32(0,true);let o=4+n*8;for(let i=0;i<n;i++){const a=v.getUint32(4+i*8,true),l=v.getUint32(8+i*8,true),q=await createImageBitmap(new Blob([new Uint8Array(b,o,l)],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});DP.set(a,tex(q,{r:1}));q.close();o+=l}},
   still(k,i){for(const [q,t] of ST)if(ST.size>2){gl.deleteTexture(t);ST.delete(q)}ST.set(k,tex(i,{mip:1}));i.close()},hasStill:k=>ST.has(k),
   /* hand pictures to the graphics card, a few per frame, fewer while the tower turns */
   upload(max){let c=0;while(up.length&&c<max){const [n,a,i]=up.shift(),S=set(n);S.wait.delete(a);if(!S.T.has(a)){S.T.set(a,tex(i));c++}i.close()}if(!c)c=stepSharp()||0;return c},
