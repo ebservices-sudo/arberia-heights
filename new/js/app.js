@@ -19,7 +19,7 @@ function kind(){const up=UPM.matches,wide={crop:[0,1],mini:n=>`up/${n}/mini-w.we
  if(QS.has('nopack'))wide.pack=false;
  if(up)return{...wide,...ph,id:'up',free:true,crop:[1159/3840,3319/3840],mini:n=>`sq/${n}/mini.webp`,url:(n,a)=>`sq/${n}/m${pad(a*10,4)}.webp`,still:(n,a)=>`sq/${n}/s${pad(a*10,4)}.webp`,d0:['sq/depth.bin',10]};
  if(LITE)return{...wide,...ph,id:Math.min(innerWidth,innerHeight)<600?'land':'tab',grid:[6,12,18,36],rest:6,keep:60,url:(n,a)=>`phone/t/${n}/${pad(a)}.webp`,still:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,d1:['phone/depth.bin',1]};
- return{...wide,id:'pc',spare:big&&navigator.hardwareConcurrency>=8?120:30,lanes:Math.max(1,Math.min(4,(navigator.hardwareConcurrency??4)>>1)),plain:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,url:(n,a)=>`up/${n}/w${pad(a*10,4)}.avif`,still:(n,a)=>`${dir(n)}s/${pad(a)}.webp`}}
+ return{...wide,id:'pc',kit:1,spare:big&&navigator.hardwareConcurrency>=8?120:30,lanes:Math.max(1,Math.min(4,(navigator.hardwareConcurrency??4)>>1)),plain:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,url:(n,a)=>`up/${n}/w${pad(a*10,4)}.avif`,still:(n,a)=>`${dir(n)}s/${pad(a)}.webp`}}
 let TOW=null,cfg=null,ang=0,sh=0,free=false,vel=0,aim=null,down=null,still=0,shown='',fade=0,last=0,zoom=null,seen=true,raf=0,heading=0,turned=false,DPR=Math.min(devicePixelRatio,LITE?3:2),slow=[],RS=LITE?Math.min(1,2/DPR):1,drawn=0;/* RS: size of the drawing while something moves. At rest always all points of the screen */
 /* upright phones: the whole tower stands free between the headline and the buttons, see #hero in app.css */
 const fit=(w,h)=>{const [a,b]=cfg.crop,c=b-a;if(cfg.free){const d=h/TH(),H=Math.min(Math.max(h-180*d,w),1.65*w),W=H*16/9;return{W,H,x:w/2-(a+c/2)*W,y:h-96*d-H}}if(c<1){const s=Math.max(h/9,w/(c*16)),W=16*s,H=9*s;return{W,H,x:w/2-(a+c/2)*W,y:(h-H)*.8}}const s=Math.max(w/16,h/9),W=16*s,H=9*s;return{W,H,x:(w-W)/2-(w<h?W*.083:0),y:(h-H)*.8}};
@@ -49,11 +49,12 @@ const byTime=()=>{const i=TIMES.indexOf(Q.k>.5?Q.b:Q.a);return TIMES.filter((n,j
 let boot3d=false,hold3=false;const idle=()=>!down&&aim===ang&&still>500&&!glide&&!moving;
 /* the tower is moving under a hand: the 3D in the background waits with everything */
 let anim=0;const plays=ms=>anim=Math.max(anim,performance.now()+ms);
-window.BUSY=()=>performance.now()<anim||B.dataset.at=='tower'&&seen&&!document.hidden&&(!!down||aim!==ang||!!nudge||performance.now()-slid<300)||B.dataset.at=='flight';
+window.BUSY=()=>!window.RUSH&&(performance.now()<anim||B.dataset.at=='tower'&&seen&&!document.hidden&&(!!down||aim!==ang||!!nudge||performance.now()-slid<300)||B.dataset.at=='flight');
 /* heavy work of the page starts only while nothing moves and no finger is on the glass */
 const quiet=async(ms=400)=>{for(let n=0;n<ms;n+=60){await wait(60);if(B.dataset.at=='tower'&&seen&&(window.HAND||!idle()||performance.now()-slid<700))n=0}};
 function next(){const n=Q.k>.5?Q.b:Q.a,O=byTime(),a=near(cfg?.rest??9,sh),at=B.dataset.at,tower=at=='tower'&&seen,first=()=>V?.can(FLOOR,tv);
  if(tower&&TOW){
+  if(!LITE&&!boot3d&&G3&&!hold3&&TOW.count(n)>=10){boot3d=true;return load3d}
   /* 1: this angle, the whole round in one quality, this angle at the other times. Nothing else until that is here */
   const hot=down?.go||aim!==ang,g=near(cfg.rest,sh),j=one(n,g)||mini(n)||deep('d0')||(Q.k?one(Q.a,g)||one(Q.b,g):null)||deep('d1')||(hot?null:O.map(t=>one(t,g)).find(Boolean))||round(n);if(j)return j;if(!roundHere(n))return null;
   const k=smallJob(FLOOR,NOW())||picJob(FLOOR,NOW())||smallJob(FLOOR,NOW(),1);if(k)return k}
@@ -112,17 +113,17 @@ let D=Q;
 /* numbers of the last turn, for the panel of ?perf */
 const PERF={marks:{},turn:null,last:null},mark=k=>{PERF.marks[k]??=Math.round(performance.now())};
 /* once the tower is ready it turns by itself a little, one time, and settles: everybody sees that it can be turned */
-let nudge=0,nudged=false;const greet=async()=>{if(!cfg?.free||calm||location.hash)return;for(let i=0;i<120&&!nudged;i++){await wait(150);if(turned||scrollY>40||B.dataset.at!='tower'||window.HAND||lit){nudged=true;return}if(HERO.className&&(roundHere(NOW())&&TOW.count(NOW())>=40||i>60&&roundHere(NOW()))&&idle()){nudged=true;await wait(350);if(!turned&&!window.HAND&&idle()){nudge=performance.now();wake()}}}};
+let nudge=0,nudged=false;const greet=async()=>{if(!cfg?.free||calm||location.hash)return;for(let i=0;i<120&&!nudged;i++){await wait(150);if(turned||scrollY>40||B.dataset.at!='tower'||window.HAND||lit){nudged=true;return}if(HERO.className&&(roundHere(NOW())&&TOW.count(NOW())>=40||i>60&&roundHere(NOW()))&&(LITE||!G3||V?.can(FLOOR,tv)||i>60)&&idle()){nudged=true;await wait(350);if(!turned&&!window.HAND&&idle()){nudge=performance.now();wake()}}}};
 let weak=false;function loop(t){raf=0;if(seen||zoom)raf=requestAnimationFrame(loop);const dt=Math.min(250,t-last)/16.7,ms=t-last;last=t;if(!TOW||!cfg||B.dataset.at!='tower'&&!zoom)return;
  if(nudge&&(down||zoom||turned||B.dataset.at!='tower')){nudge=0;aim=null}if(nudge){const u=Math.max(0,Math.min(1,(t-nudge)/3600));ang=18*u*u*u*(u*(u*6-15)+10);aim=null;still=0;if(u==1){nudge=0;ang=aim=18}}
  else if(!down&&!zoom){if(aim===null){const e=ang+vel/.0726;aim=e+turn180(near(cfg.rest,e)-mod(e));vel=0}
   const d=aim-ang;if(Math.abs(d)>.05){ang+=Math.sign(d)*Math.min(Math.abs(d),Math.max(Math.abs(d)*(1-Math.pow(.93,dt)),.05*dt));still=0}else{ang=aim;still+=dt*16.7}}
- const moves=!!down?.go||aim!==ang||!!zoom||!!nudge,hand=moves||!!down||t-slid<250;TOW.upload(hand?1:2,hand,Q.k?[Q.a,Q.b]:[Q.a],ang);
+ const moves=!!down?.go||aim!==ang||!!zoom||!!nudge,hand=(moves||!!down||t-slid<250)&&!window.RUSH;TOW.upload(hand?1:2,hand,Q.k?[Q.a,Q.b]:[Q.a],ang);
  const can=TIMES.some(n=>TOW.can(n,ang));if(can){const d=turn180(ang-sh);if(free||Math.abs(d)<.4){free=true;sh=ang}else sh+=d*Math.min(1,.22*dt);D=Q}else free=false;
  const a=mod(sh);TOW.tend(D.k?[D.a,D.b]:[D.a],a,hand);
  /* the full picture: comes when the tower stands, goes softly in the first degrees of a turn */
- const g=near(cfg.rest,a),off=Math.abs(turn180(g-a)),rest=!moves&&off<.01,id=[D.a,D.b].map(n=>n+':'+g).find(i=>TOW.hasStill(i));if(rest&&!hand&&still>180&&roundHere(NOW()))getStill(g);
- fade=!id||off>2.5?0:rest?Math.min(1,fade+.12*dt):fade;const hk=fade*Math.max(0,1-off/2.5),hi=hk>0?id:null;
+ const g=near(cfg.rest,a),off=Math.abs(turn180(g-a)),rest=!moves&&off<.01,id=[D.a,D.b].map(n=>n+':'+g).find(i=>TOW.hasStill(i));if(rest&&!hand&&still>180&&roundHere(NOW())||window.RUSH&&off<2.5)getStill(g);
+ fade=!id||off>2.5?0:rest||window.RUSH&&off<.01?Math.min(1,fade+.12*dt):fade;const hk=fade*Math.max(0,1-off/2.5),hi=hk>0?id:null;
  if(moves&&!zoom){const p=PERF.turn??={n:0,ms:[],lv:[0,0,0]};if(p.n++)p.ms.push(ms)}else if(PERF.turn){if(PERF.turn.n>12)PERF.last=PERF.turn;PERF.turn=null}
  const key=a.toFixed(3)+D.a+D.b+D.k.toFixed(3)+(hi??'')+hk.toFixed(2)+(moves?'m':'')+'/'+TOW.stat.big+(TOW.settled?'':t);if(key==shown&&!zoom)return;const d=T.width/TW();
  if(TOW.draw(a,D,hi,hk,fit(T.width,T.height),zoom&&{k:zoom.k,x:zoom.x*d,y:zoom.y*d},dt,moves?RS:1)){shown=key;drawn++;knob();if(PERF.turn)PERF.turn.lv[Math.round(TOW.stat.level)]++;
@@ -203,10 +204,10 @@ function shotSee(p){const t=PIC.side*Math.PI/180,w=tall()?2.1:1.12,H=innerHeight
 const either=(n,side)=>Promise.race([picLoad(frontId(n,side,NOW()),false),(async()=>{while(!V?.can(n,tv))await wait(60)})()]);
 /* the side of the building where a home has its windows */
 const ownSide=id=>{const f=flat(id),k=layout(f.floor).id[0]+f.unit;return tall()?(({C1:270,C6:270,C3:90,C4:90,P1:270,P2:90})[k]??(mod(ang)<180?90:270)):({C1:180,C2:180,C3:180,P2:180,P1:270})[k]??0};
-async function flyPic(direct,from){moving=true;const n=FLOOR,side=from??sideOf(ang);light(0);$('#tag').hidden=true;
+async function flyPic(direct,from,zs){moving=true;const n=FLOOR,side=from??sideOf(ang);light(0);$('#tag').hidden=true;
  const ask=PICS.get(frontId(n,side,NOW()))?.img?null:must(either(n,side)),got=picHere(n,side,NOW())?Promise.resolve():ask??Promise.resolve();ask?.catch(()=>{});picLoad(backId(n,side,NOW()),false).catch(()=>{});
  LAY.hidden=false;HTML.classList.add('lock');let here=false,street=false,open=0;got.then(()=>here=true);picLoad(backId(n,side,NOW()),false).then(()=>street=true).catch(()=>{});
- if(!direct&&!calm){const a0=ang,da=Math.max(-40,Math.min(40,turn180(side-ang)));vel=0;aim=null;B.dataset.at='flight';let t0=0,tIn=0;await new Promise(done=>{const f=t=>{t0||=t;const s=(t-t0)/1000,u=Math.min(1,s/.85),z=u*u*(3-2*u),k=(cfg.free?2.6:1.85)**z*(1+Math.max(0,s-.85)*.03);ang=sh=a0+da*z;const p=pose(mod(ang)),m=see(p,lens(p),0,0,base(n)+1.6),g=[innerWidth/2,innerHeight*.46];zoom={k,x:m[0]+(g[0]-m[0])*z-k*m[0],y:m[1]+(g[1]-m[1])*z-k*m[1]};if(here&&(street||s>.7)&&!open){open=1;picOpen(side);SHOT.style.transform='scale(.86)';shotReady().then(()=>open=2)}if(open==2&&s>.3&&!tIn){tIn=t;SHOT.getBoundingClientRect();SHOT.classList.add('on');SHOT.style.transform=''}tIn&&t-tIn>480&&u==1?done():requestAnimationFrame(f)};requestAnimationFrame(f);wake()});zoom=null;aim=ang=sh=near(cfg.rest,a0)}
+ if(!direct&&!calm){const a0=ang,da=Math.max(-40,Math.min(40,turn180(side-ang)));vel=0;aim=null;B.dataset.at='flight';const k0=zs?.k??1,pz=pose(mod(ang)),mz=see(pz,lens(pz),0,0,base(n)+1.6),sz=zs&&[k0*mz[0]+zs.x,k0*mz[1]+zs.y];let t0=0,tIn=0;await new Promise(done=>{const f=t=>{t0||=t;const s=(t-t0)/1000,u=Math.min(1,s/.85),z=u*u*(3-2*u),k=k0*((cfg.free?2.6:1.85)/k0)**z*(1+Math.max(0,s-.85)*.03);ang=sh=a0+da*z;const p=pose(mod(ang)),m=see(p,lens(p),0,0,base(n)+1.6),g=[innerWidth/2,innerHeight*.46];const s0=sz??m;zoom={k,x:s0[0]+(g[0]-s0[0])*z-k*m[0],y:s0[1]+(g[1]-s0[1])*z-k*m[1]};if(here&&(street||s>.7)&&!open){open=1;picOpen(side);SHOT.style.transform='scale(.86)';shotReady().then(()=>open=2)}if(open==2&&s>.3&&!tIn){tIn=t;SHOT.getBoundingClientRect();SHOT.classList.add('on');SHOT.style.transform=''}tIn&&t-tIn>480&&u==1?done():requestAnimationFrame(f)};requestAnimationFrame(f);wake()});zoom=null;aim=ang=sh=near(cfg.rest,a0)}
  else{await got;picOpen(side);await shotReady();SHOT.classList.add('on');await wait(calm?1:300)}
  moving=false;at('floor');setPins();finish3d()}
 /* what is on the screen now, as one small still picture: it moves and fades while the page changes below it */
@@ -239,25 +240,30 @@ let warmPic='';let fin=null;function finish3d(){return fin??=(async()=>{let job=
 
 /* ---- live 3D ---- */
 /* computer: the graphics part of the 3D starts in a calm moment, not in the middle of the flight. Same settings as in viewer.js */
-if(!LITE&&G3)(async()=>{while(!HERO.className)await wait(100);await quiet(240);if(ready3)return;const g=C.getContext('webgl2',{alpha:true,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false});if(!g)return;await quiet(120);g.getExtension('EXT_color_buffer_float')})();
+if(!LITE&&G3)(async()=>{while(!TOW)await wait(30);await wait(60);if(ready3)return;const g=C.getContext('webgl2',{alpha:true,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false});if(!g)return;await wait(30);g.getExtension('EXT_color_buffer_float')})();
 let ready3=null;function load3d(){return ready3??=!G3?new Promise(()=>{}):new Promise((ok,no)=>{boot3d=true;window.APT_OPT={canvas:C,box:LAY,big:BIG,lite:LITE,weak,time:tv,floor:FLOOR,onready(){V=window.APT;V.tick=pins;V.onroom=name;V.off=true;V.time(tv);ok(V)},onfail(e){ready3=null;boot3d=false;no(e)}};const go=k=>import('./viewer.js'+(k?'?'+k:'')).catch(e=>k>2?(ready3=null,boot3d=false,no(e)):setTimeout(()=>go(k+1),400*3**k));go(0)})}
 /* where the camera stands above a floor; upright screens see it along its long side */
 function endView(a){const up=tall();if(up)a=mod(a)<180?90:270;const t=V.P(16,9.5,0),r=a*Math.PI/180,w=up?2.1:1.12+.2*Math.abs(Math.sin(2*r));return{e:V.P(16,9.5,0).add({x:Math.sin(r)*24*w,y:36*w,z:Math.cos(r)*24*w}),t}}
 /* one flight. u 0..1: first the picture of the tower and the 3D come closer together and the floors above fade, then the camera moves in and rises */
-async function fly(back){if(moving)return;if(PIC){return out()}if(back&&LITE)return flyHome();if(!back&&(LITE||!(V&&V.can(FLOOR,tv)&&seen)))return flyPic(!seen||scrollY>TH()*.6);
+/* computer, a click before the 3D is there: the camera starts at once and comes slowly closer, the 3D joins on the way. null: it did not come in time */
+async function approach(){moving=true;const n=FLOOR,a0=sh,a=near(cfg.rest,sh),da=turn180(a-sh),p=pose(a),mid=see(p,lens(p),0,0,base(n)+1.6),K=innerWidth<600?1.7:2.1,go=[innerWidth/2,innerHeight*.46];vel=0;aim=null;light(0);$('#tag').hidden=true;LAY.hidden=false;HTML.classList.add('lock');B.dataset.at='flight';C.style.opacity=0;window.RUSH=true;
+ let ok=false,bad=false,z=0,t0=0;load3d().then(async v=>{if(!v.can(n,tv))await v.prepare(n,tv,false);ok=true}).catch(()=>bad=true);must(either(n,sideOf(a)))?.catch?.(()=>{});wake();
+ await new Promise(done=>{const f=t=>{t0||=t;const s=(t-t0)/1000,w=s*s/(s+.3);z=.8*(1-Math.exp(-w/1.2));const k=K**(z*z*(1.6-.6*z)),g=z*z*(3-2*z);ang=sh=a0+da*Math.min(1,z*2);zoom={k,x:mid[0]+(go[0]-mid[0])*g-k*mid[0],y:mid[1]+(go[1]-mid[1])*g-k*mid[1]};bad||ok&&V?.can(n,tv)||s>3.6?done():requestAnimationFrame(f)};requestAnimationFrame(f)});
+ window.RUSH=false;moving=false;return ok&&V?.can(n,tv)?{z,a0,a,da}:null}
+async function fly(back){if(moving)return;if(PIC){return out()}if(back&&LITE)return flyHome();let S0=null;if(!back&&(LITE||!(V&&V.can(FLOOR,tv)&&seen))){const far=!seen||scrollY>TH()*.6;if(LITE||!G3||far||calm)return flyPic(far);S0=await approach();if(!S0)return flyPic(false,undefined,{...zoom})}
  moving=true;if(!back){V.select(null);V.floor(FLOOR);await V.time(tv)}V.off=false;
- const a=near(cfg.rest,back?ang:sh),{THREE}=V,cam=V.cam,p=pose(a),l=lens(p),w=innerWidth,h=innerHeight,end=endView(a),z0=base(FLOOR),mid=see(p,l,0,0,z0+1.6),K=innerWidth<600?1.7:2.1,ZM=.36,a0=sh,da=turn180(a-sh);
+ const a=S0?.a??near(cfg.rest,back?ang:sh),{THREE}=V,cam=V.cam,p=pose(a),l=lens(p),w=innerWidth,h=innerHeight,end=endView(a),z0=base(FLOOR),mid=see(p,l,0,0,z0+1.6),K=innerWidth<600?1.7:2.1,ZM=.36,a0=S0?.a0??sh,da=S0?.da??turn180(a-sh),f0=Math.max(.4,S0?.z??0),u0=(S0?.z??0)*ZM;
  vel=0;aim=null;light(0);$('#tag').hidden=true;LAY.hidden=false;HTML.classList.add('lock');V.wide=true;V.size();if(!back){V.U.dim.value=0;C.style.opacity=0}
  const p0=new THREE.Vector3(p.x+10.45,p.z-z0,4.142-p.y),q0=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),p.t),q1=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(end.e,end.t,new THREE.Vector3(0,1,0))),A1=h/2/Math.tan(cam.fov*Math.PI/360),axis=new THREE.Vector3(10.45,0,4.142),target=axis.clone().setY(1.6),v=new THREE.Vector3;
  const c0=p0.clone().sub(axis),c1=end.e.clone().sub(axis),r0=Math.hypot(c0.x,c0.z),r1=Math.hypot(c1.x,c1.z),t0=Math.atan2(c0.x,c0.z),dt=turn180((Math.atan2(c1.x,c1.z)-t0)*180/Math.PI)*Math.PI/180;
  const lensTo=(A,bx,by)=>{const n=cam.near=Math.max(.15,(cam.position.y-3.4)*.6),f=cam.far,m=cam.projectionMatrix;m.set(2*A/w,0,1-2*bx/w,0, 0,2*A/h,2*by/h-1,0, 0,0,-(f+n)/(f-n),-2*f*n/(f-n), 0,0,-1,0);cam.projectionMatrixInverse.copy(m).invert()};
  const place=(A,q,c)=>{v.copy(target).sub(c).applyQuaternion(q.clone().invert());return[A*v.x/-v.z,-A*v.y/-v.z]},goal=[w/2,h*.46],end2=place(A1,q1,end.e),q=new THREE.Quaternion;
  const frame=u=>{const z=Math.min(1,u/ZM),m=Math.max(0,(u-ZM)/(1-ZM)),kz=Math.pow(K,z*z*(1.6-.6*z)),g=z*z*(3-2*z),me=1-(1-m)**3;ang=sh=a0+da*Math.min(1,z*2);
-  const sx=mid[0]+(goal[0]-mid[0])*g,sy=mid[1]+(goal[1]-mid[1])*g;zoom={k:kz,x:sx-kz*mid[0],y:sy-kz*mid[1]};C.style.opacity=Math.max(0,Math.min(1,(z-.4)/.55));
+  const sx=mid[0]+(goal[0]-mid[0])*g,sy=mid[1]+(goal[1]-mid[1])*g;zoom={k:kz,x:sx-kz*mid[0],y:sy-kz*mid[1]};C.style.opacity=Math.max(0,Math.min(1,(z-f0)/(.95-f0)));
   if(m==0){cam.position.copy(p0);cam.quaternion.copy(q0);lensTo(l.A*kz,zoom.x+kz*l.bx,zoom.y+kz*l.by);return}
   const th=t0+dt*me,r=r0+(r1-r0)*me;cam.position.set(axis.x+Math.sin(th)*r,c0.y+(c1.y-c0.y)*(1-(1-m)**2.4),axis.z+Math.cos(th)*r);q.copy(q0).slerp(q1,me);cam.quaternion.copy(q);const A=Math.exp(Math.log(l.A*K)*(1-me)+Math.log(A1)*me),o=place(A,q,cam.position);
   lensTo(A,goal[0]*(1-me)+(w/2+end2[0])*me-o[0],goal[1]*(1-me)+(h/2+end2[1])*me-o[1])};
- V.ctl.enabled=false;B.dataset.at='flight';const ms=calm?1:back?1500:1900;let T0=0;wake();if(back)frame(1);await new Promise(done=>{V.drive=now=>{T0||=now;const s=Math.min(1,(now-T0)/ms);frame(back?1-s:s);if(s==1){V.drive=null;done()}}});
+ V.ctl.enabled=false;B.dataset.at='flight';const ms=calm?1:back?1500:1900;let T0=0;wake();if(back)frame(1);await new Promise(done=>{V.drive=now=>{T0||=now;const s=Math.min(1,(now-T0)/ms);frame(back?1-s:S0?u0+(1-u0)*1.12*s*s/(s+.12):s);if(s==1){V.drive=null;done()}}});
  aim=ang=sh=a;if(back){C.style.opacity=0;V.off=true;zoom=null;at('tower')}else{zoom=null;C.style.opacity=1;V.ctl.target.copy(end.t);cam.position.copy(end.e);cam.updateProjectionMatrix();V.ctl.enabled=true;V.ctl.update();V.draw();at('floor');setPins()}
  V.cam.updateProjectionMatrix();moving=false}
 /* leave the 3D: back to the tower, or to the place on the page where the visitor came from */
@@ -298,7 +304,7 @@ let wantOut=false,outNow=null,goal=1;
 const firstPic=()=>`${BIG}pan/${keyOf(HOME)}/first_${TIMES[Math.round(tv)]}_${innerWidth<innerHeight?'t':'w'}.webp`,sharpPic=(e,i)=>{e.onerror=()=>{e.onerror=null;e.src=roomPic(i)};e.src=i==1?firstPic():roomPic(i)};let firstImg=null;
 /* the home is still a picture: the 3D takes this home over without showing it from above first */
 function adopt(){V.drive=null;V.time(tv);V.floor(FLOOR);V.select(keyOf(HOME));V.wide=false;V.off=false;picShut()}
-async function enter(i=1){wantOut=false;if(moving||!V&&!PIC)return;moving=true;const pic=$('#roomPic'),pin=V&&!PIC?V.meta.pins[i-1]:null;let ox=innerWidth/2,oy=innerHeight*.45;if(pin&&!V.inside){const v=V.P(pin[2],pin[3],.7),w=new V.THREE.Vector3().copy(v).project(V.cam);if(w.z<1&&Math.abs(w.x)<1&&Math.abs(w.y)<1){ox=(w.x+1)/2*innerWidth;oy=(1-w.y)/2*innerHeight}}snap();/* the soft background: the same picture *//* made small and large again on the graphics card, nothing is read back */{const b=$('#blur'),w=b.width=320,h=b.height=Math.round(320*Math.max(.6,innerHeight/innerWidth)),g=b.getContext('2d');let a=w/2,c=h/2;g.drawImage(HOLD,0,0,a,c);while(a>24){g.drawImage(b,0,0,a,c,0,0,a/2,c/2);a/=2;c/=2}while(a<w){g.drawImage(b,0,0,a-1,c-1,0,0,a*2,c*2);a*=2;c*=2}}P=[];$('#pins').textContent='';C.style.opacity=0;HOLD.style.transformOrigin=`${ox}px ${oy}px`;slide({transform:'none',opacity:1},{transform:'scale(2.1)',opacity:0},620);
+async function enter(i=1){wantOut=false;if(moving||!V&&!PIC||B.dataset.at!='home')return;moving=true;const pic=$('#roomPic'),pin=V&&!PIC?V.meta.pins[i-1]:null;let ox=innerWidth/2,oy=innerHeight*.45;if(pin&&!V.inside){const v=V.P(pin[2],pin[3],.7),w=new V.THREE.Vector3().copy(v).project(V.cam);if(w.z<1&&Math.abs(w.x)<1&&Math.abs(w.y)<1){ox=(w.x+1)/2*innerWidth;oy=(1-w.y)/2*innerHeight}}snap();/* the soft background: the same picture *//* made small and large again on the graphics card, nothing is read back */{const b=$('#blur'),w=b.width=320,h=b.height=Math.round(320*Math.max(.6,innerHeight/innerWidth)),g=b.getContext('2d');let a=w/2,c=h/2;g.drawImage(HOLD,0,0,a,c);while(a>24){g.drawImage(b,0,0,a,c,0,0,a/2,c/2);a/=2;c/=2}while(a<w){g.drawImage(b,0,0,a-1,c-1,0,0,a*2,c*2);a*=2;c*=2}}P=[];$('#pins').textContent='';C.style.opacity=0;HOLD.style.transformOrigin=`${ox}px ${oy}px`;slide({transform:'none',opacity:1},{transform:'scale(2.1)',opacity:0},620);
  /* the light of the rooms is not here yet: a picture of this room stands in the window until it is */
  const move=[{transform:'scale(.72)',opacity:0},{opacity:1,offset:.3},{transform:'none',opacity:1}],how={duration:480,easing:'cubic-bezier(.3,.6,.2,1)'};goal=i;if(V&&!PIC)name(i);else $('#roomName').textContent='Living and dining';at('room');
  /* the sharp all-round picture: one can look around in it at once. The real room takes over by itself */

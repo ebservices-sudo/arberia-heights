@@ -47,7 +47,7 @@ export function makeTower(cv,cfg){
  /* without packing a picture needs four times the memory: fewer of them stay ready */
  const plain=()=>{if(cfg.pack){cfg.keep=Math.min(cfg.keep,cfg.id=='pc'?9:14);if(cfg.plain)cfg.url=cfg.plain}};
  const ask=(k,u,f)=>{if(J.has(k))return J.get(k).p;const j={};j.p=new Promise((ok,no)=>{j.ok=ok;j.no=no});j.f=f;J.set(k,j);KIT[lane++%KIT.length].postMessage({k,url:new URL(u,location.href).href});return j.p};
- const start9=()=>{if(!FMT||!window.OffscreenCanvas||!window.Worker){plain();return}KIT=Array.from({length:LANES},()=>new Worker(new URL('./pack.js',import.meta.url),{type:'module'}));let ups=0;const guard=setTimeout(()=>{if(!ups)packOff('no answer')},7000);
+ const start9=()=>{if(!FMT||!window.OffscreenCanvas||!window.Worker){plain();return}KIT=Array.from({length:cfg.kit??LANES},()=>new Worker(new URL('./pack.js',import.meta.url),{type:'module'}));let ups=0;const guard=setTimeout(()=>{if(!ups)packOff('no answer')},7000);
   const heard=({data:d})=>{if('up' in d){if(!d.up){clearTimeout(guard);packOff(d.err)}else{ups++;clearTimeout(guard);me.format=FMT.n+(d.up=='cpu'?' cpu':'')}return}const j=J.get(d.k);if(!j)return;J.delete(d.k);if(d.err){if(d.err!='get'&&d.err!='stop')packOff(d.err);j.no(Error(d.err));return}const[n,a]=d.k.split(':');up.push({n,a:a=='all'||a[0]=='s'?null:+a,all:a=='all',f:()=>j.f(d)});j.ok()/* the next file may come, also while this one waits for the finger */};
   KIT.forEach(k=>{k.onmessage=heard;k.onerror=e=>packOff(e.message);k.postMessage({fmt:FMT.n})})};
  const setP=(e,l,p)=>{gl.uniform3f(e,p.x,p.y,p.z);gl.uniform3f(l,p.f,p.hy,p.t)};
