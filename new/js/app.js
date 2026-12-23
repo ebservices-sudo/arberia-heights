@@ -15,11 +15,12 @@ let tv=2,Q=mixOf(2),glide=0,slid=0;
 /* ---- the tower ---- */
 const TW=()=>TOP.clientWidth,TH=()=>TOP.clientHeight,dir=n=>n=='blue'?'tower/':`tower/${n}/`;
 /* which set of pictures this screen gets */
-function kind(){const up=TW()/TH()<=.68,wide={crop:[0,1],tile:[480,270],mini:n=>`up/${n}/mini-w.webp`,sheet:n=>`up/${n}/wide.webp`,d0:['up/depth-wide.bin',10]};
- if(up)return{id:'up',crop:[1547/3840,2931/3840],tile:[272,424],mini:n=>`up/${n}/mini-t.webp`,step:4.5,wide:9,rest:4.5,keep:9,other:1,mid:true,url:(n,a)=>n.endsWith('~')?`up/${n.slice(0,-1)}/m${pad(a*10,4)}.webp`:`up/${n}/${pad(a*10,4)}.webp`,sheet:n=>`up/${n}/all.webp`,d0:['up/depth-up0.bin',10],d1:['up/depth-up.bin',10]};
- if(LITE)return Math.min(innerWidth,innerHeight)<600?{...wide,id:'land',step:6,wide:12,rest:6,keep:14,other:1,url:(n,a)=>`phone/t/${n}/${pad(a)}.webp`,d1:['phone/depth.bin',1]}:{...wide,id:'tab',step:6,wide:12,rest:6,keep:9,other:1,url:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,d1:['phone/depth.bin',1]};
- return{...wide,id:'pc',step:3,wide:9,rest:9,keep:big?120:60,other:big&&navigator.hardwareConcurrency>=8?40:6,pack:true,plain:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,url:(n,a)=>a%9?`${dir(n)}m/${pad(a)}.webp`:`up/${n}/w${pad(a*10,4)}.avif`,still:(n,a)=>`${dir(n)}s/${pad(a)}.webp`,d1:['tower/depth.bin',1]}}
-let TOW=null,cfg=null,ang=0,sh=0,free=false,vel=0,aim=null,down=null,still=0,shown='',fade=0,last=0,zoom=null,seen=true,raf=0,heading=0,turned=false,DPR=Math.min(devicePixelRatio,LITE?3:2),slow=[];
+function kind(){const up=TW()/TH()<=.68,wide={crop:[0,1],mini:n=>`up/${n}/mini-w.webp`,d0:['up/depth-wide.bin',10],grid:[9,18,36],rest:9,keep:40,pack:true,astc:QS.has('astc')},ph={saveDraw:true,lanes:2,steps:3,spare:24,stills:2};
+ if(QS.has('nopack'))wide.pack=false;
+ if(up)return{...wide,...ph,id:'up',crop:[1547/3840,2931/3840],mini:n=>`up/${n}/mini-t.webp`,url:(n,a)=>`up/${n}/m${pad(a*10,4)}.webp`,still:(n,a)=>`up/${n}/${pad(a*10,4)}.webp`,d0:['up/depth-up0.bin',10]};
+ if(LITE)return{...wide,...ph,id:Math.min(innerWidth,innerHeight)<600?'land':'tab',grid:[6,12,18,36],rest:6,keep:60,url:(n,a)=>`phone/t/${n}/${pad(a)}.webp`,still:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,d1:['phone/depth.bin',1]};
+ return{...wide,id:'pc',spare:big&&navigator.hardwareConcurrency>=8?120:30,lanes:Math.max(1,Math.min(4,(navigator.hardwareConcurrency??4)>>1)),plain:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,url:(n,a)=>`up/${n}/w${pad(a*10,4)}.avif`,still:(n,a)=>`${dir(n)}s/${pad(a)}.webp`}}
+let TOW=null,cfg=null,ang=0,sh=0,free=false,vel=0,aim=null,down=null,still=0,shown='',fade=0,last=0,zoom=null,seen=true,raf=0,heading=0,turned=false,DPR=Math.min(devicePixelRatio,LITE?3:2),slow=[],RS=LITE?Math.min(1,2/DPR):1,drawn=0;/* RS: size of the drawing while something moves. At rest always all points of the screen */
 const fit=(w,h)=>{const [a,b]=cfg.crop,c=b-a;if(c<1){const s=Math.max(h/9,w/(c*16)),W=16*s,H=9*s;return{W,H,x:w/2-(a+c/2)*W,y:(h-H)*.8}}const s=Math.max(w/16,h/9),W=16*s,H=9*s;return{W,H,x:(w-W)/2-(w<h?W*.083:0),y:(h-H)*.8}};
 function lens(p){const g=fit(TW(),TH()),s=g.W/4096;return{A:p.f*s,bx:g.x+2048*s,by:g.y+(p.hy-245)*s}}      // focal length and middle point in screen pixels
 const see=(p,l,X,Y,Z)=>{const dx=X-p.x,dy=Y-p.y,c=Math.cos(p.t),s=Math.sin(p.t),lat=dx*c+dy*s,fw=dy*c-dx*s;return[l.bx+l.A*lat/fw,l.by-l.A*(Z-p.z)/fw]},STEP=3.76,base=n=>60.59+STEP*(n-14);
@@ -28,65 +29,76 @@ function band(n){const p=pose(mod(sh)),l=lens(p),X=16.4,Y=9.9,K=[[-X,-Y],[X,-Y],
 const within=(P,a,b)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>b)!=(P[j][1]>b)&&a<(P[j][0]-P[i][0])*(b-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c;return c};
 let lit=0;function light(n){lit=n;const e=$('#lit');if(!n||B.dataset.at!='tower'){e.classList.remove('on');return}e.setAttribute('points',band(n).map(p=>p.map(v=>v.toFixed(1)).join()).join(' '));e.classList.add('on')}
 const under=(a,b)=>{for(let n=S.project.floors;n>0;n--)if(within(band(n),a,b))return n;return 0};
-function fitScreen(){if(!cfg)return;T.width=Math.round(TW()*DPR);T.height=Math.round(TH()*DPR);shown='';light(lit)}
+function fitScreen(){if(!cfg)return;const w=Math.round(TW()*DPR),h=Math.round(TH()*DPR);/* a new size empties the canvas: only when it is really new (Safari's bars send this all the time) */if(T.width!=w)T.width=w;if(T.height!=h)T.height=h;shown='';light(lit)}
 /* the engine for this screen; a phone that is turned gets the other pictures */
-function build(){const id=(cfg=null,kind()).id;if(TOW&&TOW.id==id){cfg=TOW.cfg;return}TOW?.dispose();TOW=null;GOT.clear();cfg=kind();try{if(QS.has('no3d'))throw Error('test');TOW=makeTower(T,cfg);TOW.id=id}catch(e){console.warn('no WebGL 2',e.message);TOW=null}free=false;turned=false;T.classList.remove('on');fitScreen()}
+function build(){const id=(cfg=null,kind()).id;if(TOW&&TOW.id==id){cfg=TOW.cfg;return}TOW?.dispose();TOW=null;GOT.clear();cfg=kind();try{if(QS.has('no3d'))throw Error('test');TOW=makeTower(T,cfg);TOW.id=id}catch(e){console.warn('no WebGL 2',e.message);TOW=null}free=false;turned=false;drawn=0;T.classList.remove('on');fitScreen()}
 
 /* ---- what to load next. Several loaders ask again and again for the most useful file that is still missing ---- */
 const GOT=new Map,once=(id,f)=>{if(GOT.has(id))return null;return()=>{const p=f();GOT.set(id,p);return p.catch(e=>{GOT.delete(id);throw e})}},low=(u,tag)=>grab(BIG+u,{low:true,tag});
-function one(n,a){if(!TOW||TOW.has(n,a)||TOW.blob(n,a))return null;if(TOW.packed&&TOW.waiting()>=TOW.lanes+2)return null;return once(`t:${n}:${a}`,async()=>{const t=TOW;if(t.packed){t.fetch(n,a,BIG+cfg.url(n,a));for(let i=0;i<400&&t.coming(n,a)&&t.packed;i++)await wait(16);GOT.delete(`t:${n}:${a}`)}else t.add(n,a,await low(cfg.url(n,a),'tw'))})}
-const sheet=n=>TOW&&once('s:'+n,async()=>{const t=TOW;await t.sheet(n,await low(cfg.sheet(n),'tw'));shown=''}),mini=n=>TOW&&!GOT.has('s:'+n)&&once('m:'+n,async()=>{const t=TOW;await t.sheet(n,await low(cfg.mini(n),'tw'),true);shown=''}),deep=(k,over)=>TOW&&once(k,async()=>{const t=TOW,[u,d]=cfg[k];await t.depth(await low(u,'tw'),d,over);shown=''});
-function around(n,r,s=cfg.step){const a=near(s,sh);for(let d=0;d<=r;d+=s)for(const q of heading<0?[-d,d]:[d,-d]){const j=one(n,mod(a+q));if(j)return j}return null}
+function one(n,a){if(!TOW||TOW.has(n,a)||TOW.blob(n,a)||TOW.coming(n,a))return null;if(TOW.packed&&TOW.waiting()>=TOW.lanes*2+2)return null;const k=`t:${n}:${a}`;return once(k,async()=>{const t=TOW;if(t.packed)try{await t.fetch(n,a,BIG+cfg.url(n,a))}finally{GOT.delete(k)}else t.add(n,a,await low(cfg.url(n,a),'tw'))})}
+const mini=n=>TOW&&!TIMES.some(roundHere)&&once('m:'+n,async()=>{const t=TOW;await t.sheet(n,BIG+cfg.mini(n),u=>grab(u,{low:true,tag:'tw'}));shown=''}),deep=k=>TOW&&cfg[k]&&once(k,async()=>{const t=TOW,[u,d]=cfg[k];await t.depth(await low(u,'tw'),d);shown=''});
+/* the whole round of one time: first every 36 degrees, so soon every angle has the same quality, then beside the finger, then the rest */
+function round(n){const g=cfg.grid[0],a=near(g,sh),L=[];for(let k=0;k<360;k+=g)L.push(k);const w=k=>{const d=gap(k,a);return k%36==0?d:d<=2*g?200+d:k%18==0?300+d:500+d};for(const k of L.sort((p,q)=>w(p)-w(q)-(heading?Math.sign(turn180(p-a)*heading)-Math.sign(turn180(q-a)*heading):0)*.5)){const j=one(n,k);if(j)return j}return null}
+const roundHere=n=>!TOW||TOW.count(n)>=360/cfg.grid[0];
+/* the tower turns and the slider answers: only then anything else may load */
+const towerReady=()=>!TOW||roundHere(NOW());
 const byTime=()=>{const i=TIMES.indexOf(Q.k>.5?Q.b:Q.a);return TIMES.filter((n,j)=>j!=i).sort((p,q)=>Math.abs(TIMES.indexOf(p)-i)-Math.abs(TIMES.indexOf(q)-i))};
-let boot3d=false;const idle=()=>!down&&aim===ang&&still>500&&!glide&&!moving;
+let boot3d=false,hold3=false;const idle=()=>!down&&aim===ang&&still>500&&!glide&&!moving;
+/* heavy work of the page starts only while nothing moves and no finger is on the glass */
+const quiet=async(ms=400)=>{for(let n=0;n<ms;n+=60){await wait(60);if(B.dataset.at=='tower'&&seen&&(window.HAND||!idle()||performance.now()-slid<700))n=0}};
 function next(){const n=Q.k>.5?Q.b:Q.a,O=byTime(),a=near(cfg?.rest??9,sh),at=B.dataset.at,tower=at=='tower'&&seen,first=()=>V?.can(FLOOR,tv);
  if(tower&&TOW){
-  /* 1: the hand and the slider: all angles very small, this angle sharp, this angle at the other times. The next step waits for the one before, so nothing fights for the line */
-  const j=mini(n)||deep('d0')||(Q.k?mini(Q.a)||mini(Q.b):null)||(cfg.mid&&(down?.go||Math.abs(aim-ang)>9)?around(n+'~',27,9):one(n,a));if(j)return j;if(!TOW.hasSheet(n))return null;
-  const m0=smallJob(FLOOR,NOW())||O.map(mini).find(Boolean);if(m0)return m0;/* phone: nothing bigger starts before the slider works for all four times */if(cfg.id!='pc'&&O.some(t=>!TOW.hasSheet(t)))return null;
-  const k=O.map(t=>one(t,a)).find(Boolean)||smallJob(FLOOR,NOW(),1)||(cfg.mid?around(n+'~',27,9):null)||around(n,cfg.wide*(cfg.id=='pc'?2:cfg.mid?0:1),cfg.wide)||picJob(FLOOR,NOW())||(cfg.mid?around(n+'~',72,9):null)||around(n,cfg.wide*(cfg.id=='pc'?20:cfg.mid?1:3),cfg.wide);if(k)return k}
+  /* 1: this angle, the whole round in one quality, this angle at the other times. Nothing else until that is here */
+  const hot=down?.go||aim!==ang,g=near(cfg.rest,sh),j=one(n,g)||mini(n)||deep('d0')||(Q.k?one(Q.a,g)||one(Q.b,g):null)||deep('d1')||(hot?null:O.map(t=>one(t,g)).find(Boolean))||round(n);if(j)return j;if(!roundHere(n))return null;
+  const k=smallJob(FLOOR,NOW())||picJob(FLOOR,NOW())||smallJob(FLOOR,NOW(),1);if(k)return k}
  else{const p=picJob(FLOOR,NOW());if(p)return p}
+ if(tower&&(hold3||LITE&&!idle()))return null;
  if(!boot3d&&(idle()||at!='tower')&&G3){boot3d=true;return()=>load3d()}
  /* 2: a floor or a home is open: first everything for what is on the screen */
  if(!tower&&G3&&seen){if(!V)return null;if(!first())return ready3d(FLOOR);const y=O.find(t=>!V.can(FLOOR,TIMES.indexOf(t)));if(y){const j=once('y:'+y,()=>V.prepare(FLOOR,TIMES.indexOf(y),false).finally(()=>GOT.delete('y:'+y)));if(j)return j}if(!V.fine(FLOOR,tv)&&performance.now()-since<2e4)return null;if(at=='home'&&!V.detail&&performance.now()-since<4e4)return null}
- if(tower&&TOW){const j=around(n,cfg.wide)||(cfg.mid?around(n+'~',180,9):null)||around(n,cfg.id=='pc'?180:90,cfg.wide)||around(n,cfg.wide*2)||deep('d1')||(V&&!first()?ready3d(FLOOR):null)||sheet(n)||O.map(t=>cfg.mid?around(t+'~',180,9):around(t,cfg.step)).find(Boolean)||around(n,cfg.id=='pc'?90:27);if(j)return j}
+ if(tower&&V&&!first()){const j=ready3d(FLOOR);if(j)return j}
  if(V)for(const f of[FLOOR,12,8,3,16])if(!V.can(f,tv)){const j=ready3d(f);if(j)return j}
  for(const t of O){const q=picJob(FLOOR,t);if(q)return q}
  for(let d=1;d<16;d++)for(const f of[FLOOR-d,FLOOR+d])if(f>0&&f<17){const q=picJob(f,NOW());if(q)return q}
- if(tower&&TOW){const j=around(n,180)||O.map(sheet).find(Boolean);if(j)return j;if(cfg.id=='pc'||big)for(const t of O){const q=around(t,cfg.id=='pc'&&cfg.other>9?180:18,cfg.wide);if(q)return q}}
+ if(tower&&TOW&&(cfg.id=='pc'&&cfg.spare>100))for(const t of O){const q=round(t);if(q)return q}
  return null}
 /* a floor opens: the pictures of the tower stop, the line is free */
-let since=0;new MutationObserver(()=>{since=performance.now();if(B.dataset.at!='tower')cancel('tw')}).observe(B,{attributes:true,attributeFilter:['data-at']});
+let since=0;new MutationObserver(()=>{since=performance.now();if(B.dataset.at!='tower'){cancel('tw');TOW?.stop()}}).observe(B,{attributes:true,attributeFilter:['data-at']});
 const ready3d=f=>GOT.has('v:'+f)?null:once('v:'+f,()=>V.prepare(f,tv,false).finally(()=>GOT.delete('v:'+f)));
 async function loader(){for(;;){await gate();if(document.hidden){await wait(500);continue}let j=null;try{j=next()}catch(e){console.warn(e)}if(!j){await wait(150);continue}try{await j()}catch(e){await wait(/abort/i.test(e?.name)?30:900)}}}
 
 /* ---- turning ---- */
-T.onpointerdown=e=>{if(B.dataset.at!='tower'||moving)return;aim=null;down={x:e.clientX,x0:e.clientX,y0:e.clientY,t:performance.now(),n:under(e.clientX,e.clientY-topY())};vel=0;if(e.pointerType=='mouse')T.setPointerCapture(e.pointerId);if(down.n)want(down.n)};
+T.onpointerdown=e=>{if(B.dataset.at!='tower'||moving)return;aim=null;down={x:e.clientX,x0:e.clientX,y0:e.clientY,t:performance.now(),n:under(e.clientX,e.clientY-topY())};vel=0;window.HAND=true;if(e.pointerType=='mouse'){T.setPointerCapture(e.pointerId);if(down.n)want(down.n)}};
 const topY=()=>TOP.getBoundingClientRect().top;
 T.onpointermove=e=>{if(!down){if(e.pointerType=='mouse')hover(e);return}if(Math.abs(e.clientX-down.x0)>5&&!down.go){down.go=true;down.x=e.clientX;turned=true;light(0);$('#tag').hidden=true;try{T.setPointerCapture(e.pointerId)}catch{}}if(!down.go)return;const d=(e.clientX-down.x)*-.22*Math.min(1.8,1300/innerWidth),n=performance.now();down.x=e.clientX;ang+=d;heading=d||heading;vel=Math.max(-4,Math.min(4,vel*.5+d/Math.max(1,(n-down.t)/16.7)*.5));down.t=n;still=0;if(!TOW)flatTurn()};
-T.onpointerup=e=>{if(!down)return;const d=down;down=null;if(!d.go){if(d.n&&Math.abs(e.clientY-d.y0)<9)pick(d.n)}else if(performance.now()-d.t>90)vel=0};T.onpointercancel=()=>{if(down&&!down.go)vel=0;down=null};T.onpointerleave=()=>{if(down)return;light(0);$('#tag').hidden=true;T.style.cursor=''};
+T.onpointerup=e=>{window.HAND=false;if(!down)return;const d=down;down=null;if(!d.go){if(d.n&&Math.abs(e.clientY-d.y0)<9)pick(d.n)}else if(performance.now()-d.t>90)vel=0};T.onpointercancel=()=>{window.HAND=false;if(down&&!down.go)vel=0;down=null};T.onpointerleave=()=>{if(down)return;light(0);$('#tag').hidden=true;T.style.cursor=''};
 T.onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){vel=s*2.2;aim=null;still=0;turned=true;heading=s;e.preventDefault()}};
 function hover(e){if(B.dataset.at!='tower'||!FLATS.length)return;const n=under(e.clientX,e.clientY-topY()),t=$('#tag');T.style.cursor=n?'pointer':'';if(n!=lit){light(n);if(n)want(n)}t.hidden=!n;if(!n)return;const L=onFloor(n),f=L.filter(f=>f.status=='available');t.innerHTML=`<b>Floor ${n}</b>${f.length?`${f.length} available, from ${euro(Math.min(...f.map(f=>f.price)))}`:cap(status(L))}`;const w=t.offsetWidth;t.style.transform=`translate(${Math.min(innerWidth-w-12,e.clientX+18)}px,${Math.max(8,e.clientY-62)}px)`}
 /* the floor under the finger is the next thing to load */
 function want(n){if(!FLATS.length)return;const j=picJob(n,NOW(),false);j?.().catch(()=>{});if(V&&!V.can(n,tv))V.prepare(n,tv,false).catch(()=>{})}
 /* devices without WebGL 2: one picture every 9 degrees */
 let flatT=0;function flatTurn(){const a=near(9,ang),i=new Image;i.src=BIG+(cfg.id=='up'?cfg.url(NOW(),a):`${dir(NOW())}m/${pad(a)}.webp`);const k=++flatT;i.decode().then(()=>{if(k==flatT){HERO.innerHTML='';HERO.append(i)}}).catch(()=>{});sh=a}
-/* what the slider can show in this frame: both times, or the nearer one that is here */
-function light2(a){const x=TOW.can(Q.a,a),y=Q.k&&TOW.can(Q.b,a);if(x&&(!Q.k||y))return Q;if(x&&(Q.k<=.5||!y))return{a:Q.a,b:Q.a,k:0};if(y)return{a:Q.b,b:Q.b,k:0};return null}
 let D=Q;
+/* numbers of the last turn, for the panel of ?perf */
+const PERF={marks:{},turn:null,last:null},mark=k=>{PERF.marks[k]??=Math.round(performance.now())};
 function loop(t){raf=0;if(seen||zoom)raf=requestAnimationFrame(loop);const dt=Math.min(250,t-last)/16.7,ms=t-last;last=t;if(!TOW||!cfg||B.dataset.at!='tower'&&!zoom)return;
- if(!down&&!zoom){if(aim===null){const e=ang+vel/.0726;aim=e+turn180(near(cfg.rest,e)-mod(e));vel=0;if(cfg.still&&!Q.k)getStill(near(cfg.rest,aim))}
+ if(!down&&!zoom){if(aim===null){const e=ang+vel/.0726;aim=e+turn180(near(cfg.rest,e)-mod(e));vel=0}
   const d=aim-ang;if(Math.abs(d)>.05){ang+=Math.sign(d)*Math.min(Math.abs(d),Math.max(Math.abs(d)*(1-Math.pow(.93,dt)),.05*dt));still=0}else{ang=aim;still+=dt*16.7}}
- const moves=down?.go||aim!==ang||!!zoom;TOW.upload(moves||t-slid<700?1:3);
- const q=light2(mod(ang));if(q){const d=turn180(ang-sh);if(free||Math.abs(d)<.4){free=true;sh=ang}else sh+=d*Math.min(1,.22*dt);D=q}else free=false;
- const a=mod(sh);TOW.tend(D.k?[D.a,D.b]:[D.a],a,heading*(moves?1:0));$('#angle').textContent=Math.round(a)%360+'°';
- const g=near(cfg.rest,a),rest=!moves&&!D.k&&Math.abs(turn180(g-a))<.01,id=D.a+':'+g;if(rest&&cfg.still)getStill(g);const hi=rest&&TOW.hasStill(id);fade=hi?Math.min(1,fade+.14*dt):0;
- const key=a.toFixed(3)+D.a+D.b+D.k.toFixed(3)+(hi?id:'')+fade.toFixed(2)+'/'+TOW.stat.big+(TOW.settled?'':t);if(key==shown&&!zoom)return;const d=T.width/TW();
- if(TOW.draw(a,D.a,D.b,D.k,hi?id:null,fade,fit(T.width,T.height),zoom&&{k:zoom.k,x:zoom.x*d,y:zoom.y*d},dt)){shown=key;/* the canvas takes over from the first picture only when nobody can see it */if(!T.classList.contains('on')&&(TOW.settled||moves||D.a!='blue'||D.k))T.classList.add('on')}if(lit)light(lit);
- /* phones: all points of the screen as long as it stays smooth */
- if(LITE&&moves&&DPR>2&&ms<200){slow.push(ms);if(slow.length>40){slow.sort((p,q)=>p-q);if(slow[24]>21){DPR=2;fitScreen()}slow=[]}}}
+ const moves=!!down?.go||aim!==ang||!!zoom,hand=moves||!!down||t-slid<250;TOW.upload(hand?1:2,hand,Q.k?[Q.a,Q.b]:[Q.a],ang);
+ const can=TIMES.some(n=>TOW.can(n,ang));if(can){const d=turn180(ang-sh);if(free||Math.abs(d)<.4){free=true;sh=ang}else sh+=d*Math.min(1,.22*dt);D=Q}else free=false;
+ const a=mod(sh);TOW.tend(D.k?[D.a,D.b]:[D.a],a,hand);
+ /* the full picture: comes when the tower stands, goes softly in the first degrees of a turn */
+ const g=near(cfg.rest,a),off=Math.abs(turn180(g-a)),rest=!moves&&off<.01,id=[D.a,D.b].map(n=>n+':'+g).find(i=>TOW.hasStill(i));if(rest&&!hand&&still>180&&roundHere(NOW()))getStill(g);
+ fade=!id||off>2.5?0:rest?Math.min(1,fade+.12*dt):fade;const hk=fade*Math.max(0,1-off/2.5),hi=hk>0?id:null;
+ if(moves&&!zoom){const p=PERF.turn??={n:0,ms:[],lv:[0,0,0]};if(p.n++)p.ms.push(ms)}else if(PERF.turn){if(PERF.turn.n>12)PERF.last=PERF.turn;PERF.turn=null}
+ const key=a.toFixed(3)+D.a+D.b+D.k.toFixed(3)+(hi??'')+hk.toFixed(2)+(moves?'m':'')+'/'+TOW.stat.big+(TOW.settled?'':t);if(key==shown&&!zoom)return;const d=T.width/TW();
+ if(TOW.draw(a,D,hi,hk,fit(T.width,T.height),zoom&&{k:zoom.k,x:zoom.x*d,y:zoom.y*d},dt,moves?RS:1)){shown=key;drawn++;if(PERF.turn)PERF.turn.lv[Math.round(TOW.stat.level)]++;
+  /* the canvas takes over from the first picture only after a correct frame is really on the screen, and is drawn again a few times */
+  if(!T.classList.contains('on')&&(TOW.settled||moves||D.a!='blue'||D.k)){if(drawn>2){T.classList.add('on');mark('canvas');for(const w of[60,500,1000,3000])setTimeout(()=>{shown='';wake()},w)}else shown=''}}if(lit)light(lit);
+ /* a slow graphics card: fewer points while it moves */
+ if(moves&&ms<200){slow.push(ms);if(slow.length>40){slow.sort((p,q)=>p-q);if(slow[24]>21&&RS*DPR>1.1)RS=Math.max(1.1/DPR,RS*.78);slow=[]}}}
 const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
-function getStill(a){const n=Q.a,id=n+':'+a;if(TOW.hasStill(id))return;TOW.still(id,BIG+cfg.still(n,a),u=>grab(u,{low:true}))}
+function getStill(a){if(!cfg.still)return;const n=NOW(),id=n+':'+a;if(TOW.hasStill(id)||getStill.id==id)return;getStill.id=id;TOW.still(id,BIG+cfg.still(n,a),u=>grab(u,{low:true})).catch(()=>{}).finally(()=>{if(getStill.id==id)getStill.id=''})}
 
 /* ---- the light: one slider for the tower, the floors and the homes ---- */
 const R=$('#hour'),clock=v=>{const i=Math.min(2,Math.floor(v)),h=HOURS[i]+(HOURS[i+1]-HOURS[i])*(v-i),m=Math.round(h*12)*5;return`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
@@ -96,6 +108,9 @@ function roomLight(){const f=V&&B.dataset.at=='room'&&V.now?rmOf(tv)/rmOf(V.now.
 function setTime(v){tv=Math.max(0,Math.min(3,v));const n=Math.round(tv);R.value=tv;TIME.style.setProperty('--v',tv/3);$('#clock').textContent=clock(tv);R.setAttribute('aria-valuetext',`${clock(tv)}, ${WORDS[n]}`);B.dataset.time=TIMES[n];Q=mixOf(tv);slid=performance.now();shown='';if(PIC)picLight();if(V){V.time(tv);roomLight()}if(!TOW&&B.dataset.at=='tower')flatTurn()}
 /* on release the handle glides to the nearest of the four times */
 function glideTo(n){cancelAnimationFrame(glide);const a=tv,t0=performance.now(),ms=calm?1:Math.max(260,520*Math.abs(n-a));const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms));setTime(a+(n-a)*(k<.5?2*k*k:1-(-2*k+2)**2/2));glide=k<1?requestAnimationFrame(f):0};glide=requestAnimationFrame(f)}
+/* touch: the finger may land anywhere on the bar, the light follows in the same frame */
+const BAR=$('#time .track');let bar=null;if(touch){R.style.pointerEvents='none';BAR.style.touchAction='none'}
+BAR.onpointerdown=e=>{if(e.pointerType=='mouse')return;const r=BAR.getBoundingClientRect();bar=x=>setTime((x-r.left)/r.width*3);BAR.setPointerCapture(e.pointerId);cancelAnimationFrame(glide);glide=0;window.HAND=true;bar(e.clientX);e.preventDefault()};BAR.onpointermove=e=>bar?.(e.clientX);BAR.onpointerup=BAR.onpointercancel=()=>{if(!bar)return;bar=null;window.HAND=false;glideTo(Math.round(tv))};
 R.oninput=()=>{cancelAnimationFrame(glide);glide=0;setTime(+R.value)};R.onchange=()=>glideTo(Math.round(tv));R.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:1,PageDown:-1}[e.key],to=e.key=='Home'?0:e.key=='End'?3:d?Math.round(tv)+d:null;if(to===null)return;e.preventDefault();e.stopPropagation();glideTo(Math.max(0,Math.min(3,to)))};
 $('#sun').onclick=()=>glideTo(Math.max(0,Math.ceil(tv-.01)-1));$('#moon').onclick=()=>glideTo(Math.min(3,Math.floor(tv+.01)+1));
 const placeTime=()=>{const r=$('#start').getBoundingClientRect(),y=topY();if(innerWidth>700||!r.width)return;TIME.style.setProperty('--tl',Math.round(r.right+10)+'px');TIME.style.setProperty('--tt',Math.round(r.top-y+r.height/2-24)+'px')};
@@ -141,11 +156,13 @@ const picHere=(n,s,t)=>PICS.get(frontId(n,s,t))?.img??(tall()?PICS.get(smallId(n
 function picLight(){const q=PIC;if(!q)return;const L=TIMES.filter(t=>picHere(FLOOR,q.side,t)),m=mixOf(tv);for(const t of[m.a,m.b])for(const id of[frontId(FLOOR,q.side,t),backId(FLOOR,q.side,t)])if(!PICS.get(id)?.img)picLoad(id,false).then(()=>{if(PIC==q)picLight()}).catch(()=>{});
  let a=m.a,b=m.b,k=m.k;if(!L.includes(a)){const i=TIMES.indexOf(a);a=L.includes(b)?b:L.sort((x,y)=>Math.abs(TIMES.indexOf(x)-i)-Math.abs(TIMES.indexOf(y)-i))[0];k=0}if(k&&!L.includes(b)){b=a;k=0}if(!a)return;
  /* a time whose picture is still on the way: the picture that is here takes its brightness in this frame */
- const goal=j=>SUN[m.a][j]*(1-m.k)+SUN[m.b][j]*m.k,here=j=>SUN[a][j]*(1-k)+SUN[b][j]*k;[0,1].forEach(j=>{const f=goal(j)/here(j);SHOT.style.setProperty(j?'--lb':'--lf',f.toFixed(3))});
+ const goal=j=>SUN[m.a][j]*(1-m.k)+SUN[m.b][j]*m.k,here=j=>SUN[a][j]*(1-k)+SUN[b][j]*k;[0,1].forEach(j=>{const f=goal(j)/here(j);SHOT.style.setProperty(j?'--lb':'--lf',Math.abs(f-1)<.012?'none':`brightness(${f.toFixed(3)})`)});
  for(const t of TIMES){let e=q.el[t];const on=t==a||k&&t==b;if(on&&!e){e=q.el[t]=document.createElement('div');SHOT.append(e)}if(!e)continue;if(on){const f=picHere(FLOOR,q.side,t),bk=PICS.get(backId(FLOOR,q.side,t))?.img??nearBack(q.side,t);if(e.f!=f||e.b!=bk){const was=e.f==f&&e.b&&bk&&e.lastChild;e.f=f;e.b=bk;if(was){const c=bk.cloneNode();c.className='back';was.before(c);c.animate([{opacity:0},{opacity:1}],{duration:calm?1:380,easing:'ease'}).finished.then(()=>{while(c.previousSibling)c.previousSibling.remove()}).catch(()=>{})}else{e.textContent='';for(const i of[bk,f])if(i){const c=i.cloneNode();c.className=i==f?'front':'back';e.append(c)}}}}e.style.opacity=t==a?1:t==b&&k?k:0;e.style.zIndex=t==b&&k?2:1}}
 const SUN={day:[.543,.312],gold:[.547,.29],blue:[.488,.358],night:[.378,.416]};      // mean brightness of the ready pictures: floor, town
 const nearBack=(s,t)=>{for(let d=1;d<16;d++)for(const n of[FLOOR-d,FLOOR+d]){const i=n>0&&PICS.get(backId(n,s,t))?.img;if(i)return i}return null};
 function picOpen(side){SHOT.textContent='';SHOT.className=tall()?'tall':'';PIC={side,home:null,el:{}};picLight()}
+/* the pictures of the open floor, unpacked: only then the movement shows them, so no phone blinks */
+const shotReady=()=>Promise.race([wait(400),Promise.all([...SHOT.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);
 function picShut(){PIC=null;SHOT.classList.remove('on');P=[];$('#pins').textContent='';SHOT.style.transform=''}
 /* the same camera as endView, for the markers on the picture */
 function shotSee(p){const t=PIC.side*Math.PI/180,w=tall()?2.1:1.12,H=innerHeight,A=H/2/(18/38*9/16),L=w*Math.hypot(24,36),c=24*w/L,d=36*w/L,x0=p.x-10.45,z0=p.z-4.142,f0=x0*Math.sin(t)+z0*Math.cos(t),r=x0*Math.cos(t)-z0*Math.sin(t),f=L-f0*c-p.y*d;return[innerWidth/2+A*r/f,H/2-A*(p.y*c-f0*d)/f,f/A]}
@@ -156,10 +173,17 @@ const either=(n,side)=>Promise.race([picLoad(frontId(n,side,NOW()),false),(async
 const ownSide=id=>{const f=flat(id),k=layout(f.floor).id[0]+f.unit;return tall()?(({C1:270,C6:270,C3:90,C4:90,P1:270,P2:90})[k]??(mod(ang)<180?90:270)):({C1:180,C2:180,C3:180,P2:180,P1:270})[k]??0};
 async function flyPic(direct,from){moving=true;const n=FLOOR,side=from??sideOf(ang);light(0);$('#tag').hidden=true;
  const ask=PICS.get(frontId(n,side,NOW()))?.img?null:must(either(n,side)),got=picHere(n,side,NOW())?Promise.resolve():ask??Promise.resolve();ask?.catch(()=>{});picLoad(backId(n,side,NOW()),false).catch(()=>{});
- LAY.hidden=false;HTML.classList.add('lock');let here=false,street=false;got.then(()=>here=true);picLoad(backId(n,side,NOW()),false).then(()=>street=true).catch(()=>{});
- if(!direct&&!calm){const a0=ang,da=Math.max(-40,Math.min(40,turn180(side-ang)));vel=0;aim=null;B.dataset.at='flight';let t0=0,tIn=0;await new Promise(done=>{const f=t=>{t0||=t;const s=(t-t0)/1000,u=Math.min(1,s/.85),z=u*u*(3-2*u),k=1.85**(z*1)*(1+Math.max(0,s-.85)*.03);ang=sh=a0+da*z;const p=pose(mod(ang)),m=see(p,lens(p),0,0,base(n)+1.6),g=[innerWidth/2,innerHeight*.46];zoom={k,x:m[0]+(g[0]-m[0])*z-k*m[0],y:m[1]+(g[1]-m[1])*z-k*m[1]};if(here&&s>.32&&(street||s>.8)&&!tIn){tIn=t;picOpen(side);SHOT.style.transform='scale(.9)';SHOT.getBoundingClientRect();SHOT.classList.add('on');SHOT.style.transform=''}tIn&&t-tIn>480&&u==1?done():requestAnimationFrame(f)};requestAnimationFrame(f);wake()});zoom=null;aim=ang=sh=near(cfg.rest,a0)}
- else{await got;picOpen(side);SHOT.classList.add('on');await wait(calm?1:300)}
+ LAY.hidden=false;HTML.classList.add('lock');let here=false,street=false,open=0;got.then(()=>here=true);picLoad(backId(n,side,NOW()),false).then(()=>street=true).catch(()=>{});
+ if(!direct&&!calm){const a0=ang,da=Math.max(-40,Math.min(40,turn180(side-ang)));vel=0;aim=null;B.dataset.at='flight';let t0=0,tIn=0;await new Promise(done=>{const f=t=>{t0||=t;const s=(t-t0)/1000,u=Math.min(1,s/.85),z=u*u*(3-2*u),k=1.85**(z*1)*(1+Math.max(0,s-.85)*.03);ang=sh=a0+da*z;const p=pose(mod(ang)),m=see(p,lens(p),0,0,base(n)+1.6),g=[innerWidth/2,innerHeight*.46];zoom={k,x:m[0]+(g[0]-m[0])*z-k*m[0],y:m[1]+(g[1]-m[1])*z-k*m[1]};if(here&&(street||s>.7)&&!open){open=1;picOpen(side);SHOT.style.transform='scale(.86)';shotReady().then(()=>open=2)}if(open==2&&s>.3&&!tIn){tIn=t;SHOT.getBoundingClientRect();SHOT.classList.add('on');SHOT.style.transform=''}tIn&&t-tIn>480&&u==1?done():requestAnimationFrame(f)};requestAnimationFrame(f);wake()});zoom=null;aim=ang=sh=near(cfg.rest,a0)}
+ else{await got;picOpen(side);await shotReady();SHOT.classList.add('on');await wait(calm?1:300)}
  moving=false;at('floor');setPins();finish3d()}
+/* what is on the screen now, as one small still picture: it moves and fades while the page changes below it */
+const HOLD=$('#hold');function snap(){const k=Math.min(1.5,DPR),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);HOLD.width=w;HOLD.height=h;const g=HOLD.getContext('2d'),r=C.getBoundingClientRect();
+ try{if(PIC){const m=PIC.home?PIC.z:[0,0,1];for(const t of TIMES){const e=PIC.el[t];if(!e||+e.style.opacity<.5)continue;for(const i of e.children)if(i.naturalWidth){const H=innerHeight,W=H*i.naturalWidth/i.naturalHeight;g.drawImage(i,(m[0]+(innerWidth-W)/2*m[2])*k,m[1]*k,W*m[2]*k,H*m[2]*k)}}}else{V.paintNow();g.drawImage(C,r.left*k,r.top*k,r.width*k,r.height*k)}}catch{}}
+const slide=(from,to,ms)=>{HOLD.style.transition='none';HOLD.style.opacity=1;const a=HOLD.animate([from,to],{duration:calm?1:ms,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});return a.finished.catch(()=>{}).then(()=>{HOLD.style.opacity='';HOLD.style.transition='';a.cancel()})};
+/* phones, the way back: the floor gets smaller and fades, the tower stands behind it and moves away */
+async function flyHome(){moving=true;const n=FLOOR;snap();C.style.opacity=0;if(PIC)picShut();SHOT.classList.remove('on');$('#pins').textContent='';P=[];if(V){V.off=true;V.select(null)}B.dataset.at='flight';HOLD.style.transformOrigin='50% 46%';
+ const a0=ang,off=slide({transform:'none',opacity:1},{transform:'scale(.8)',opacity:0},520);let t0=0;await new Promise(done=>{const f=t=>{t0||=t;const u=Math.min(1,(t-t0)/(calm?1:900)),z=(1-u)**2*(1+2*u),k=1.85**z,p=pose(mod(ang)),m=see(p,lens(p),0,0,base(n)+1.6),g=[innerWidth/2,innerHeight*.46];zoom={k,x:m[0]+(g[0]-m[0])*z-k*m[0],y:m[1]+(g[1]-m[1])*z-k*m[1]};u==1?done():requestAnimationFrame(f)};requestAnimationFrame(f);wake()});await off;zoom=null;aim=ang=sh=near(cfg.rest,a0);shown='';moving=false;at('tower')}
 /* another floor while the picture is still there */
 async function swapPic(n){FLOOR=n;const q=PIC;q.home=null;$('#pins').textContent='';P=[];SHOT.style.transform='';if(!picHere(n,q.side,NOW()))await must(either(n,q.side));if(PIC==q&&FLOOR==n){picLight();at('floor');setPins()}}
 /* a home was chosen on the picture: the picture moves to it at once, the 3D takes over at the same place */
@@ -184,7 +208,7 @@ let ready3=null;function load3d(){return ready3??=!G3?new Promise(()=>{}):new Pr
 /* where the camera stands above a floor; upright screens see it along its long side */
 function endView(a){const up=tall();if(up)a=mod(a)<180?90:270;const t=V.P(16,9.5,0),r=a*Math.PI/180,w=up?2.1:1.12+.2*Math.abs(Math.sin(2*r));return{e:V.P(16,9.5,0).add({x:Math.sin(r)*24*w,y:36*w,z:Math.cos(r)*24*w}),t}}
 /* one flight. u 0..1: first the picture of the tower and the 3D come closer together and the floors above fade, then the camera moves in and rises */
-async function fly(back){if(moving)return;if(PIC){return out()}if(!back&&!(V&&V.can(FLOOR,tv)&&seen))return flyPic(!seen||scrollY>TH()*.6);
+async function fly(back){if(moving)return;if(PIC){return out()}if(back&&LITE)return flyHome();if(!back&&(LITE||!(V&&V.can(FLOOR,tv)&&seen)))return flyPic(!seen||scrollY>TH()*.6);
  moving=true;if(!back){V.select(null);V.floor(FLOOR);await V.time(tv)}V.off=false;
  const a=near(cfg.rest,back?ang:sh),{THREE}=V,cam=V.cam,p=pose(a),l=lens(p),w=innerWidth,h=innerHeight,end=endView(a),z0=base(FLOOR),mid=see(p,l,0,0,z0+1.6),K=innerWidth<600?1.7:2.1,ZM=.36,a0=sh,da=turn180(a-sh);
  vel=0;aim=null;light(0);$('#tag').hidden=true;LAY.hidden=false;HTML.classList.add('lock');V.wide=true;V.size();if(!back){V.U.dim.value=0;C.style.opacity=0}
@@ -202,7 +226,7 @@ async function fly(back){if(moving)return;if(PIC){return out()}if(!back&&!(V&&V.
  V.cam.updateProjectionMatrix();moving=false}
 /* leave the 3D: back to the tower, or to the place on the page where the visitor came from */
 async function shut(y=backY){const go=()=>{V&&(V.off=true);C.style.opacity=0;if(PIC)picShut();SHOT.classList.remove('on');zoom=null;P=[];$('#pins').textContent='';V?.select(null)};LAY.classList.add('bye');await wait(calm?1:260);go();backY=null;at('tower');LAY.classList.remove('bye');if(y!==null)scrollTo({top:y,behavior:'instant'})}
-async function out(){if(moving)return;if(backY!==null||PIC||!V||V.inside||calm){moving=true;await shut();moving=false;return}scrollTo({top:0,behavior:'instant'});$('#pins').textContent='';P=[];if(V.home){V.select(null)}return fly(true)}
+async function out(){if(moving)return;if(backY!==null||(PIC||!V)&&!LITE||V?.inside||calm){moving=true;await shut();moving=false;return}scrollTo({top:0,behavior:'instant'});$('#pins').textContent='';P=[];if(V?.home&&!LITE){V.select(null)}return LITE?flyHome():fly(true)}
 /* the flat plan of a floor or a home, in the same design */
 let from3d=null;const SHEET=makePlan({S,flats:FLATS,ready:()=>G3,onHome:id=>openPlan(FLOOR,id),onInside:id=>openHome(id)});
 function openPlan(n,id=null){if(moving)return;showList(false);if(B.dataset.at=='tower'&&scrollY>TH()*.6)backY=scrollY;if(B.dataset.at!='plan')from3d=B.dataset.at;FLOOR=n;zoom=null;vel=0;id?SHEET.showHome(id):SHEET.showFloor(n);at('plan')}
@@ -231,10 +255,10 @@ function pins(){if(!V&&!PIC)return;if(C.style.filter||B.dataset.at=='room')roomL
 
 /* ---- rooms ---- */
 const name=i=>{const r=V.meta.pins[i-1];if(r)$('#roomName').textContent=r[1]};
-async function enter(i=1){if(moving||!V||PIC){if(PIC&&!moving){await load3d();for(let k=0;k<100&&PIC;k++)await wait(100);if(!PIC&&B.dataset.at=='home')enter(i)}return}moving=true;const slowly=!V.canWalk(),pic=$('#roomPic');V.paintNow();$('#blur').src=C.toDataURL('image/jpeg',.7);await $('#blur').decode().catch(()=>{});P=[];$('#pins').textContent='';C.style.opacity=0;
+async function enter(i=1){if(moving||!V||PIC){if(PIC&&!moving){await load3d();for(let k=0;k<100&&PIC;k++)await wait(100);if(!PIC&&B.dataset.at=='home')enter(i)}return}moving=true;const pic=$('#roomPic'),pin=V.meta.pins[i-1];let ox=innerWidth/2,oy=innerHeight*.45;if(pin&&!V.inside){const v=V.P(pin[2],pin[3],.7),w=new V.THREE.Vector3().copy(v).project(V.cam);if(w.z<1&&Math.abs(w.x)<1&&Math.abs(w.y)<1){ox=(w.x+1)/2*innerWidth;oy=(1-w.y)/2*innerHeight}}snap();/* the soft background: the same picture, 48 points wide */{const b=document.createElement('canvas');b.width=48;b.height=Math.round(48*innerHeight/innerWidth);const g=b.getContext('2d');g.filter='none';g.drawImage(HOLD,0,0,b.width,b.height);$('#blur').src=b.toDataURL('image/jpeg',.8)}P=[];$('#pins').textContent='';C.style.opacity=0;HOLD.style.transformOrigin=`${ox}px ${oy}px`;slide({transform:'none',opacity:1},{transform:'scale(2.1)',opacity:0},620);
  /* the light of the rooms is not here yet: a picture of this room stands in the window until it is */
- if(slowly){pic.src=roomPic(i);pic.classList.add('on')}$('#roomHint').textContent=touch?'Drag to look. Tap the floor to walk.':'Drag to look. Click the floor to walk.';name(i);at('room');await must(V.walk(true,i));V.size();C.style.opacity=1;pic.classList.remove('on');pins();if(keys)$('#close').focus({preventScroll:true});moving=false}
-async function leave(){if(moving)return;moving=true;C.style.opacity=0;await wait(200);B.classList.remove('full');await V.walk(false);at('home');V.size();V.go(0,1);await wait(60);C.style.opacity=1;setPins();moving=false}
+ pic.src=roomPic(i);pic.classList.add('on');if(!calm)pic.animate([{transform:'scale(.72)',opacity:0},{transform:'none',opacity:1}],{duration:560,easing:'cubic-bezier(.3,.6,.2,1)'});const seenRoom=wait(calm?1:560);$('#roomHint').textContent=touch?'Drag to look. Tap the floor to walk.':'Drag to look. Click the floor to walk.';name(i);at('room');await must(V.walk(true,i));await seenRoom;V.size();C.style.opacity=1;setTimeout(()=>pic.classList.remove('on'),240);pins();if(keys)$('#close').focus({preventScroll:true});moving=false}
+async function leave(){if(moving)return;moving=true;snap();C.style.opacity=0;HOLD.style.transformOrigin='50% 46%';const off=slide({transform:'none',opacity:1},{transform:'scale(.62)',opacity:0},560);B.classList.remove('full');$('#roomPic').classList.remove('on');await V.walk(false);at('home');V.size();V.go(0,1);await wait(60);C.style.opacity=1;await off;setPins();moving=false}
 const step=d=>{const i=(V.room-1+d+V.meta.pins.length)%V.meta.pins.length+1;V.choose(i)};
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#close').onclick=leave;$('#full').onclick=()=>{B.classList.toggle('full');V.size()};$('#enter').onclick=()=>enter(1);
 $('#back').onclick=()=>{const s=B.dataset.at;if(moving)return;if(s=='home')return PIC?(PIC.home=null,V?.select(null),SHOT.style.transform='',at('floor'),setPins()):toFloor();if(s!='plan')return out();if(SHEET.home&&from3d!='home')openPlan(FLOOR);else closePlan()};
@@ -257,7 +281,6 @@ function follow(h){const m=h.match(/^#floor\/(\d+)/),q=h.match(/^#apartment\/([\
 build();setTime(2);placeTime();history.replaceState({st:[0]},'',location.href);
 requestAnimationFrame(loop);
 /* the first picture is already on the screen; the same file becomes the first sharp one of the tower */
-if(TOW&&cfg.id!='pc')once('t:blue:0',async()=>TOW.add('blue',0,await grab(BIG+cfg.url('blue',0))))?.();
 for(let i=0;i<(LITE?4:6);i++)loader();
 addEventListener('resize',()=>{build();fitScreen();placeTime();V?.size();if(PIC){const q=PIC;if(q.up!==undefined&&q.up!=tall())picOpen(sideOf(q.side));pins()}});
 document.fonts?.ready.then(placeTime);new ResizeObserver(placeTime).observe($('#intro'));
@@ -265,7 +288,8 @@ for(const c of[T,C])c.addEventListener('webglcontextlost',()=>{const t=+(session
 DATA.then(()=>{card();$('#facts').innerHTML=[['floors',S.project.floors],['apartments',S.project.apartments],['available',FLATS.filter(f=>f.status=='available').length]].map(([l,n])=>`<div><dt>${l}</dt><dd>${n}</dd></div>`).join('');
  for(const [t,a,b] of[['Penthouses',16,15],['High floors',14,11],['Middle floors',10,6],['Low floors',5,1]]){const h=document.createElement('h3');h.textContent=t;list.append(h);for(let n=a;n>=b;n--){const L=onFloor(n),k=L.filter(f=>f.status=='available').length,q=document.createElement('button');q.innerHTML=`<b>${n}</b><span>${k?k+' available':cap(status(L))}</span><i class="${status(L)}"></i>`;q.onclick=()=>pick(n);q.onpointerenter=()=>{light(n);want(n)};q.onpointerleave=()=>light(0);list.append(q)}}
  if(location.hash)follow(location.hash)||sections()});
-const lazy=()=>sections().catch(e=>{secP=null;console.warn(e)});setTimeout(lazy,LITE?3500:1800);if(scrollY>10)lazy();
+const lazy=()=>sections().catch(e=>{secP=null;console.warn(e)});(async()=>{for(let i=0;i<60&&!(towerReady()&&performance.now()>1800);i++)await wait(250);await quiet();lazy()})();if(scrollY>10)lazy();
 /* quiet time: the 3D prepares the light of the other times and the rooms */
 setInterval(()=>{if(WAITS.length||!V||moving||glide||performance.now()-slid<900||document.hidden)return;if(B.dataset.at=='home'&&V.soon())return;if(B.dataset.at!='tower'||idle()&&PICS.size>7)V.warm()},400);
-window.TOUR={get PIC(){return PIC},get V(){return V},get TOW(){return TOW},get cfg(){return cfg},get at(){return B.dataset.at},get ang(){return ang},set ang(v){ang=v;aim=null;vel=0;still=0},get sh(){return sh},get tv(){return tv},get D(){return D},GOT,PICS,setTime,glideTo,pick,openHome,openPlan,out,shut,toHome,toFloor,enter,leave,under,band,endView,load3d,sections,get moving(){return moving}};
+if(QS.has('perf'))import('./perf.js').catch(()=>{});
+window.TOUR={get PIC(){return PIC},get V(){return V},get TOW(){return TOW},get cfg(){return cfg},get at(){return B.dataset.at},get ang(){return ang},set ang(v){ang=v;aim=null;vel=0;still=0},get sh(){return sh},get tv(){return tv},get D(){return D},GOT,PICS,PERF,get RS(){return RS},get ZOOM(){return zoom?.k},setTime,glideTo,pick,openHome,openPlan,out,shut,toHome,toFloor,enter,leave,under,band,endView,load3d,sections,get moving(){return moving}};

@@ -1,72 +1,87 @@
 /* The turning tower, made of finished pictures. For any angle in between, the two neighbours are moved to the exact camera
-   with the real distances of the scene, so there are no steps. Two sets of pictures per time of day:
-   small: all 40 angles in one file, here within a second or two, so the tower always turns and the slider always answers
-   sharp: single pictures, nearest to the finger first. They fade in over the small ones. Nothing ever waits for a download. */
+   with the real distances of the scene, so there are no steps. Three sets of pictures per time of day:
+   small: all 40 angles in one file, only for the first moment
+   sharp: 40 single pictures that stay on the graphics card. While the tower moves always this set, so the quality never jumps
+   still: one picture in full size, fades in when the tower stands
+   While something moves, nothing is unpacked or sent to the graphics card, except the picture that is needed next. */
 export function pose(angle){const a=(((angle+180)%360)+360)%360-180,u=Math.min(1,Math.abs(a)/95),s=u*u*(3-2*u),t=angle*Math.PI/180,c=Math.cos(t),n=Math.sin(t),X=-13.9,Y=-75.5;return{x:X*c-Y*n,y:X*n+Y*c,z:3.05+16.95*s,f:1760-270*s,hy:2402-612*s,t}}
 export const mod=a=>((a%360)+360)%360,gap=(p,q)=>Math.abs(((p-q+540)%360)-180);
-/* cfg: crop (left and right edge of the pictures in the 16:9 frame), step (degrees between sharp pictures), keep (how many stay on the graphics card), size (decoded size or null), pack (BC7 on computers) */
+/* cfg: crop (left and right edge of the pictures in the 16:9 frame), keep (sharp pictures on the graphics card), pack (packed in a worker), lanes, saveDraw (phones: the drawn picture stays) */
+const TN=['day','gold','blue','night'];
+/* mean colours of the four times: sky, building, ground. A time whose picture is still on the way is shown by tinting the one that is here */
+const TONE={day:[[.454,.587,.73],[.464,.519,.573],[.425,.423,.413]],gold:[[.455,.58,.727],[.526,.533,.548],[.297,.276,.272]],blue:[[.175,.426,.673],[.43,.439,.499],[.433,.354,.3]],night:[[.049,.174,.326],[.183,.203,.26],[.437,.316,.215]]};
 export function makeTower(cv,cfg){
- const gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)throw Error('WebGL2');
- const BC=cfg.pack&&gl.getExtension('EXT_texture_compression_bptc'),TX={},DP=new Map,ST=new Map,[c0,c1]=cfg.crop,cw=c1-c0,BIG=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+ const gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:!!cfg.saveDraw});if(!gl)throw Error('WebGL2');
+ const bc=cfg.pack&&!cfg.astc&&gl.getExtension('EXT_texture_compression_bptc'),as=cfg.pack&&!bc&&gl.getExtension('WEBGL_compressed_texture_astc'),FMT=bc?{n:'bc7',e:bc.COMPRESSED_RGBA_BPTC_UNORM_EXT}:as?{n:'astc',e:as.COMPRESSED_RGBA_ASTC_4x4_KHR}:null;
+ const TX={},DP=new Map,ST=new Map,RC=new WeakMap,[c0,c1]=cfg.crop,cw=c1-c0,STEPS=cfg.grid??[9,18,36],G=STEPS[0];
  const VS='#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
  const FS=`#version 300 es
  precision highp float;out vec4 o;uniform vec2 res;uniform vec4 fit,zoom;uniform vec3 e0,eA,eB,l0,lA,lB;/* fit: x,y,W,H of the 16:9 frame on the screen; l: focal length, horizon row, heading */
- uniform sampler2D a1,b1,dA,dB;uniform vec4 rA,rB;/* place of the picture in its texture */uniform vec2 px;uniform float w,op;uniform bool both;
+ uniform sampler2D a1,b1,dA,dB;uniform vec4 rA,rB;/* place of the picture in its texture */uniform vec2 px;uniform float w,op;uniform int mode,steps;uniform vec3 t0,t1,t2;/* mode 0: the picture as it is, 1: between two pictures, 2: one picture moved to the camera */
  vec3 ray(vec2 u,vec3 l){float c=cos(l.z),s=sin(l.z),x=(u.x*4096.-2048.)/l.x,z=(l.y-245.-u.y*2304.)/l.x;return vec3(x*c-s,x*s+c,z);}
  vec2 see(vec3 P,vec3 e,vec3 l){vec3 d=P-e;float c=cos(l.z),s=sin(l.z),f=max(.5,d.y*c-d.x*s);return vec2((2048.+l.x*(d.x*c+d.y*s)/f)/4096.,(l.y-l.x*d.z/f-245.)/2304.);}
  vec2 cut(vec2 u){return vec2((u.x-${c0.toFixed(6)})/${cw.toFixed(6)},u.y);}
  float far(sampler2D t,vec2 u){return 20./max(texture(t,cut(u)).r,.025);}
- vec2 find(sampler2D t,vec2 u,vec3 e,vec3 l,out float bad){vec3 r=ray(u,l0);vec2 q=u;float c=cos(l0.z),s=sin(l0.z),z=0.;for(int i=0;i<5;i++){float d=far(t,q);vec3 P=e+ray(q,l)*d-e0;z=max(4.,P.y*c-P.x*s);q=see(e0+r*z,e,l);}
+ vec2 find(sampler2D t,vec2 u,vec3 e,vec3 l,out float bad){vec3 r=ray(u,l0);vec2 q=u;float c=cos(l0.z),s=sin(l0.z),z=0.;for(int i=0;i<steps;i++){float d=far(t,q);vec3 P=e+ray(q,l)*d-e0;z=max(4.,P.y*c-P.x*s);q=see(e0+r*z,e,l);}
   vec3 P=e+ray(q,l)*far(t,q);vec2 v=see(P,e0,l0);bad=length((v-u)*vec2(16.,9.))*90.;return q;}
  vec3 pic(sampler2D t,vec2 u,vec4 r){return texture(t,r.xy+clamp(cut(u),px,1.-px)*r.zw).rgb;}
  float out1(vec2 u){vec2 q=cut(u);return any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.)))?.01:1.;}
  void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);p=(p-zoom.yz)/zoom.x;vec2 u=(p-fit.xy)/fit.zw;vec3 c;
-  if(both){float ba,bb;vec2 qa=find(dA,u,eA,lA,ba),qb=find(dB,u,eB,lB,bb);float ka=((1.-w)/(1.+ba*ba*.35)+1e-4)*out1(qa),kb=(w/(1.+bb*bb*.35)+1e-4)*out1(qb);c=mix(pic(a1,qa,rA),pic(b1,qb,rB),kb/(ka+kb));}
-  else c=pic(a1,u,rA);o=vec4(c,op);}`;
+  if(mode==1){float ba,bb;vec2 qa=find(dA,u,eA,lA,ba),qb=find(dB,u,eB,lB,bb);float ka=((1.-w)/(1.+ba*ba*.35)+1e-4)*out1(qa),kb=(w/(1.+bb*bb*.35)+1e-4)*out1(qb);c=mix(pic(a1,qa,rA),pic(b1,qb,rB),kb/(ka+kb));}
+  else if(mode==2){float ba;c=pic(a1,find(dA,u,eA,lA,ba),rA);}else c=pic(a1,u,rA);
+  c*=mix(mix(t0,t1,smoothstep(.06,.34,u.y)),t2,smoothstep(.8,.95,u.y));o=vec4(c,op);}`;
  const sh=(t,s)=>{const q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);return q},pr=gl.createProgram(),vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);
  let L=null;const start=()=>{if(L)return;if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getShaderInfoLog(fs)||gl.getProgramInfoLog(pr));gl.useProgram(pr);L={};for(let i=0,n=gl.getProgramParameter(pr,gl.ACTIVE_UNIFORMS);i<n;i++){const q=gl.getActiveUniform(pr,i).name;L[q]=gl.getUniformLocation(pr,q)}['a1','b1','dA','dB'].forEach((n,i)=>gl.uniform1i(L[n],i));gl.bindVertexArray(gl.createVertexArray());gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)};
  const par=(near,mip)=>{for(const [k,v] of[[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:near?gl.NEAREST:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,near?gl.NEAREST:gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)};
  const tex=(i,o={})=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);if(o.data)gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,o.data);else if(o.r)gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,i);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB8,gl.RGB,gl.UNSIGNED_BYTE,i);if(o.mip)gl.generateMipmap(gl.TEXTURE_2D);par(o.r||o.data,o.mip);return t};
- const noDepth=tex(null,{data:new Uint8Array([66])}),bind=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)},FULL=[0,0,1,1];
- const set=n=>TX[n]??={all:null,T:new Map,B:new Map,wait:new Set,fade:0,pk:''};
- const bits=b=>createImageBitmap(b,cfg.size?{resizeWidth:cfg.size[0],resizeHeight:cfg.size[1],resizeQuality:'medium'}:{});
- const up=[];   // finished work for the graphics card: at most one big picture per frame
- /* computers: pictures are packed (BC7, a quarter of the memory) in a worker, so all angles can stay sharp */
- let KIT=null,busy=0,lane=0;const LANES=cfg.pack?Math.max(1,Math.min(4,(navigator.hardwareConcurrency??4)>>1)):1,send=m=>KIT[lane++%LANES].postMessage(m);const LATE=new Set;
- const packOff=e=>{KIT?.forEach(k=>k.terminate());KIT=null;me.packed=false;plain();console.warn('tower: no packed pictures',e);for(const n in TX)TX[n].wait.clear()};
- /* without packing a picture needs four times the memory: fewer of them stay ready, and as webp, which every browser knows */
- const plain=()=>{if(!cfg.pack)return;cfg.keep=9;cfg.other=2;if(cfg.plain)cfg.url=cfg.plain};
- if(!BC||!window.OffscreenCanvas)plain();else{KIT=Array.from({length:LANES},()=>new Worker(new URL('../../3d/pack.js',import.meta.url),{type:'module'}));const heard=({data:d})=>{if(d.id){LATE.delete(d.id)}else busy--;if(d.err){if(d.err!='get')packOff(d.err);else if(!d.id)set(d.n).wait.delete(d.a);return}up.push(()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.compressedTexImage2D(gl.TEXTURE_2D,0,BC.COMPRESSED_RGBA_BPTC_UNORM_EXT,d.W,d.H,0,new Uint8Array(d.data));par();if(d.id)keepStill(d.id,t);else put(d.n,d.a,t)})};KIT.forEach(k=>{k.onmessage=heard;k.onerror=e=>packOff(e.message)})}
- const keepStill=(id,t)=>{ST.set(id,t);for(const [q,o] of ST)if(ST.size>3){gl.deleteTexture(o);ST.delete(q)}};
- function put(n,a,t){const S=set(n);S.wait.delete(a);const o=S.T.get(a);if(o)gl.deleteTexture(o);S.T.set(a,t)}
+ const noDepth=tex(null,{data:new Uint8Array([66])}),bind=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)},FULL=[0,0,1,1],ONE=[[1,1,1],[1,1,1],[1,1,1]];
+ const set=n=>TX[n]??={all:null,T:new Map,B:new Map,wait:new Set,sharp:0,real:0};
+ const up=[];   // finished work for the graphics card: {k: time, a: angle, f: does it}
+ const packed=d=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.compressedTexImage2D(gl.TEXTURE_2D,0,FMT.e,d.W,d.H,0,new Uint8Array(d.data));par();RC.set(t,[0,0,d.w/d.W,d.h/d.H]);return t};
+ const keepStill=(id,t)=>{ST.set(id,t);for(const [q,o] of ST)if(ST.size>(cfg.stills??3)){gl.deleteTexture(o);ST.delete(q)}};
+ const put=(n,a,t)=>{const S=set(n);S.wait.delete(a);const o=S.T.get(a);if(o)gl.deleteTexture(o);S.T.set(a,t)},putAll=(n,t,w,h)=>{const S=set(n);if(S.all)gl.deleteTexture(S.all);S.all=t;S.tw=w/8;S.th=h/5};
+ /* the workers. J: what is on the way, by name */
+ let KIT=null,lane=0;const LANES=cfg.lanes??2,J=new Map;
+ const packOff=e=>{if(!KIT)return;KIT.forEach(k=>k.terminate());KIT=null;me.packed=false;me.format='none';plain();console.warn('tower: no packed pictures',e);for(const j of J.values())j.no(Error('get'));J.clear();for(const n in TX)TX[n].wait.clear()};
+ /* without packing a picture needs four times the memory: fewer of them stay ready */
+ const plain=()=>{if(cfg.pack){cfg.keep=Math.min(cfg.keep,cfg.id=='pc'?9:14);if(cfg.plain)cfg.url=cfg.plain}};
+ const ask=(k,u,f)=>{if(J.has(k))return J.get(k).p;const j={};j.p=new Promise((ok,no)=>{j.ok=ok;j.no=no});j.f=f;J.set(k,j);KIT[lane++%KIT.length].postMessage({k,url:new URL(u,location.href).href});return j.p};
+ const start9=()=>{if(!FMT||!window.OffscreenCanvas||!window.Worker){plain();return}KIT=Array.from({length:LANES},()=>new Worker(new URL('./pack.js',import.meta.url),{type:'module'}));let ups=0;const guard=setTimeout(()=>{if(!ups)packOff('no answer')},7000);
+  const heard=({data:d})=>{if('up' in d){if(!d.up){clearTimeout(guard);packOff(d.err)}else{ups++;clearTimeout(guard);me.format=FMT.n+(d.up=='cpu'?' cpu':'')}return}const j=J.get(d.k);if(!j)return;J.delete(d.k);if(d.err){if(d.err!='get'&&d.err!='stop')packOff(d.err);j.no(Error(d.err));return}const[n,a]=d.k.split(':');up.push({n,a:a=='all'||a[0]=='s'?null:+a,all:a=='all',f:()=>j.f(d)});j.ok()/* the next file may come, also while this one waits for the finger */};
+  KIT.forEach(k=>{k.onmessage=heard;k.onerror=e=>packOff(e.message);k.postMessage({fmt:FMT.n})})};
  const setP=(e,l,p)=>{gl.uniform3f(e,p.x,p.y,p.z);gl.uniform3f(l,p.f,p.hy,p.t)};
- /* the two sharp neighbours, only if both are there; the two small ones */
- const around=(a,s)=>{const i=Math.floor(a/s+1e-6),p=mod(i*s),w=a/s-i;return w<.004?[p,p,0]:[p,mod((i+1)*s),w]};
- const sharpPair=(n,a)=>{const S=TX[n];if(!S)return null;const p=around(a,cfg.step);if(S.T.has(p[0])&&S.T.has(p[1]))return p;/* while it loads: a wider pair */const q=around(a,cfg.wide);return S.T.has(q[0])&&S.T.has(q[1])?q:null};
- /* phones: a light middle step, every 9 degrees. Its set has the name of the time with ~ */
- const midPair=(n,a)=>{const S=TX[n+'~'];if(!S)return null;const q=around(a,9);return S.T.has(q[0])&&S.T.has(q[1])?q:null};
- function pass(p,ta,tb,ra,rb,op,small){const both=p[0]!=p[1];if(op<1)gl.enable(gl.BLEND);else gl.disable(gl.BLEND);setP(L.eA,L.lA,pose(p[0]));if(both)setP(L.eB,L.lB,pose(p[1]));const s=p[2];gl.uniform1f(L.w,s*s*(3-2*s));gl.uniform1i(L.both,both?1:0);gl.uniform1f(L.op,op);gl.uniform4f(L.rA,...ra);gl.uniform4f(L.rB,...rb);gl.uniform2f(L.px,small?.5/small[0]:0,small?.5/small[1]:0);bind(0,ta);bind(1,tb);bind(2,DP.get(p[0])??noDepth);bind(3,DP.get(p[1])??noDepth);gl.drawArrays(gl.TRIANGLES,0,3)}
- const tile=a=>{const k=Math.round(a/9)%40;return[(k%8)/8,Math.floor(k/8)/5,1/8,1/5]};
- function level(n,a,op1,op2){const S=set(n);if(op1>0){const p=around(a,9),m=midPair(n,a),M=m&&TX[n+'~'].T,full=m&&(S.fm>=1||op1<1||!S.all);if(!full&&S.all)pass(p,S.all,S.all,tile(p[0]),tile(p[1]),op1,[S.tw,S.th]);if(m)pass(m,M.get(m[0]),M.get(m[1]),FULL,FULL,full?op1:S.fm)}if(op2>0){const p=sharpPair(n,a);pass(p,S.T.get(p[0]),S.T.get(p[1]),FULL,FULL,op2)}}
- const me={cfg,TX,packed:!!KIT,stat:{draws:0,big:0},pose,
-  sheet:async(n,b,mini=false)=>{const S=set(n),i=await createImageBitmap(b);if(mini&&S.all){i.close();return}up.unshift(()=>{if(S.all)gl.deleteTexture(S.all);S.all=tex(i,{});S.tw=i.width/8;S.th=i.height/5;i.close()})},hasSheet:n=>!!TX[n]?.all,
+ const around=(a,s)=>{const i=Math.floor(a/s+1e-6),p=mod(i*s),w=a/s-i;return w<.004?[p,p,0]:w>.996?[mod(p+s),mod(p+s),0]:[p,mod((i+1)*s),w]};
+ /* the two sharp neighbours. While the set is loading: a wider pair, in the same quality */
+ const sharpPair=(n,a)=>{const S=TX[n];if(S)for(const s of STEPS){const p=around(a,s);if(S.T.has(p[0])&&S.T.has(p[1]))return p}return null};
+ const ok=(n,a)=>!!TX[n]&&(!!TX[n].all||!!sharpPair(n,a));
+ function pass(p,ta,tb,ra,rb,op,small,tint,one){const both=p[0]!=p[1];if(op<.999){gl.enable(gl.BLEND)}else gl.disable(gl.BLEND);setP(L.eA,L.lA,pose(p[0]));if(both)setP(L.eB,L.lB,pose(p[1]));const s=p[2],T=tint??ONE;gl.uniform1f(L.w,s*s*(3-2*s));gl.uniform1i(L.mode,both?1:one?2:0);gl.uniform1i(L.steps,both&&mod(p[1]-p[0])>9?5:cfg.steps??5);gl.uniform1f(L.op,op);gl.uniform4f(L.rA,...ra);gl.uniform4f(L.rB,...rb);gl.uniform2f(L.px,small?.5/small[0]:.0006,small?.5/small[1]:.0006);gl.uniform3f(L.t0,...T[0]);gl.uniform3f(L.t1,...T[1]);gl.uniform3f(L.t2,...T[2]);bind(0,ta);bind(1,tb);bind(2,DP.get(p[0])??noDepth);bind(3,DP.get(p[1])??noDepth);gl.drawArrays(gl.TRIANGLES,0,3)}
+ const tile=(a,S)=>{const k=Math.round(a/9)%40,r=RC.get(S.all)??FULL;return[(k%8)/8*r[2],Math.floor(k/8)/5*r[3],r[2]/8,r[3]/5]},rect=t=>RC.get(t)??FULL;
+ const tone=(from,to)=>TONE[from].map((c,i)=>c.map((v,j)=>Math.min(1.8,TONE[to][i][j]/v)));
+ /* everything that shows one time of day, with its share of the picture */
+ function shares(out,n,a,w,dt,tint){const S=set(n),p=sharpPair(n,a);if(!tint){S.sharp=p?S.all&&S.seen?Math.min(1,S.sharp+.12*dt):1:0;S.seen=true}const s=p?tint?1:S.sharp:0;if(s<1&&S.all){const q=around(a,9);out.push({w:w*(1-s),v:0,go:op=>pass(q,S.all,S.all,tile(q[0],S),tile(q[1],S),op,[S.tw,S.th],tint)})}if(s>0)out.push({w:w*s,v:1,go:op=>{const A=S.T.get(p[0]),B=S.T.get(p[1]);pass(p,A,B,rect(A),rect(B),op,null,tint)}})}
+ let FB=null;const half=(w,h)=>{if(FB&&FB.w==w&&FB.h==h)return FB;if(FB){gl.deleteFramebuffer(FB.f);gl.deleteRenderbuffer(FB.r)}const r=gl.createRenderbuffer(),f=gl.createFramebuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,r);return FB={f,r,w,h}};
+ const me={cfg,TX,packed:false,format:'none',stat:{draws:0,big:0,level:0},pose,
+  /* the small set of one time */
+  async sheet(n,u,get){if(set(n).all)return;if(KIT)return ask(n+':all',u,d=>putAll(n,packed(d),d.w,d.h));const i=await createImageBitmap(await get(u));up.push({n,a:null,all:true,f:()=>{putAll(n,tex(i),i.width,i.height);i.close()}})},hasSheet:n=>!!TX[n]?.all,
   add(n,a,b){set(n).B.set(a,b)},blob:(n,a)=>!!TX[n]?.B.has(a),has:(n,a)=>!!TX[n]?.T.has(a),
-  async depth(b,deg=1,over=false){const v=new DataView(b=await b.arrayBuffer()),n=v.getUint32(0,true);let o=4+n*8;for(let i=0;i<n;i++){const a=v.getUint32(4+i*8,true),l=v.getUint32(8+i*8,true),k=a/deg,q=await createImageBitmap(new Blob([new Uint8Array(b,o,l)],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});o+=l;if(DP.has(k)){if(over){gl.deleteTexture(DP.get(k));DP.delete(k)}else{q.close();continue}}DP.set(k,tex(q,{r:1}));q.close();if(i%8==7)await new Promise(r=>setTimeout(r,0))}},
-  can:(n,a)=>!!TX[n]?.all||!!sharpPair(n,mod(a))||!!midPair(n,mod(a)),mid:(n,a)=>!!midPair(n,mod(a)),sharp:(n,a)=>!!sharpPair(n,mod(a)),
-  /* which pictures should be on the graphics card: near the angle, more of them in the direction it turns */
-  tend(times,a,dir=0){a=mod(a);const D=k=>{const d=((k-a+540)%360)-180;return Math.abs(d)*(d*dir<0?1.9:1)};let open=0;for(const n in TX)open+=TX[n].wait.size;
-   for(const n in TX){const S=TX[n],md=n.endsWith('~'),main=times.includes(md?n.slice(0,-1):n),room=md?main?10:1:main?Math.max(3,Math.floor(cfg.keep/times.length)):cfg.other??3;if(S.T.size>room){const L=[...S.T.keys()].sort((p,q)=>D(q)-D(p));while(S.T.size>room){const k=L.shift();gl.deleteTexture(S.T.get(k));S.T.delete(k)}}
-    if(!me.packed&&open<3){const L=[...S.B.keys()].filter(k=>!S.T.has(k)&&!S.wait.has(k)).sort((p,q)=>D(p)-D(q)),have=[...S.T.keys()].map(D),worst=S.T.size+S.wait.size>=room?Math.max(0,...have):1e9;for(const k of L){if(open>=3||S.wait.size&&!main)break;if(D(k)>=worst||S.T.size+S.wait.size>=room+1)break;if(D(k)>room*(md?9:cfg.step))break;S.wait.add(k);open++;bits(S.B.get(k)).then(i=>up.push(()=>{S.wait.delete(k);put(n,k,tex(i));i.close()})).catch(()=>S.wait.delete(k))}}}},
-  /* computers with packed pictures: the next one to fetch */
-  next(n,a){const S=set(n);let b=null,d=999;for(let k=0;k<360;k+=cfg.step){if(S.T.has(k)||S.wait.has(k))continue;const g=gap(k,a);if(g<d){d=g;b=k}}return d>cfg.keep*cfg.step/2?null:b},
-  fetch(n,a,u){set(n).wait.add(a);busy++;send({n,a,url:new URL(u,location.href).href})},waiting:()=>busy,coming:(n,a)=>!!TX[n]?.wait.has(a),lanes:LANES,
-  still(id,u,get){if(ST.has(id)||LATE.has(id))return;LATE.add(id);if(KIT)send({id,url:new URL(u,location.href).href});else get(u).then(b=>createImageBitmap(b)).then(i=>up.push(()=>{keepStill(id,tex(i,{mip:1}));i.close()})).finally(()=>LATE.delete(id))},hasStill:id=>ST.has(id),
-  upload(max=1){let c=0;start();while(up.length&&c<max){up.shift()();c++;me.stat.big++}return c},
-  /* a: angle, na, nb, k: times of day, hi: standing picture and its strength, f: place of the 16:9 frame, z: zoom, dt: for the fade from small to sharp */
-  draw(a,na,nb,k,hi,hk,f,z,dt=1){start();a=mod(a);const A=set(na),B=k>0?set(nb):null,ok=(S,n)=>S.all||sharpPair(n,a)||midPair(n,a);if(!ok(A,na)&&!(hi&&ST.has(hi)))return false;const two=B&&ok(B,nb)?k:0;
-   for(const [S,n] of two?[[A,na],[B,nb]]:[[A,na]])S.fm=midPair(n,a)?Math.min(1,(S.fm||0)+.2*dt):0,S.fade=sharpPair(n,a)?S.all?Math.min(1,S.fade+.16*dt):1:0;
-   gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(L.res,cv.width,cv.height);gl.uniform4f(L.fit,f.x,f.y,f.W,f.H);gl.uniform4f(L.zoom,z?z.k:1,z?z.x:0,z?z.y:0,0);setP(L.e0,L.l0,pose(a));
-   const h=hi&&ST.get(hi);if(!(h&&hk>=1)&&ok(A,na))level(na,a,A.fade<1?1:0,A.fade);if(two){const fb=B.fade,a2=two*fb,a1=fb<1?1-(1-two)/(1-a2):0;level(nb,a,a1,a2)}
-   if(h&&hk>0)pass([+hi.split(':')[1],+hi.split(':')[1],0],h,h,FULL,FULL,two?hk*(1-two):hk);me.stat.draws++;me.settled=(A.fade>=1||h&&hk>=1)&&(!two||B.fade>=1);return true},
+  async depth(b,deg=1){const v=new DataView(b=await b.arrayBuffer()),n=v.getUint32(0,true);let o=4+n*8;for(let i=0;i<n;i++){const a=v.getUint32(4+i*8,true),l=v.getUint32(8+i*8,true),k=a/deg,q=await createImageBitmap(new Blob([new Uint8Array(b,o,l)],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});o+=l;if(DP.has(k)){q.close();continue}DP.set(k,tex(q,{r:1}));q.close();if(i%8==7)await new Promise(r=>setTimeout(r,0))}me.deep=true},
+  can:(n,a)=>ok(n,mod(a)),sharp:(n,a)=>!!sharpPair(n,mod(a)),near:(n,a)=>{const S=TX[n],p=S&&around(mod(a),G);return!!p&&S.T.has(p[0])&&S.T.has(p[1])},count:n=>(me.packed?(TX[n]?.T.size??0)+up.filter(q=>q.n==n&&q.a!==null).length:TX[n]?.B.size)??0,
+  /* memory: the set of the time on the slider stays whole, of the other times the pictures nearest to this angle */
+  tend(times,a,hand){a=mod(a);if(hand&&me.packed)return;let all=0;for(const n in TX)all+=TX[n].T.size;const top=me.packed?cfg.keep+(cfg.spare??20):cfg.keep+6;
+   while(all>top){let w=-1,x=null;for(const n in TX)for(const k of TX[n].T.keys()){const g=gap(k,a),s=g<5?-1:g+(times.includes(n)?0:200);if(s>w){w=s;x=[n,k]}}if(!x)break;const S=TX[x[0]];gl.deleteTexture(S.T.get(x[1]));S.T.delete(x[1]);all--}
+   if(me.packed)return;let open=0;for(const n in TX)open+=TX[n].wait.size;for(const n in TX){const S=TX[n],main=times.includes(n),room=main?cfg.keep:2,L=[...S.B.keys()].filter(k=>!S.T.has(k)&&!S.wait.has(k)).sort((p,q)=>gap(p,a)-gap(q,a));for(const k of L){const g=gap(k,a);if(open>=(hand?1:2)||g>(hand?10:main?room*4.5:5))break;S.wait.add(k);open++;createImageBitmap(S.B.get(k)).then(i=>up.push({n,a:k,f:()=>{put(n,k,tex(i));i.close()}})).catch(()=>S.wait.delete(k))}}},
+  fetch(n,a,u){const S=set(n);S.wait.add(a);return ask(n+':'+a,u,d=>put(n,a,packed(d))).catch(e=>{S.wait.delete(a);throw e})},coming:(n,a)=>!!TX[n]?.wait.has(a),waiting:()=>J.size,stop(){KIT?.forEach(k=>k.postMessage({stop:1}))},lanes:LANES,
+  still(id,u,get){const[n,g]=id.split(':');if(ST.has(id))return Promise.resolve();if(KIT)return ask(n+':s'+g,u,d=>keepStill(id,packed(d)));return get(u).then(b=>createImageBitmap(b)).then(i=>up.push({n,a:null,f:()=>{keepStill(id,tex(i));i.close()}}))},hasStill:id=>ST.has(id),
+  /* hand: something moves. Then only the picture that is needed next */
+  upload(max,hand,times,a){start();let c=0;while(up.length&&c<max){let i=0;if(hand){i=up.findIndex(q=>times.includes(q.n)&&(q.all?!ok(q.n,mod(a)):q.a!==null&&(q.a%36==0||gap(q.a,mod(a))<=(me.near(q.n,a)?0:2*G))));if(i<0)break}up.splice(i,1)[0].f();c++;me.stat.big++}return c},pending:()=>up.length,
+  /* a: angle, q: two times and the mix, hi and hk: standing picture and its strength, f: place of the 16:9 frame, z: zoom, dt: for soft changes, scale: size of the drawing while it moves */
+  draw(a,q,hi,hk,f,z,dt=1,scale=1){start();a=mod(a);const out=[],h=hi&&ST.get(hi),hn=h&&hi.split(':')[0],hg=h&&+hi.split(':')[1];let soft=false;
+   for(const [n,w] of q.k>0?[[q.a,1-q.k],[q.b,q.k]]:[[q.a,1]]){const S=set(n),i=TN.indexOf(n),mine=!!sharpPair(n,a),others=mine&&S.real>=1?[]:TN.filter(t=>t!=n&&sharpPair(t,a)),here=mine||ok(n,a)&&!others.length,b=S.real<1||!here?(others.length?others:TN.filter(t=>t!=n&&ok(t,a))).sort((x,y)=>Math.abs(TN.indexOf(x)-i)-Math.abs(TN.indexOf(y)-i))[0]:null;
+    S.real=here?b&&S.real<1?Math.min(1,S.real+.1*dt):1:0;let v=w*S.real,still=h&&hn==n?hk:0;if(S.real<1&&b){shares(out,b,a,w*(1-S.real),dt,tone(b,n));soft=true}if(here){if(still<1)shares(out,n,a,v*(1-still),dt);if(S.sharp<1&&sharpPair(n,a))soft=true}if(still>0){v=here?v:w;out.push({w:v*still,v:2,go:op=>pass([hg,hg,0],h,h,rect(h),rect(h),op,null,null,Math.abs(((a-hg+540)%360)-180)>.02)})}}
+   if(!out.length)return false;const W=cv.width,H=cv.height,s=scale<.98?scale:1,w=Math.round(W*s),e=Math.round(H*s);if(s<1){const F=half(w,e);gl.bindFramebuffer(gl.FRAMEBUFFER,F.f)}
+   gl.viewport(0,0,w,e);gl.uniform2f(L.res,w,e);gl.uniform4f(L.fit,f.x*s,f.y*s,f.W*s,f.H*s);gl.uniform4f(L.zoom,z?z.k:1,z?z.x*s:0,z?z.y*s:0,0);setP(L.e0,L.l0,pose(a));
+   let sum=0,lv=0;for(const x of out){sum+=x.w;if(x.w>.004){x.go(sum>0?x.w/sum:1);lv+=x.v*x.w}}me.stat.level=lv/(sum||1);
+   if(s<1){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,FB.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,w,e,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+   me.stat.draws++;me.settled=!soft&&(!hi||hk>=1);return true},
   dispose(){KIT?.forEach(k=>k.terminate());for(const n in TX){for(const t of TX[n].T.values())gl.deleteTexture(t);if(TX[n].all)gl.deleteTexture(TX[n].all);delete TX[n]}for(const t of [...DP.values(),...ST.values()])gl.deleteTexture(t);DP.clear();ST.clear();gl.deleteProgram(pr)}};
- return me}
+ start9();me.packed=!!KIT;return me}
