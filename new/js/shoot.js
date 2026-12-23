@@ -1,0 +1,10 @@
+/* Only for making the files in 3d/pan (address with ?shoot): six views from the middle of a room become one all-round picture */
+export default (V,{THREE,R,scene,show,IN,mirrorsDone})=>{const N=2048,W=4096,H=2048,cam=new THREE.PerspectiveCamera(90,1,.04,3000),L=[[0,0],[Math.PI/2,0],[Math.PI,0],[-Math.PI/2,0],[0,Math.PI/2],[0,-Math.PI/2]];let F=null,q=null;
+ V.mirrorsDone=mirrorsDone;
+ V.shootPan=async i=>{if(!IN[i])return'';V.off=true;const old=R.getDrawingBufferSize(new THREE.Vector2);R.setDrawingBufferSize(N,N,1);F??=L.map(()=>{const t=new THREE.FramebufferTexture(N,N);t.minFilter=t.magFilter=THREE.LinearFilter;return t});
+  const dirs=[],e=IN[i][0];show(true);for(let k=0;k<6;k++){cam.position.set(e.x,1.5,e.z);cam.rotation.set(L[k][1],L[k][0],0,'YXZ');cam.updateMatrixWorld();R.render(scene,cam);R.copyFramebufferToTexture(F[k]);dirs.push(new THREE.Matrix3().setFromMatrix4(cam.matrixWorld).transpose())}
+  q??=(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{f:{value:F},d:{value:dirs}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+   fragmentShader:`uniform sampler2D f[6];uniform mat3 d[6];varying vec2 u;vec3 at(vec2 p){float a=(p.x-.5)*6.28318531,b=(p.y-.5)*3.14159265;vec3 n=vec3(sin(a)*cos(b),sin(b),-cos(a)*cos(b)),s=vec3(0.);float w=0.;
+${[0,1,2,3,4,5].map(k=>`{vec3 v=d[${k}]*n;if(-v.z>=max(abs(v.x),abs(v.y))-1e-5){s+=texture2D(f[${k}],v.xy/-v.z*.5+.5).rgb;w+=1.;}}`).join('\n')}
+return s/max(w,1.);}void main(){vec2 e=vec2(.25/${W}.,.25/${H}.);gl_FragColor=vec4((at(u+e)+at(u-e)+at(u+vec2(e.x,-e.y))+at(u+vec2(-e.x,e.y)))*.25,1.);}`}));m.frustumCulled=false;const s=new THREE.Scene();s.add(m);s.m=m;return s})();q.m.material.uniforms.d.value=dirs;
+  R.setDrawingBufferSize(W,H,1);R.render(q,cam);const b=await new Promise(r=>R.domElement.toBlob(r,'image/webp',.97));R.setDrawingBufferSize(old.x,old.y,1);V.off=false;V.draw();const a=new Uint8Array(await b.arrayBuffer());let s='';for(let k=0;k<a.length;k+=32768)s+=String.fromCharCode(...a.subarray(k,k+32768));return btoa(s)}}
