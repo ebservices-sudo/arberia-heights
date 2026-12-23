@@ -1,0 +1,29 @@
+Copyright (c) 2026 EB Services. All rights reserved.
+
+This project is NOT open source. It is public only so that the website can be
+shown at https://ebservices-sudo.github.io/arberia-heights/
+
+Without written permission from EB Services you may not copy, download for
+reuse, change, republish, sell or host this project or any part of it. This
+covers the design, the 3D model, the pictures, the text, the floor plans, the
+data and the code, and also earlier versions in the history of this project.
+
+You may visit the website and share the link to it.
+
+Rights that the law or the GitHub Terms of Service give you stay as they are.
+To ask for permission, contact the owner of this GitHub account.
+
+
+Parts made by others
+--------------------
+These parts do not belong to EB Services. They keep their own licences, and
+the notice above does not apply to them:
+
+- three.js and OrbitControls (3d/home/lib): MIT, (c) Three.js Authors
+- Leaflet (assets/vendor): BSD 2-Clause, (c) Vladimir Agafonkin, CloudMade
+- jsPDF (assets/vendor): MIT, (c) James Hall and contributors
+- svg2pdf.js (assets/vendor): MIT, (c) yWorks GmbH
+- Inter and Inter Tight fonts (assets/fonts): SIL Open Font License 1.1,
+  (c) The Inter Project Authors
+- Surfaces and some 3D objects from Poly Haven and ambientCG: CC0
+- Map: (c) OpenStreetMap contributors, ODbL

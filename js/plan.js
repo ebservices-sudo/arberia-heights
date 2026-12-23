@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 /* The flat plan in the new design: one floor with its homes, or one home with its rooms. Data from plans.js and apartments.json. */
 const $=q=>document.querySelector(q),euro=n=>'€'+n.toLocaleString('en-US'),cap=s=>s[0].toUpperCase()+s.slice(1),P=window.Plans;
 export const layout=n=>P.layoutForFloor(+n);

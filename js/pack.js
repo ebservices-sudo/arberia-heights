@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 /* Worker: loads a picture and packs it for the graphics card, away from the page, so the tower keeps turning smoothly.
    Computers: BC7. Phones: ASTC 4x4. Both use one byte per pixel instead of four */
 const VS='#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';

@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 import * as THREE from 'three';
 import {OrbitControls} from 'orbit';import {grab,cancel} from './net.js';
 /* The live 3D. Two levels of the same homes:

@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 /* The floor plan of one home as a PDF: the same drawing, areas and price as on the page. The PDF library loads only when somebody asks. */
 const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=new URL('../assets/vendor/'+src,import.meta.url);s.onload=ok;s.onerror=no;document.head.append(s)});
 /* print colours: [fill, stroke, line width, text size] */

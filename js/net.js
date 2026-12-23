@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 /* All big files come through here: real progress, three quiet new tries, a stop button for pictures that can wait, and never an endless wait.
    low: this file can wait. It stops the moment something important is asked for (hold) and goes on afterwards */
 export const NET={last:performance.now(),failed:0,module:false};

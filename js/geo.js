@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 /* Worker: unpacks and decodes the shapes away from the page, so the picture never stops while a home loads */
 const unzip=async b=>{const h=new Uint8Array(await b.slice(0,2).arrayBuffer());return h[0]==31&&h[1]==139?new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b.arrayBuffer()};
 /* every number is the difference to the one before, low bytes first (scripts/phone_geo.py, scripts/fl_pack.py) */

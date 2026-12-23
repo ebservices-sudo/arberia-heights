@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 /* The measuring panel, only with ?perf in the address. For the owner: what this phone really does. Nothing is sent anywhere */
 const M=window.PERF??={},t0=performance.now(),ms=x=>x===undefined?'...':(x/1000).toFixed(2)+' s',B=document.body;
 const seen={},homes=[],stops={};let place='',placeAt=0;let turnBegan=0,flight=0,homeAt=0;const mark=k=>seen[k]??=performance.now();

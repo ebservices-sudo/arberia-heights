@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 /* Only for making the files in 3d/pan (address with ?shoot): six views from the middle of a room become one all-round picture */
 export default (V,{THREE,R,scene,show,IN,mirrorsDone})=>{const N=2048,W=4096,H=2048,cam=new THREE.PerspectiveCamera(90,1,.04,3000),L=[[0,0],[Math.PI/2,0],[Math.PI,0],[-Math.PI/2,0],[0,Math.PI/2],[0,-Math.PI/2]];let F=null,q=null;
  V.mirrorsDone=mirrorsDone;

@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 /* Arbëria Heights: architectural floor plans, drawn in code.
  * Units are metres. North is up. Building plate is 32 x 19 m.
  * Works in the browser (window.Plans) and in Node (module.exports),

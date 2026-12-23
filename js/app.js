@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 /* Arbëria Heights, one page: the tower is the first screen. Floors, homes and rooms open over the same page, the sections stand below it.
    Three rules: a tap moves in the same frame, nothing waits for a download, no messages while something loads. */
 import '../config.js';import './plans.js';

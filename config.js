@@ -14,6 +14,7 @@ window.SITE = {
     completion: 'Q4 2027',
     completionYear: 2027,
     disclaimer: 'Arbëria Heights is a concept project created for demonstration purposes.',
+    copyright: '© 2026 EB Services. All rights reserved. The design, 3D model, pictures, text and code of this website may not be copied, reused or republished without written permission.',
     year: 2026
   },
 

@@ -1,3 +1,4 @@
+/*! © 2026 EB Services. All rights reserved. No copying or reuse without written permission. See LICENSE. */
 /* The turning tower, made of finished pictures. For any angle in between, the two neighbours are moved to the exact camera
    with the real distances of the scene, so there are no steps. Three sets of pictures per time of day:
    small: all 40 angles in one file, only for the first moment
