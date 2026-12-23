@@ -29,6 +29,7 @@ export function makeTower(cv,cfg){
  void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);p=(p-zoom.yz)/zoom.x;vec2 u=(p-fit.xy)/fit.zw;vec3 c;
   if(mode==1){float ba,bb;vec2 qa=find(dA,u,eA,lA,ba),qb=find(dB,u,eB,lB,bb);float ka=((1.-w)/(1.+ba*ba*.35)+1e-4)*out1(qa),kb=(w/(1.+bb*bb*.35)+1e-4)*out1(qb);c=mix(pic(a1,qa,rA),pic(b1,qb,rB),kb/(ka+kb));}
   else if(mode==2){float ba;c=pic(a1,find(dA,u,eA,lA,ba),rA);}else c=pic(a1,u,rA);
+  if(${cfg.free?'true':'false'}){/* the tower stands free: the sky goes on above the picture, the street ends in the dark of the page */if(u.y<.06){vec3 s=vec3(0.);for(int i=0;i<6;i++){vec2 q=vec2(${c0.toFixed(6)}+${cw.toFixed(6)}*(.1+.16*float(i)),.012);s+=mode==1?mix(pic(a1,q,rA),pic(b1,q,rB),w):pic(a1,q,rA);}c=mix(s/6.,c,smoothstep(0.,.06,u.y));}if(u.y>1.)c=vec3(.047,.071,.114);}
   c*=mix(mix(t0,t1,smoothstep(.06,.34,u.y)),t2,smoothstep(.8,.95,u.y));o=vec4(c,op);}`;
  const sh=(t,s)=>{const q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);return q},pr=gl.createProgram(),vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);
  let L=null;const start=()=>{if(L)return;if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getShaderInfoLog(fs)||gl.getProgramInfoLog(pr));gl.useProgram(pr);L={};for(let i=0,n=gl.getProgramParameter(pr,gl.ACTIVE_UNIFORMS);i<n;i++){const q=gl.getActiveUniform(pr,i).name;L[q]=gl.getUniformLocation(pr,q)}['a1','b1','dA','dB'].forEach((n,i)=>gl.uniform1i(L[n],i));gl.bindVertexArray(gl.createVertexArray());gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)};
@@ -82,6 +83,6 @@ export function makeTower(cv,cfg){
    gl.viewport(0,0,w,e);gl.uniform2f(L.res,w,e);gl.uniform4f(L.fit,f.x*s,f.y*s,f.W*s,f.H*s);gl.uniform4f(L.zoom,z?z.k:1,z?z.x*s:0,z?z.y*s:0,0);setP(L.e0,L.l0,pose(a));
    let sum=0,lv=0;for(const x of out){sum+=x.w;if(x.w>.004){x.go(sum>0?x.w/sum:1);lv+=x.v*x.w}}me.stat.level=lv/(sum||1);
    if(s<1){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,FB.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,w,e,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.LINEAR);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
-   me.stat.draws++;me.settled=!soft&&(!hi||hk>=1);return true},
+   me.stat.draws++;/* only until the canvas has taken over: is there really a picture on it? */if(me.check){let m=0;const px=new Uint8Array(4);for(const [x,y] of[[.5,.5],[.4,.6],[.6,.6],[.5,.7],[.1,.9]]){gl.readPixels(Math.round(W*x),Math.round(H*y),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);m+=px[0]+px[1]+px[2]>36?1:0}me.good=m>=3?me.good+1:0}me.settled=!soft&&(!hi||hk>=1);return true},
   dispose(){KIT?.forEach(k=>k.terminate());for(const n in TX){for(const t of TX[n].T.values())gl.deleteTexture(t);if(TX[n].all)gl.deleteTexture(TX[n].all);delete TX[n]}for(const t of [...DP.values(),...ST.values()])gl.deleteTexture(t);DP.clear();ST.clear();gl.deleteProgram(pr)}};
- start9();me.packed=!!KIT;return me}
+ me.check=false;me.good=0;start9();me.packed=!!KIT;return me}

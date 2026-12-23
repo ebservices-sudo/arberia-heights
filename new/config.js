@@ -64,7 +64,7 @@ window.SITE = {
     processH: 'How buying works',
     processP: 'Five clear steps from your first visit to your keys. We walk you through each one and put every payment in writing.',
     interiorsH: 'Inside the apartments',
-    interiorsP: 'Warm oak, light stone and matte black fittings. Large windows, and a balcony or loggia in every apartment.',
+    interiorsP: 'Warm oak, light stone and brass fittings. Large windows, and a balcony or loggia in every apartment.',
     buildingH: 'Built properly, from the ground up',
     buildingP: 'What goes into the walls matters more than what goes on them. These are the specifications in our contract.',
     locationH: 'Close to everything, quiet when you get home',
