@@ -2,141 +2,61 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arbëria Heights · Apartments in Dragodan, Prishtina</title>
-<meta name="description" content="Arbëria Heights is a 16-floor residential tower in Dragodan, Prishtina. 90 apartments, underground parking and a quiet courtyard, ready in 2027.">
-<meta name="theme-color" content="#0E1A2F">
+<meta name="description" content="Arbëria Heights is a 16-floor residential tower in Dragodan, Prishtina. Turn the tower, choose a floor and walk through the homes in 3D. 90 apartments, ready in 2027.">
 <link rel="canonical" href="https://ebservices-sudo.github.io/arberia-heights/">
-<!-- DEPLOY STEP: og:url and og:image are absolute and point at the live address -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="Arbëria Heights · Apartments in Dragodan, Prishtina">
-<meta property="og:description" content="A 16-floor residential tower in Dragodan, Prishtina. 90 apartments, ready in Q4 2027.">
-<meta property="og:url" content="https://ebservices-sudo.github.io/arberia-heights/">
-<meta property="og:image" content="https://ebservices-sudo.github.io/arberia-heights/assets/img/hero-1440.jpg">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E1A2F">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ebservices-sudo.github.io/arberia-heights/"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Arbëria Heights · Apartments in Dragodan, Prishtina"><meta property="og:description" content="Turn the tower, choose a floor and walk through the homes in 3D."><meta property="og:image" content="https://ebservices-sudo.github.io/arberia-heights/img/share.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Cpath d='M9 24V9h3v15zm5.5 0V13h3v11zm5.5 0V6h3v18z' fill='%23F6F6F4'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" type="image/avif" imagesrcset="assets/img/hero-960.avif 960w, assets/img/hero-1440.avif 1440w, assets/img/hero-1920.avif 1920w, assets/img/hero-2560.avif 2560w, assets/img/hero-3200.avif 3200w, assets/img/hero-4096.avif 4096w" imagesizes="(max-width: 1099px) 92vh, (max-aspect-ratio: 2560/1593) 161vh, 100vw" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=20261221f">
-<script>window.ASSET_V='20261221f'</script>
-<script src="config.js?v=20261221f"></script>
+<script>window.BIG='3d/'</script>
+<link rel="preload" as="image" href="3d/sq/blue/m0000.webp" media="(max-aspect-ratio:72/100)" fetchpriority="high" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/inter-tight-latin-500-normal.woff2">
+<link rel="modulepreload" href="js/app.js"><link rel="modulepreload" href="js/tower.js"><link rel="modulepreload" href="js/plan.js"><link rel="modulepreload" href="js/net.js"><link rel="modulepreload" href="config.js"><link rel="modulepreload" href="js/plans.js">
+<link rel="preload" as="fetch" crossorigin href="apartments.json">
+<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="3d/up/blue/mini-w.webp" media="(min-aspect-ratio:73/100)"><link rel="preload" as="fetch" crossorigin fetchpriority="low" href="3d/up/depth-wide.bin" media="(min-aspect-ratio:73/100)"><link rel="preload" as="fetch" crossorigin fetchpriority="low" href="3d/sq/blue/mini.webp" media="(max-aspect-ratio:72/100)"><link rel="preload" as="fetch" crossorigin fetchpriority="low" href="3d/sq/depth.bin" media="(max-aspect-ratio:72/100)">
+<style>:root{--tiny-w:url(data:image/webp;base64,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);--tiny-t:url(data:image/webp;base64,UklGRqoUAABXRUJQVlA4IJ4UAADwZQCdASrwAPAAPwF0slErJySqrPTKkWAgCU3XqD+YSjB7ygz4k/Kb1r0zf3LpEeqXnX7H/yS2UVyLxcdUv1SU2UD47eCPzr1F3ufm3MC9yI4+VUzJvw+VyHD4qygpGFKLbfMuWo6YVPBIkScqe1wP+Wc9VHD96hUGPsuh/X641rMU0qUR8ARzWC0XIeKhsoro2y1b7eIXjGD+nSAjtduT3nu3FFJO6A/Xm2IBJwvJ6iuJgNqLMQIQqRiF/doID5R/v3gPHtc9/C+/UrDf30TNO+JcyIlIDUXnYuy0NEh/nSUiTyW7JaRKiFYXOvXeGgKDWi+Yogn3VSmVTK73eG9rwOb/6YnQSPBF1RIuWHA6GHc3Jz0+dg6dzi5Mx5lm/6DxWSssnG3aLhiMPRKvHqHm/WtxKSlcvR671u8KTmLRlGLs/W2VHFz7plRefiepfg/eCL4wq3ZxjztfeUYbFwB9oi7+6p6gv3umYqCOLMO8/yqOgQ4jGOuCeq4a4KhLsctQkEWxeLvlUj455Zu42k1jmcw2WkWZ3MsEJdkUB9S/FcMEEvcofoRgfM225m2f7QBdmVdzXDTdv2Lr/6jHg1GrQppplXHKtFyyQ45Ogd6VtotRUlUCy2ET1N/cRoKiBaRB9MoHVoiJe/Z+60LlZK/YmwxdAsuat/qXtZA1BN8vhJO/czbeY715Idw4oWDFH73Z4TOm26OLQ0s52AtdO18+b+Gx5a6LqwDRXjUxQ2X/EjwVAu40Vi/1XEYg6s/7SOyu6bk5Q8XdLKRVy41bYUJ23LbduWQXnYlz10zF6MxkFvt+6roJXOshq42xcZsmoesOOJSmb2RP+GMqbDFsF2mrSeZs6Pwa3ex9hKqUtUjFpnUJxBm464YtlY2YJWw8MT+wkrDOrStMiNDg+P4h7kllm3Tw0sxvJws2+ZjLIJ5PChvTabWFb/2W4fmgYU2ww+2Y6NjDPw3Qnyhnbu4Eu78YXxn6oQQfT5kz4UbTEhozf2omuAO7amFr1DpU+6T8nJOef9+nnigUujhv1/9221q/MypOJiLcCINZf05uBoFg6DbCRWS44h9QXyrkQi5snU/eMlNSofJFgAD+1+T/283B3BAH6qw7m5RB8jVu9fBEPSHQs5XosBx1qb0qsTF6o14LKpSdaJJ4qWzSYKkcPcOZVFHPt4yNZAjo0xc4XylHM1HU1Eto9gI/mCnbV/mpDExkmPeSUFeYdI8WMjO63noklV/GV3gXYZSEZE946mSIIajDLXMz3xxCNXKvEwLcwprWJzZa0cugOvrR8BHcESVG0SDpAD4Pr8ZXBBxZvBdVo+PV1ruaH5wL4qXSd1+vKnq3zuV6RcNczBm5uL+LlslDmRarMKp2zOM761UqP/9LZSVrHrThimx1WD9d61ygc/GEVMJncCbNyUuLOSW7KPnUjUGibcY/B66EJslbpW6NGF9HRvyei/J231NfN1czdJd57IRD0p+GAXPrL1taTVnQdSFXoOSSTglUCC6ADhXap6kmQ66M0cvP6AggKStdJdMNxlzlPABwMXL1x2G9tPMKE7cc8bRGNNmoUN7meJw7mmTBoRJUOo2z7KIyA4mEgMQMdxDZvaocnsT6ef+gnZgZ/dR15BEqvGX4T94dQ19LhjdBdMTfKhn0M9oShPb3z/+tPDc9Tr2rY6GIi0xrzs5zAh/zXzy9SubVr1y62eBpt3BFp33aE91nbD1rruX4bQUvVsd9fOL55uioPvaZDSDmFS9PNR3IZSeQuOcSoPgm3oRBIe7PWZEOMxleAxXcDFjUJFAcKVlGGzYGQ7ghOh242Td8tmWdPuKTVPuxoJrjExy3UjgoCSjvzkkq6W0LazBnN4YH3EeEnAQUixC5vGxc9wXfsf08ntIvaSNZuXvLHUXOAyIaOEycd0NeFVNPtzfAYhje1UJI4/ety+pN0SmaMDzWYjjwnLrm/ioJqkuv3Nv1+1UHWhBDwcne/XsMpYe1EOHfHiOteVITei/yrwT8rALnO/RdsuZaI+ynn7c5yhHOW+27/rPVpN3dAvlmJ73+A1xO+ylkOn76SdRRGF4LoogVwlVnIFqpP25V0WuSheIMruVhON1XHbXsy/gJQLrbywvUZ+soFqIhbk35HtInFwP1FvV9MN+yYbZQDTUUturS5SMKJ+JqWe1usA+NU7Hh+WwCfww1Mzmy3rfwIEHkVxR4navI/ee4RfU+e+V+8npGHQSBpTYemj5eMmZgJh5nkRKT4reAcgzyKu69Tm1QTq0O3zC0ENVfw9C1FfPBxKk3P/mEIfnk7BSGbEHMkOrLY3ev6jBeCTWpXGC+Sw5BaPuxYWo2zhNSubp7AOP5yXgVvxhpQGFF35msY0+nduY3qvft6Eu2YjR/FMBs0s/hMUjOKHzfXOYQI4Gz1ZWQhRCgwxxQ84veFfMSz8YXiY4toC17VE0jZoCJDeGXFfBFLRmjn+IBj8Qp/+tuKCkgQ9uCiiJrSkkdv5q7SEMT4X0itUU74MfaqZLz66iVrfTU7U+GdJ9TJCKCiAs+boTo8g6OzUb9IMG5TsZjdjeBOVjWot9TIC80QQqGTlsR0VL0DelmWdDTNPyozy/jzSRxVimJZQ3PdDA4m019jELTHgy/luVFGGP/4MyF/miR+fxaZxGydAvI70Pb1N9AOjdF6mGacWMsm8BslWMNz9GEYVWGsr+ykFX8/CBmko9Uqjb0i8/qz/pPbHv+ByY2/E/eGX9kiu2xnzKfcaQs06Zl+h/wMtJ3BfXZvwpkMe73Zw8n8l1PTCrLP+8rbYAtT3jYSUDFoKIbVoCFQtrb1JCdIXZib+0cm1MVHVwrkCRbmuh9DD0OPlsU/JkkV2H4w0K/Bxe0GCn5PW2AkxTQzntM3r6to1SzppsGqtvylBZCyylNSipndQeASULjW9Us6SkeTeqDY37PZcDOdBg0G+1YMoSdAUXQupROJIiTmKiKF4KIraWXOtCTqcNRNhOb1oa7/OngTfEQ5KXFLX/OhfADdNkKWI0AuhTJfT6ZdamE7kIDy6zTh8otfuWuhiJLrIqF8yR5QZ7QzfCGqcR5/UsVTuT28kvaHcgWNT1p5PP92WweLwSYyjeS+wgM1Y+MAQGQ7RtiMe/72unPam10ET60CxypunEDBcUPAFviyS0LuekTXQcD3AvKn4CjMGKry/19NKSJwzOBS2l9N6pX/0KJjeZyr0VXfnXmS2CrV8f3Z+iYDcJud5XIxc1hYWtsZ5pMPrjzH3ZZIDyHf27a5IcaGs5r9SlYjXeBwtHeZHvC068KxRbVsBR+fD0oO9dI0RZLnaUinosBSmdVM5kibBWbsDJZQwPs7qWUhPk7lhpH9uu7cw5wwP63ogDiF3Bh8pcRzacW+eY6v6hSFl08iVOkEjH+EZTjIiTd440her5SkTpffk6/MgN2a3McYZTAblzi7i/i0ZfoEGJ3iTrNxD2RRjBTiXOzsyI27GlBxtFfmI3ROWbvpp4JQR+Z6/KdGXn8RIJeMH+ftm4CpfGYk9KdRdeK6apcaP68G45KN4DNZUYJ9u5qcXEUahsEOGyuUmKNQLknvj+GBaSsfIoO4Vjjp2z/KQ3uXVgliNF2C4fIrB1aJ4/jNVu8m7iH1VtGL2wvdhwftPzLjqnankTWsqXDl5Qa4tXoVlOAxTNrO/hK4jrgzMEnUwmUJncunr4QWJ0t0+B1rIY0yd3lT+Qt5dDVuBz2pB0S6vQWDREonFqVLwlXJThcA96KWRiT6kTHBzdYk66VAChMUphpDX/H6tHKwmjPnWhnN/gvN3d235pxwrqYwfLmuMtYV9TwFcb+M5PZ8aWePA9v2v91KHQXIBKigQTGCRGIATuppgW+W0UxkYUYu2hu99p/sPsMFRvvHuy1YvN/QLGjxiAxb9ZSiQAU1OCzzvZw+8EU0D1jPBsHzYhNj6y2hluiQUCZFutRNdhHbmLnIwZBfTDTXwdJNSoMvG3CnHBTyVtOyo0eLNW8R/Zn0/ZPITIDWBisbedplVJtcO7wUnSKrOlH/6Y75k2TE0VNVSxwO0lu0dm9VN7k3WXCDNlTTkp6TBeKNPqKd6KXhTo3puQ4/7FFXGXppHXmncnhjCgLi5EauDyy6St9fKXCwOhbo/smaSx7T35OB6xUw1V7BG6Zc0qFNyOJd5/St7rjZ1Hnz1Wv9ZCltm8XW/xrvIa2iWiX2/Hn8/d6ZUeH1Bcq47GJmTTE2XdpwFwizSgZUHMX0QM5PZeM10nFxNIy9FAjAjQCM5PJYxcqotTeRy5I40Kmu/oyTNgAPWqX+/9nlfHzyHnnVghTJAPzm1QMNtL7Z1HeHhQq9dk1IdoHWitn4OpeDMGGGii55gbwoIfaO/3g0/LvSNMu0t9n8AtoqYKF4yTK839BUWCxNwaussCYAN1+6i7Ft6Ry80TFNM/IUTZCyhuOUhjztXJa9IhPpJhRj8cnFXXNIgw9FRMUrc7/WI6cZvLXwPqGEu3C7yAX//tT+uOhuwX9qNYDhW6tvK7+hx/FlfMxTi8b9KGIEGvc4wnDEBLNRjZMy1eCNUhC+IOtGdBNfzRbYc2HPynju+dpsK8R6bHmU2KigyolIXuacc1ufd0U/6H0gTkTbfSVXyN2qEH9Bk64JcEzSyZKVha/O62pXA7+noNXSAvx6h05LU7k0KFf2x902CEfCkbVfPCbUJgCLb4nrZV6Dj52AgMNjS8dJCH0QppLIyPFcq4XrNPUZoh+OT7AxgVxEQXeaAday1xsaoTRjZFqTarTdtJUDuuGlNgJAdbJia3nIh3PoYw0N3d+8Q/7rfxebEOUKi5Tfcmyau6KPjjDfEJuyO80T36xhfLmEYYUMosvAWxwpquSesYxCJ7K/sPJa+e1jaNubpoHv2jD7SzUpwprQPa11oQvjhwyWKEm+B3Fuc6kKrpHdM5cv8w+TlEbEmVx39Tkgi95gh88cPFA2krj4Cgc0R44aPkkDjVNlbEvohFCAisAeIa6USoDgWn6kGKkGdhFBxOb1chZugPTOfDWWpYS30AvJ6cSA7hoPqQpEFpLXb2BhmPuXMrduphZwMByEMYmdHX7fDTPID9XoyYQ2R342o/jquoYYppi25XlRRp25qv7zQWJ5pHEU5T70Ysj91CcSwuqbYP8xnzBmyDOEGeAM0tj7aqUKTCP+aIbXISLd8TB7G5jUvoz8L3PcS/rirjFiE7qby4vBg4JTVO9R2fed+zhHfUpoIbFx+VZYHLW1CygIXcq6btT3sbd4Sdmi4IHDkZCbJzXMvN+L2tGzF663wl5lfT8XJVu71H68rfwB/XoAdInpxMKlTUZE/gvMoalG4xQKY+uQMAM0aUbFRVvZysYDXy69wDNp+1TKmB5qHva/XsXMZtpPaNScoKKO90wsKn58nkOtuIwXWftITUWjJXee0TimpfbVKtcYYaHdAQPsBKCwGl5wspi5ND0q/WCVbIY/jlHDHYhAZlyoS3il+saagawOSC876T7QLJN84qL21qbd+vq36F/Jc2RUQX9BGoJvJeosSPzm4XyilE1Ro92my9CCGWxexwCmN/tlHMpx5mg9IPkZCmeAduqCG0rkkFpYsOBkUWEYF07mFSELM6+6o5K6Z035k9CPPPN/iWY+R8rTna01LnNE+y+cmb/68iKpj4aaIMg6h6qs+KT8G4cKSHQ6WUqjz6pTmnjKQeflki/N2OVSxAm3OeqGCKvHkjHfgRr8dWzX1PbBTgjH1EGZPa4AGLUOMRR54NYPWbCaceXHFKEIqmBCn2gEkl4rZmFs0GAJmRV2p0wZIBdToM0Tz5WtUaYpejBmJipH/E/0vmMrFXhb4zeki5kiPUOkQjuwk9TW0kPnPMH1zqOPynvKGQ7ynsFs8RMLYMFIsQIAZu/JuK70Iedx2uM0mIi6rzphCtxRx6Fvru5ocfMmRm46NJFD4ShhIpO81+nHVbu64hxkBlvxlYomjzOkMaChKJYrsyeddacL4+EFHjm7CvQfJ17+nHyDz78pMeOLm46u+V53ukWFHBznQ4/bp99ptKFBLghOzHF/IuS/dmpxyE7me847s27vD9H+sE5rK8BfCKFJzbaExlUHkEvOXLHqXnFIeGC4/OjK/Jv0pXBlDqkO4CLyu4yXJRPbX9M7hm/wBSazjXmTbBAU3nJsBxQVwQ/AiNyyORLQba19vGg8Fj6DXVQLkbncdaWqYjoh24ok8yaqNmZ8AI2unFlQlq55q9mMsPfU8TmL8KK88MBeUG3H0onBgDayxkN/GN1Ma5JJas+Dq/rj3eDMJGL+hdD4RxwoLel23uMkrJTWi1kahcHimvvr16XDUqRZgRymNaksx8yGZcWYt3kA+H7ZKB4uzWerA7YLsFardGn8cOZDWQbjN8PYvEsvlmo+pIHYBF0g/mUb6ALVsm9Lg7G8bEX4i6tpjnqq5Z3AYpO5ZpnWtb1loKH9t+bJY0GnpMt/UrMo2+0MOcrNsfmqjNNzUfzzubFqq+QGU8DAjwJb+oJhBou9AaWVZbxRSpVeY9MFBJQI4LDgviiDzOf0TuQHj3fJIOMekdhcOQH1MUHchA7mpdpzsAJuMJZxu/QwKpgs19iYs6uMVkG3QNQZCvuW4Ld/CRRYh1gZOPfvxdXE1xT6/928ICNRvwKvPsHwRp+JGlqegzRVunH5bS+QNSJCGl2A3NIrpWJdH9MgWOJH4UV0MmGocplN6SuPJ4qiZYgsYbzWB/Rx+qN8u4nZMzwMfjSM/qwp2Y/GQn7vQzJa5OBAEpU5W81P7Ighi/vJkTSOaSdOQKGRbwCpTHzwuMmO5Mj7ZW6Rk3f4TAoHn3KRslnCqIntlwaZYAMAJaaosvj39CavWFcdH2mKTqcCXylO0im3Q2ttBiLEjhpWSKD+ZXzycxIJab49jFF+38GxsMzpbcLWvhRQp1NNBp/JgM/SwLBTwjFCeFqoVu/g2vNiVpdqEaAhpZIFTbsfR9BgDL9+afRMLPzs5IdXPj3BnDf2K9izTRSsFuRm+NKwtyOXOJPGplDltuR+jIWSRDcNZBxah0oygwbnTnyfxAA)}
+@font-face{font-family:Inter;src:url(assets/fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:Inter;src:url(assets/fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Inter Tight";src:url(assets/fonts/inter-tight-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}:root{--warm:#f6ead8;--dark:#1b1a18;--glass:rgba(18,22,30,.46);--gl:rgba(255,255,255,.17);--go:cubic-bezier(.22,.7,.2,1);--pad:clamp(14px,2vw,30px);--vh:100vh}@supports(height:1svh){:root{--vh:100svh}}*,::before,::after{box-sizing:border-box}[hidden]{display:none!important}html{scrollbar-width:none;-webkit-text-size-adjust:100%}html::-webkit-scrollbar{display:none}html.lock,html.lock body{overflow:hidden}body{margin:0;background:#0c121c;font:400 16.5px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}main>section:not(#top),footer{visibility:hidden}#top,#layer,#nav,#floors,#tag,#note,#wait,#mmenu{color:#fff;font:400 15px/1.45 Inter,system-ui,sans-serif}:is(#top,#layer,#nav,#floors,#note,#wait,#mmenu) :is(h1,h2,h3,p,dl,dd,dt,figure){margin:0}:is(#top,#layer,#nav,#floors,#wait,#mmenu) :is(button,a){font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}:focus-visible{outline:2px solid var(--warm);outline-offset:3px}#top h1,#layer h2,.brand b,#price{font-family:"Inter Tight",Inter,sans-serif;font-weight:500;letter-spacing:-.01em}#top{position:relative;height:var(--vh);min-height:480px;overflow:hidden;background:#0f1b30}#layer{position:fixed;inset:0;z-index:40;overflow:hidden;opacity:1;overscroll-behavior:contain}#layer.bye{opacity:0;transition:opacity .25s}canvas{display:block;outline-offset:-4px}#hero{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}#hero.gone{opacity:0;visibility:hidden}#hero.now{transition:none}#hero img,#hero::before{position:absolute;left:50%;height:var(--H);width:var(--W);top:calc((var(--vh) - var(--H))*.8);margin-left:calc(var(--W)*var(--mx));max-width:none}#hero{--H:max(var(--vh),56.25vw);--W:calc(var(--H)*16/9);--mx:-.5}#hero::before{content:"";background:var(--tiny-w) 0 0/100% 100%;filter:blur(calc(var(--vh)*.004))}@media(max-aspect-ratio:1/1){#hero{--mx:-.583}}#turn,#scale,#pickf{display:none}#tower{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#tower.on{opacity:1}#tower:active{cursor:grabbing}#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;opacity:0;pointer-events:none;z-index:2}#c:active{cursor:grabbing}[data-at=floor] #c,[data-at=home] #c,[data-at=room] #c{pointer-events:auto}#hit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#lit{fill:rgba(255,226,178,.20);stroke:rgba(255,238,212,.75);stroke-width:1.2;opacity:0;transition:opacity .25s}#lit.on{opacity:1}.glass,.pill{background:var(--glass);border:1px solid var(--gl);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25)}:is(#top,#layer,#nav,#floors,#wait) .glass,:is(#top,#layer,#nav,#wait) .pill,.pill{background:var(--glass);border:1px solid var(--gl)}.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:99px;white-space:nowrap;transition:background .25s,border-color .25s,opacity .45s var(--go),transform .45s var(--go)}:is(#top,#layer,#nav,#wait) .pill{font-weight:500}:is(#top,#layer,#nav) .pill:hover{background:rgba(40,46,58,.6);border-color:rgba(255,255,255,.3)}:is(#top,#layer,#nav,#wait) .pill.warm{background:var(--warm);border-color:transparent;color:var(--dark)}:is(#top,#layer,#nav,#wait) .pill.warm:hover{background:#fff}.pill.small{min-height:36px;padding:0 15px;font-size:14px;font-variant-numeric:tabular-nums}.pill.round{width:44px;padding:0;font-size:17px}@media(pointer:coarse){.glass,.pill{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(20,25,34,.62)}}#nav{position:fixed;z-index:60;left:0;right:0;top:0;height:calc(clamp(14px,2vw,30px)*2 + 44px);padding:0 var(--pad);padding-top:env(safe-area-inset-top);display:flex;justify-content:space-between;align-items:center;gap:20px;pointer-events:none;transition:background .3s,color .3s,height .3s,transform .45s var(--go),box-shadow .3s}#nav>*{pointer-events:auto}#nav .brand{text-align:left;padding:2px 0;text-shadow:0 1px 14px rgba(10,16,28,.5)}.brand b{display:block;font-size:20px;line-height:1.2}.brand span{font-size:14px;opacity:.86;display:block}#nav .links{display:flex;gap:30px;font-weight:500;text-shadow:0 1px 14px rgba(10,16,28,.5)}#nav .links a{padding:10px 0;opacity:.92}#nav .links a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}.right{display:flex;gap:8px}#menu{display:none}body:not([data-at=tower]) #nav .links,[data-at=tower] #floorsBtn{display:none}.down[data-at=tower] #nav{background:rgba(255,255,255,.88);color:#141414;height:68px;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 0 rgba(17,17,17,.06)}.down[data-at=tower] :is(#nav .brand,#nav .links){text-shadow:none}.down[data-at=tower] #nav #where{display:none}.down[data-at=tower] #nav .pill.warm{background:#1b1a18;color:#fff}.down[data-at=tower] #nav #menu{background:none;border-color:rgba(17,17,17,.2)}@media(max-width:1000px){#nav .links{display:none}[data-at=tower] #menu{display:inline-flex}}#mmenu{position:fixed;inset:0;z-index:55;background:#10151f;padding:110px var(--pad) 30px;display:flex;flex-direction:column;gap:4px;overflow:auto}#mmenu a{font:500 26px/1.2 "Inter Tight",Inter,sans-serif;padding:13px 0;border-bottom:1px solid var(--gl)}.menu[data-at=tower] #nav{background:none;color:#fff;box-shadow:none}.menu #nav #menu{border-color:var(--gl)!important}.menu[data-at=tower] #nav .pill.warm{background:var(--warm);color:var(--dark)}#intro,#card,#back,#frame,#pins,#legal,#time,#sheet{transition:opacity .45s var(--go),transform .45s var(--go),visibility .45s;opacity:0;visibility:hidden;transform:translateY(10px)}[data-at=tower] :is(#intro,#legal,#time),[data-at=home] :is(#card,#back,#pins,#time),[data-at=floor] :is(#back,#pins,#time),[data-at=room] :is(#frame,#time),[data-at=plan] :is(#sheet,#back){opacity:1;visibility:visible;transform:none}#intro{position:absolute;z-index:4;left:var(--pad);bottom:calc(var(--pad) + 14px);max-width:min(400px,calc(100vw - 2*var(--pad)));text-shadow:0 1px 16px rgba(10,16,28,.65)}#top #intro h1{font-size:clamp(28px,3.1vw,44px);line-height:1.08;margin-bottom:10px;text-wrap:balance}#top #intro p{margin-bottom:20px;max-width:36ch}#intro .pill{text-shadow:none}#facts{display:flex;gap:28px;padding-top:22px;min-height:66px}#facts dt{font-size:13px;opacity:.86}#facts dd{font:500 22px/1.2 "Inter Tight",Inter,sans-serif}#facts div{display:flex;flex-direction:column-reverse}#intro::before{content:"";position:absolute;z-index:-1;inset:-90px -160px calc(-1*var(--pad) - 30px) calc(-1*var(--pad));background:radial-gradient(120% 100% at 0 100%,rgba(10,15,26,.62),rgba(10,15,26,.34) 45%,transparent 72%);pointer-events:none}#legal{position:absolute;z-index:5;pointer-events:none;right:var(--pad);bottom:8px;font-size:11px;opacity:0;text-shadow:0 1px 6px #0009}[data-at=tower] #legal{opacity:.72}#more{position:absolute;z-index:5;left:50%;bottom:6px;width:44px;height:26px;margin-left:-22px;display:grid;place-items:center;opacity:.85}#time{position:absolute;z-index:6;left:0;right:0;margin:auto;bottom:calc(clamp(14px,4vh,40px) + 18px);width:min(330px,calc(100vw - 2*var(--pad)));height:48px;border-radius:99px;display:flex;align-items:center;padding:0 4px}#time button{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%;padding:0}#time button:hover{color:var(--warm)}.track{position:relative;flex:1;height:44px;margin:0 6px}.track::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:9px;background:linear-gradient(90deg,#bfe0ff,#ffc37a 34%,#8f8fe0 67%,#31477f)}#hour{position:absolute;inset:0 -9px;width:calc(100% + 18px);height:44px;margin:0;padding:0;background:none;appearance:none;-webkit-appearance:none;cursor:grab;touch-action:none;outline:0}#hour:active{cursor:grabbing}#hour::-webkit-slider-runnable-track{height:44px;background:none}#hour::-moz-range-track{height:44px;background:none}#hour::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:13px;border-radius:50%;background:#fff;box-shadow:0 1px 8px #0007}#hour::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 8px #0007}#hour:focus-visible::-webkit-slider-thumb{outline:2px solid var(--warm);outline-offset:3px}#hour:focus-visible::-moz-range-thumb{outline:2px solid var(--warm);outline-offset:3px}#clock{position:absolute;bottom:calc(100% + 9px);left:calc(var(--v,.6667)*100%);transform:translateX(-50%);padding:4px 11px;border-radius:99px;background:rgba(18,22,30,.62);font:500 14px/1.4 Inter,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}#tag{position:fixed;z-index:45;left:0;top:0;padding:10px 15px;border-radius:14px;pointer-events:none;font-size:14px;white-space:nowrap}#tag b{display:block;font:500 16px/1.3 "Inter Tight",Inter,sans-serif}#floors{position:fixed;z-index:70;right:var(--pad);top:calc(var(--pad) + 54px);width:min(290px,calc(100vw - 2*var(--pad)));max-height:min(64vh,560px);overflow:auto;overscroll-behavior:contain;border-radius:22px;padding:10px;scrollbar-width:thin;scrollbar-color:#fff4 transparent;background:rgba(18,22,30,.72);animation:in .35s var(--go)}@keyframes in{from{opacity:0;transform:translateY(-8px)}}#floors h3{font:500 13px/1 Inter,sans-serif;opacity:.7;padding:12px 12px 6px}#floors button{display:grid;grid-template-columns:34px 1fr auto;align-items:center;width:100%;min-height:42px;padding:0 12px;border-radius:12px;text-align:left}#floors button:hover,#floors button[aria-current]{background:rgba(255,255,255,.13)}#floors i,.dot{width:8px;height:8px;border-radius:50%;background:#8b9099;display:inline-block}#floors span{font-size:14px;opacity:.86}i.available,.dot.available{background:#7fcf95!important}i.reserved,.dot.reserved{background:#ecb352!important}#shot,#hold{will-change:transform,opacity}#shot{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;transform-origin:50% 46%;transition:opacity .42s var(--go),transform .95s var(--go);overflow:visible}#shot.on{opacity:1}#shot div{position:absolute;inset:0}#shot img{position:absolute;left:50%;height:100%;top:0;max-width:none;transform:translateX(-50%)}#shot img{width:auto;filter:var(--lb,none)}#shot .front{filter:var(--lf,none)}#hold{position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;pointer-events:none;transition:opacity .55s var(--go)}#hold.on{opacity:1;transition:none}#pins{position:absolute;inset:0;z-index:4;pointer-events:none;transform:none!important}#pins .pin{position:absolute;left:0;top:0;padding:0;pointer-events:auto;will-change:transform}.pin>span{display:grid;place-items:center;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(18,22,30,.6);border:1px solid rgba(255,255,255,.6);font:500 13px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;transition:background .2s,color .2s,transform .3s var(--go)}.pin::before{content:"";position:absolute;inset:-25px auto auto -25px;width:50px;height:50px}.pin:hover>span,.pin:focus-visible>span{background:var(--warm);color:var(--dark);transform:scale(1.1)}.pin:hover,.pin:focus-visible{z-index:3}.pin figure{position:absolute;left:0;bottom:30px;width:208px;padding:6px;border-radius:18px;text-align:left;transform:translate(-50%,8px);opacity:0;visibility:hidden;transition:.3s var(--go)}#pins .pin figure{background:rgba(18,22,30,.72)}.pin figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:13px}.pin figcaption{padding:8px 8px 5px;font-weight:500}.pin.down figure{bottom:auto;top:30px}@media(hover:hover){.pin:hover figure{opacity:1;visibility:visible;transform:translate(-50%,0)}}.pin:focus-visible figure{opacity:1;visibility:visible;transform:translate(-50%,0)}.pin.unit>span{width:auto;height:auto;margin:0;transform:translate(-50%,-50%);padding:9px 14px;border-radius:15px;text-align:left;line-height:1.4;white-space:nowrap;display:block;font-weight:400}.pin.unit b{display:block;font-weight:500;font-size:14px}.pin.unit::before{content:none}.pin.unit:hover>span,.pin.unit:focus-visible>span{transform:translate(-50%,-50%) scale(1.04)}.pin.unit.main>span{background:var(--warm);color:var(--dark)}#card{position:absolute;z-index:5;right:var(--pad);bottom:max(var(--pad),env(safe-area-inset-bottom));border-radius:24px;padding:18px 20px;display:grid;gap:12px;width:min(300px,calc(100vw - 2*var(--pad)))}#card h2{font-size:21px;line-height:1.2}#card p{font-size:14px;opacity:.9;margin-top:3px}#price{font-size:24px;line-height:1}#card .row{display:flex;gap:8px}#card .row .pill{flex:1;padding:0 12px}#back{position:absolute;z-index:5;left:var(--pad);bottom:max(var(--pad),env(safe-area-inset-bottom))}#blur{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);max-width:none;object-fit:cover;filter:brightness(.62);z-index:1;opacity:0;pointer-events:none;transition:opacity .4s}[data-at=room] #blur{opacity:1}[data-at=room]{--x:clamp(12px,5vw,86px);--t:calc(var(--pad) + 62px);--b:clamp(14px,4vh,40px)}[data-at=room].full{--x:0px;--t:0px;--b:0px}#roomPic{position:absolute;left:var(--x);top:var(--t);width:calc(100% - 2*var(--x));height:calc(100% - var(--t) - var(--b));object-fit:cover;border-radius:30px;z-index:2;opacity:0;pointer-events:none;transition:opacity .4s}#roomPic.on{opacity:1}[data-at=room] #c{left:var(--x);top:var(--t);width:calc(100% - 2*var(--x));height:calc(100% - var(--t) - var(--b));border-radius:30px;box-shadow:0 30px 90px rgba(0,0,0,.45);transition:opacity .28s}[data-at=room].full #c{border-radius:0}[data-at=room].full #nav{opacity:0;visibility:hidden}#layer:has(#veil.on) #c{opacity:0!important}#veil{display:none}#frame{position:absolute;z-index:5;left:var(--x,0);right:var(--x,0);top:var(--t,0);bottom:var(--b,0);pointer-events:none}#frame .pill{pointer-events:auto}[data-at=home] #frame .pill,[data-at=floor] #frame .pill{pointer-events:none}#frame #compass{position:absolute;left:18px;top:18px;pointer-events:none}#frame .tr{position:absolute;right:18px;top:18px;display:flex;gap:8px}#frame .bottom{position:absolute;left:18px;right:18px;bottom:112px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;text-align:center;text-shadow:0 1px 14px rgba(0,0,0,.7)}#frame h2{font-size:24px;line-height:1.2}#frame p{font-size:14px;opacity:.9}#frame::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:min(230px,38%);border-radius:0 0 30px 30px;background:linear-gradient(0deg,rgba(14,14,16,.66),rgba(14,14,16,.36) 45%,transparent)}.full #frame::before{border-radius:0}#note{position:fixed;z-index:90;left:50%;bottom:calc(var(--pad) + 100px);transform:translate(-50%,12px);opacity:0;pointer-events:none;background:rgba(18,22,30,.78)}#note.on{opacity:1;transform:translate(-50%,0)}#wait{position:fixed;z-index:90;left:50%;top:calc(var(--pad) + 62px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:4px 4px 4px 18px;border-radius:99px;white-space:nowrap;font-size:14px;background:rgba(18,22,30,.86)!important}@media(max-width:1000px){:is([data-at=tower],[data-at=flight]) #time{left:auto;right:calc(var(--pad) + 74px)}[data-at=home] #time{left:calc(var(--pad) + 150px);right:auto}}.short{display:none}@media(max-width:700px){.long{display:none}.short{display:inline}.right{gap:6px}#nav .right .pill{padding:0 15px;font-size:14px}#nav .right .round{padding:0}.brand b{font-size:18px}.pin figure{display:none}#facts{gap:22px}#card{left:var(--pad);right:var(--pad);width:auto;grid-template-columns:1fr auto;align-items:start}#card .row{grid-column:1/-1}#back{bottom:auto;top:calc(var(--pad) + 78px)}.pin.unit>span{padding:7px 10px;font-size:12px}.pin.unit b{font-size:13px}#legal{left:var(--pad);right:auto;bottom:10px;max-width:calc(50vw - 40px);display:none}#intro{bottom:38px;right:var(--pad);max-width:none}#intro::before{inset:-110px calc(-2*var(--pad)) -60px calc(-1*var(--pad));background:linear-gradient(0deg,rgba(10,15,26,.82) 20%,rgba(10,15,26,.5) 65%,transparent)}[data-at=room] :is(#c,#roomPic){border-radius:22px}.pin>span{width:34px;height:34px;margin:-17px 0 0 -17px}#time{left:0;right:0;width:min(290px,calc(100vw - 2*var(--pad)))}:is([data-at=tower],[data-at=flight]) #time{bottom:auto;right:var(--pad);left:var(--tl,196px);width:auto;margin:0;top:var(--tt,72vh)}[data-at=home] #time,[data-at=floor] #time{bottom:auto;left:auto;right:var(--pad);width:calc(100vw - 2*var(--pad) - 130px);top:calc(var(--pad) + 102px)}[data-at=room] #time{top:auto;bottom:calc(var(--b) + 14px)}[data-at=floor] #back,[data-at=home] #back{top:calc(var(--pad) + 104px)}#note{bottom:auto;top:calc(var(--pad) + 58px)}}@media(max-width:359px){#floorsBtn{display:none}}@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}#sheet{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:1fr min(340px,32vw);gap:var(--pad);align-items:center;padding:calc(var(--pad) + 66px) var(--pad) calc(var(--pad) + 62px);background:rgba(13,18,27,.86);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}#sheet .dot{margin-right:4px}#sheetPic{height:100%;min-height:0;display:grid;place-items:center}#sheetPic svg{width:100%;height:100%;max-height:100%;font-family:Inter,sans-serif}#sheetPic text{fill:#fff;text-anchor:middle}#sheetSide{border-radius:24px;padding:22px 20px;max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}#sheetSide h2{font-size:26px;line-height:1.15}#layer #sheetSide>p{opacity:.9;margin:4px 0 14px}#sheetSide .price{display:block;font:500 26px/1.1 "Inter Tight",Inter,sans-serif;margin-bottom:12px}#layer .homes button{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;min-height:56px;padding:6px 10px;margin:0 -10px;width:calc(100% + 20px);border-radius:14px;text-align:left;font-size:14px}.homes b{display:block;font-weight:500;font-size:15px}.homes strong{font-weight:500}#layer .homes button.hot,#layer .homes button:hover{background:rgba(255,255,255,.13)}#sheetSide dl div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--gl);font-size:14px}#sheetSide dt{opacity:.82}#sheetSide dd{text-align:right}#sheetSide .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#sheetSide .row .pill{flex:1}#sheetPic .s-plate,#sheetPic .s-env{fill:none}#sheetPic .s-balc,#sheetPic .u-balc{fill:rgba(255,255,255,.10);stroke:rgba(255,255,255,.4);stroke-width:.04}#sheetPic .s-lobby{fill:rgba(255,255,255,.07)}#sheetPic .s-core{fill:rgba(255,255,255,.13)}#sheetPic .s-cl{font-size:.5px;opacity:.75}#sheetPic .s-unit{cursor:pointer;outline:0}#sheetPic .s-fill{fill:rgba(246,234,216,.15);transition:fill .2s}#sheetPic .s-unit.available .s-fill{fill:rgba(246,234,216,.26)}#sheetPic .s-unit.sold .s-fill{fill:rgba(255,255,255,.07)}#sheetPic .s-unit.hot .s-fill,#sheetPic .s-unit:hover .s-fill,#sheetPic .s-unit:focus-visible .s-fill{fill:rgba(246,214,160,.5)}#sheetPic .s-room{fill:none;stroke:rgba(255,255,255,.3);stroke-width:.06}#sheetPic .s-edge{fill:none;stroke:#f6ead8;stroke-width:.16;stroke-linejoin:round}#sheetPic .s-t{font-size:.86px;font-weight:500}#sheetPic .s-a,#sheetPic .s-n{font-size:.62px;opacity:.92}#sheetPic .s-unit.sold .s-lab{opacity:.72}#sheetPic .u-fl{fill:#49505c}#sheetPic .u-fl.bath,#sheetPic .u-fl.store{fill:#3f4f66}#sheetPic .u-fl.hall{fill:#424955}#sheetPic .iw{fill:none;stroke:#f3ead9;stroke-width:.12}#sheetPic .uw{fill:none;stroke:#f3ead9;stroke-width:.28;stroke-linejoin:round}#sheetPic .uplan .gap{fill:#464d59}#sheetPic .jamb,#sheetPic .leaf{stroke:#f3ead9;stroke-width:.06}#sheetPic .leaf.main{stroke-width:.1}#sheetPic .swing{fill:none;stroke:rgba(255,255,255,.45);stroke-width:.035}#sheetPic .win{fill:#39414e}#sheetPic .glass line,#sheetPic line.glass{stroke:#9cc4ee;stroke-width:.06;background:none;border:0}#sheetPic .rl{font-size:.46px;font-weight:500}#sheetPic .ra,#sheetPic .rl.sm{font-size:.42px;opacity:.88}#sheetPic .u-bl{font-size:.4px;opacity:.88}#sheetPic .north .bg,#sheetPic .scale .bg{fill:none}#sheetPic .north circle{fill:none;stroke:rgba(255,255,255,.6);stroke-width:.05}#sheetPic .north path{fill:#f6ead8}#sheetPic .north text,#sheetPic .scale text{font-size:.5px}#sheetPic .scale .b{fill:#f6ead8}#sheetPic .scale .w{fill:rgba(255,255,255,.3)}@media(max-width:820px){#sheet{grid-template-columns:1fr;grid-template-rows:minmax(0,44%) minmax(0,1fr);padding:calc(var(--pad) + 130px) var(--pad) calc(var(--pad) + 16px);gap:12px;align-items:stretch}#sheetSide{padding:16px}}@media(max-aspect-ratio:72/100){#top{height:calc(var(--vh) + 178px);background:#0c121d}#top::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:#276db0}#hero,#tower,#hit{inset:0 0 auto;height:var(--vh)}#hero{--H:min(max(calc(var(--vh) - 180px),100vw),165vw);--W:var(--H);--mx:-.5}#hero img,#hero::before{top:calc(var(--vh) - 96px - var(--H));-webkit-mask:linear-gradient(transparent,#000 6%);mask:linear-gradient(transparent,#000 6%)}#hero::before{background-image:var(--tiny-t)}#top::after{content:"";position:absolute;z-index:2;pointer-events:none;left:0;right:0;top:calc(var(--vh) - 156px);height:156px;background:linear-gradient(rgba(12,18,29,0),#0c121d 62px);transition:opacity .3s}body:not([data-at=tower]) #top::after{opacity:0}[data-at=tower]:not(.down) #nav{height:56px;padding:0 6px 0 18px}[data-at=tower]:not(.down) #nav :is(#where,#book),[data-at=tower] #nav #where{display:none}[data-at=tower]:not(.down) #nav #menu{background:none;border-color:transparent;width:48px;height:48px}[data-at=tower]:not(.down) #menu svg{width:24px;height:24px;stroke-width:1.4}#intro{position:static;transform:none!important;max-width:none}#intro::before{display:none}#intro>*{position:absolute;z-index:4}#top #intro h1{left:12px;right:12px;top:62px;margin:0;text-align:center;font-size:clamp(24px,7.7vw,46px);line-height:1.1;white-space:nowrap;text-shadow:0 1px 18px rgba(16,40,80,.35)}#top #start{left:18px;right:196px;top:calc(var(--vh) - 74px);height:52px;padding:0;font-size:16px;text-shadow:none}#facts{left:18px;right:18px;top:calc(var(--vh) + 22px);padding:0;gap:0;justify-content:space-between}#facts div{flex:1}#facts dd{font-size:26px}#top #intro p{left:18px;right:18px;top:calc(var(--vh) + 96px);margin:0;opacity:.86;max-width:none}#legal{display:block!important;left:18px;right:18px;bottom:auto;top:calc(var(--vh) + 142px);max-width:none;font-size:12px}#more{display:none}:is([data-at=tower],[data-at=flight]) #time{left:auto;right:8px;top:calc(var(--vh) - 72px);bottom:auto;width:178px;margin:0;padding:0;background:none!important;border-color:transparent!important}[data-at=tower] #time button svg{width:18px;height:18px;stroke-width:1.6}[data-at=tower] .track{margin:0 2px}[data-at=tower] .track::before{height:2px;margin-top:-1px}[data-at=tower] #clock{background:none;padding:0;bottom:calc(100% - 9px);font-size:12px;opacity:.9}#turn{display:block;position:absolute;z-index:4;left:50%;width:min(66vw,320px);height:52px;margin-left:calc(min(66vw,320px)/-2);top:calc(var(--vh) - 142px);touch-action:none;cursor:grab;transition:opacity .4s}#turn svg{position:absolute;left:22px;top:12px;width:calc(100% - 44px);height:22px;overflow:visible}#turn path{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.4}#turn i{position:absolute;left:14px;top:5px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.2),0 1px 10px #0006;will-change:transform}#turn span{position:absolute;left:0;right:0;top:45px;text-align:center;font-size:13px;line-height:1;opacity:.88;transition:opacity .6s}.turned #turn span{opacity:0}#scale{display:block;position:absolute;z-index:4;right:0;width:56px;touch-action:none;cursor:pointer;transition:opacity .4s;outline-offset:-6px}#scale span{position:absolute;right:14px;height:0;line-height:0;padding-right:16px;font-size:12px;font-variant-numeric:tabular-nums;opacity:.85;text-shadow:0 0 8px rgba(10,20,40,.8)}#scale span::after{content:"";position:absolute;right:0;top:-1px;width:8px;height:1.6px;border-radius:2px;background:#fff;opacity:.75;transform-origin:100% 50%;transition:transform .15s}#scale span:not(:empty)::after{width:11px;opacity:1}#scale .on::after{transform:scale(2,1.6);opacity:1}#pickf{display:flex;align-items:center;gap:12px;position:absolute;z-index:7;left:0;top:0;padding:6px 6px 6px 18px;min-height:56px;border-radius:99px;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;background:rgba(14,19,29,.86)!important}#pickf.on{opacity:1;visibility:visible}#pickf p{font-size:14px;line-height:1.3;padding-right:12px}#pickf b{display:block;font:500 16px/1.25 "Inter Tight",Inter,sans-serif}body:not([data-at=tower]) :is(#turn,#scale,#pickf){opacity:0;visibility:hidden}#lit{fill:rgba(255,226,178,.34);stroke-width:1.6}}@media(max-aspect-ratio:72/100) and (max-width:345px){#top #start{right:180px;font-size:15px}:is([data-at=tower],[data-at=flight]) #time{width:166px}}</style>
+<script>window.CSS_OK=new Promise(ok=>{const l=document.createElement('link');l.rel='stylesheet';l.href='css/page.css';l.media='print';l.onload=()=>{l.media='all';ok()};l.onerror=ok;document.head.append(l)});
+/* a start file that does not arrive: one quiet new try, then a clear message. Never a dead page */
+(()=>{const bad=()=>{if(window.TOUR||document.getElementById('boot')||!document.body)return;const d=document.createElement('div');d.id='boot';d.setAttribute('role','alert');d.style='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;border-radius:99px;background:#10151f;color:#fff;font:15px/1.4 system-ui,sans-serif;white-space:nowrap';d.innerHTML='The connection is slow or was lost.<button style="min-height:44px;padding:0 20px;border:0;border-radius:99px;background:#f6ead8;color:#1b1a18;font:inherit" onclick="location.reload()">Try again</button>';document.body.append(d)};
+addEventListener('error',e=>{if(e.target.tagName!='SCRIPT')return;let k=1;try{k=+sessionStorage.boot||0;sessionStorage.boot=k+1}catch{}k<1?setTimeout(()=>location.reload(),900):setTimeout(bad,50)},true);setTimeout(bad,15000);addEventListener('load',()=>setTimeout(()=>{try{delete sessionStorage.boot}catch{}},4000))})()</script>
+<script type="importmap">{"imports":{"three":"./3d/home/lib/three.module.min.js","orbit":"./3d/home/lib/OrbitControls.js"}}</script>
+<noscript><style>main>section:not(#top),footer{visibility:visible}</style><link rel="stylesheet" href="css/page.css"></noscript>
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="nav" id="nav">
-  <div class="nav-in wrap">
-    <a class="logo" href="#top" aria-label="Arbëria Heights, back to top">
-      <svg class="wordmark" viewBox="0 0 150 40" aria-hidden="true"><text x="0" y="17" data-wm="0">ARBËRIA</text><text x="0" y="37" data-wm="1">HEIGHTS</text></svg>
-    </a>
-    <nav class="links" aria-label="Main">
-      <div class="dd">
-        <button class="dd-btn" aria-expanded="false" aria-controls="dd-panel">Apartments <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
-        <div class="dd-panel" id="dd-panel" role="menu"></div>
-      </div>
-      <a href="#building">The Building</a>
-      <a href="#location">Location</a>
-      <a href="#progress">Progress <span class="pill">New</span></a>
-      <a href="#developer">Developer</a>
-    </nav>
-    <a class="btn btn-sm btn-ghost nav-cta" href="#contact"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4"/></svg>Book a viewing</a>
-    <div class="nav-m">
-      <a class="icon-btn" href="tel:+38344123456" data-tel aria-label="Call the sales office"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.2 2.8l2.3 3.4-1.4 1.7a10 10 0 0 0 6 6l1.7-1.4 3.4 2.3-1 2.6c-7 .2-13.6-6.4-13.4-13.4z"/></svg></a>
-      <button class="icon-btn" id="menu-btn" aria-expanded="false" aria-controls="mmenu" aria-label="Open menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16"/></svg></button>
-    </div>
-  </div>
+<body data-at="tower">
+<header id="nav">
+  <a id="home" class="brand" href="#top" aria-label="Arbëria Heights, to the start"><b>Arbëria Heights</b><span id="where">Dragodan, Prishtina</span></a>
+  <nav class="links" aria-label="Main"><a href="#choose">Apartments</a><a href="#building">The building</a><a href="#location">Location</a><a href="#process">Payment</a><a href="#progress">Progress</a><a href="#developer">Developer</a></nav>
+  <div class="right"><button id="floorsBtn" class="pill" aria-expanded="false" aria-controls="floors"><span class="long">Choose a floor</span><span class="short">Floors</span></button><a class="pill warm" id="book" href="#contact"><span class="long">Book a viewing</span><span class="short">Book</span></a><button id="menu" class="pill round" aria-expanded="false" aria-controls="mmenu" aria-label="Open menu"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6.5h14M3 13.5h14"/></svg></button></div>
 </header>
-
-<div class="mmenu" id="mmenu" hidden>
-  <nav aria-label="Mobile">
-    <a href="#choose">Apartments</a>
-    <a href="#building">The Building</a>
-    <a href="#location">Location</a>
-    <a href="#progress">Progress <span class="pill">New</span></a>
-    <a href="#developer">Developer</a>
-    <a href="#contact">Contact</a>
-  </nav>
-  <div class="mmenu-foot">
-    <a class="mm-phone" href="tel:+38344123456" data-tel data-c="contact.phone">+383 44 123 456</a>
-    <a class="btn btn-block" href="#contact">Book a viewing</a>
-  </div>
-</div>
+<nav id="mmenu" aria-label="Menu" hidden><a href="#choose">Apartments</a><a href="#building">The building</a><a href="#location">Location</a><a href="#process">Payment</a><a href="#progress">Progress</a><a href="#developer">Developer</a><a href="#contact">Contact</a></nav>
+<div id="floors" class="glass" hidden></div>
+<div id="tag" class="glass" hidden></div>
 
 <main id="main" tabindex="-1">
-
-<!-- 1. HERO: the whole building, sharp, every floor clickable -->
-<section class="hero" id="top" aria-labelledby="hero-h">
-  <div class="hero-media" id="hero-media">
-    <div class="hero-pan" id="hero-pan">
-      <picture>
-        <source type="image/avif" srcset="assets/img/hero-960.avif 960w, assets/img/hero-1440.avif 1440w, assets/img/hero-1920.avif 1920w, assets/img/hero-2560.avif 2560w, assets/img/hero-3200.avif 3200w, assets/img/hero-4096.avif 4096w" sizes="(max-width: 1099px) 92vh, (max-aspect-ratio: 2560/1593) 161vh, 100vw">
-        <source type="image/webp" srcset="assets/img/hero-960.webp 960w, assets/img/hero-1440.webp 1440w, assets/img/hero-1920.webp 1920w, assets/img/hero-2560.webp 2560w, assets/img/hero-3200.webp 3200w, assets/img/hero-4096.webp 4096w" sizes="(max-width: 1099px) 92vh, (max-aspect-ratio: 2560/1593) 161vh, 100vw">
-        <img class="hero-img" draggable="false" src="assets/img/hero-1920.jpg" width="2560" height="1593" alt="Arbëria Heights, a 16-floor residential tower of light stone and glass balconies in Dragodan, Prishtina, in late-afternoon light" fetchpriority="high" decoding="async">
-      </picture>
-      <video class="hero-intro" id="hero-intro" muted playsinline preload="none" poster="assets/img/intro-poster.jpg" aria-hidden="true" tabindex="-1"></video>
-      <canvas class="hero-spin" id="hero-spin" width="1024" height="576" aria-hidden="true"></canvas>
-      <svg class="floors-svg" id="hero-floors" viewBox="0 0 2560 1593" preserveAspectRatio="none" aria-label="Floors of the building"></svg>
-    </div>
-  </div>
-  <div class="hero-copy wrap" id="hero-copy">
-    <div class="hero-l">
-      <p class="hero-k"><span data-c="project.place">Dragodan, Prishtina</span><i></i><span>Ready <span data-c="project.completion">Q4 2027</span></span></p>
-      <h1 id="hero-h" class="h1 split" data-c="copy.heroH1">Your home, above Prishtina</h1>
-      <p class="sr" data-c="copy.heroP">Arbëria Heights is a 16-floor residential tower in one of Prishtina’s greenest neighborhoods. 90 apartments, underground parking and a quiet courtyard, ready in 2027.</p>
-    </div>
-    <div class="hero-r">
-      <div class="hero-stats"><span><b>16</b>floors</span><span><b>90</b>apartments</span><span><b id="hero-av">63</b>available</span></div>
-      <div class="hero-actions">
-        <a class="btn" href="#choose">Choose your apartment</a>
-        <a class="btn btn-ghost" href="#contact"><span data-c="copy.heroBtn">Book a viewing</span></a>
-      </div>
-    </div>
-  </div>
-  <p class="hero-hint" id="hero-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1-1 4z"/></svg><span class="hh-f">Drag to turn the tower · click a floor to look inside</span><span class="hh-t">Swipe to turn · tap a floor to look inside</span></p>
-  <a class="hero-down" href="#choose" aria-label="Scroll down to choose an apartment"><span></span></a>
+<section id="top" aria-label="The tower">
+  <canvas id="tower" tabindex="0" role="img" aria-label="The tower. Drag or use the arrow keys to turn it."></canvas>
+  <picture id="hero"><source media="(max-aspect-ratio:72/100)" srcset="3d/sq/blue/m0000.webp"><source media="(max-width:700px),(max-height:599px)" srcset="3d/phone/t/blue/000.webp"><source media="(max-width:1500px)" srcset="3d/tower/m/000.webp"><img src="3d/tower/s/000.webp" crossorigin alt="Arbëria Heights, a 16-floor residential tower in Dragodan, Prishtina, in the evening" fetchpriority="high" draggable="false"></picture>
+  <svg id="hit" aria-hidden="true"><polygon id="lit"/></svg>
+  <div id="intro"><h1>Your home, above Prishtina</h1><p>A 16-floor residential tower in Dragodan, Prishtina.</p><button id="start" class="pill warm">Choose your floor</button><dl id="facts"><div><dt>floors</dt><dd>16</dd></div><div><dt>apartments</dt><dd>90</dd></div><div><dt>available</dt><dd>49</dd></div></dl></div>
+  <div id="turn" aria-hidden="true"><svg viewBox="0 0 100 22" preserveAspectRatio="none"><path d="M0 1Q50 37 100 1" vector-effect="non-scaling-stroke"/></svg><i></i><span>Drag to turn</span></div>
+  <div id="scale" role="slider" tabindex="0" aria-label="Floor" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="16" aria-valuenow="1"></div>
+  <div id="pickf" class="glass"><p></p><button class="pill warm">Open</button></div>
+  <div id="time" class="glass"><button id="sun" aria-label="Earlier"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></svg></button><div class="track"><output id="clock" for="hour">20:30</output><input id="hour" type="range" min="0" max="3" step="0.01" value="2" aria-label="Time of day"></div><button id="moon" aria-label="Later"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg></button></div>
+  <script>/* phones: the slider stands beside the button from the first frame */(()=>{const r=document.getElementById('start').getBoundingClientRect(),t=document.getElementById('time').style;if(innerWidth<=700){t.setProperty('--tl',Math.round(r.right+10)+'px');t.setProperty('--tt',Math.round(r.top+scrollY+r.height/2-24)+'px')}})()</script>
+  <p id="legal">Arbëria Heights is a concept project created for demonstration purposes.</p>
+  <a id="more" href="#choose" aria-label="Scroll down to the apartments"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
 </section>
-
-<!-- 2. KEY FACTS -->
-<section class="facts" aria-label="Key facts">
+<section class="sec" id="choose" aria-labelledby="ap-h">
   <div class="wrap">
-    <ul class="facts-row" id="facts"></ul>
+    <div class="sh reveal"><h2 class="h2" id="ap-h">Choose your apartment</h2><p class="sh-p">Every apartment with its size, price and status. Open any of them in 3D, look around, and close it to come back to this list.</p></div>
+    <div class="ap-bar"><div class="ap-types" id="ap-types" role="group" aria-label="Type"></div><label class="ap-free"><input type="checkbox" id="ap-free" checked><span>Available only</span></label><label class="ap-sort">Sort by <select id="ap-sort"><option value="floor">highest floor</option><option value="price">lowest price</option><option value="area">largest first</option></select></label></div>
+    <ul class="ap-list" id="ap-list"></ul>
+    <button class="btn btn-ghost ap-more" id="ap-more" hidden></button>
   </div>
 </section>
 
-<!-- 3. SELECTOR -->
-<section class="sec selector" id="choose" aria-labelledby="sel-h">
-  <div class="wrap">
-    <div class="sh reveal">
-      <h2 class="h2" id="sel-h" data-c="copy.selectorH">Choose your apartment, floor by floor</h2>
-      <p class="sh-p" data-c="copy.selectorP">Hover over the building to see what is available on every floor. Click a floor to open its plan.</p>
-    </div>
-
-    <div class="sel" id="sel">
-      <!-- step A: building -->
-      <div class="step step-a" id="step-a">
-        <div class="bldg">
-          <div class="bldg-img">
-            <picture>
-              <source type="image/avif" srcset="assets/img/hero-1920.avif 1920w, assets/img/hero-2560.avif 2560w, assets/img/hero-3200.avif 3200w, assets/img/hero-4096.avif 4096w" sizes="(min-width: 960px) 2000px, 300vw">
-              <source type="image/webp" srcset="assets/img/hero-1920.webp 1920w, assets/img/hero-2560.webp 2560w, assets/img/hero-3200.webp 3200w, assets/img/hero-4096.webp 4096w" sizes="(min-width: 960px) 2000px, 300vw">
-              <img src="assets/img/hero-1920.jpg" alt="" width="2560" height="1593" loading="lazy" decoding="async">
-            </picture>
-            <svg class="floors-svg" id="sel-floors" viewBox="1090 240 860 1150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-          </div>
-          <div class="flist-wrap">
-            <div class="flist-head"><span>Floor</span><span id="flist-type">Available</span></div>
-            <ol class="flist" id="flist" aria-label="Floors"></ol>
-            <p class="legend"><i class="sw available"></i>Available <i class="sw reserved"></i>Reserved <i class="sw sold"></i>Sold</p>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- 4. TYPES -->
 <section class="sec" id="types" aria-labelledby="types-h">
   <div class="wrap">
     <div class="sh reveal">
@@ -147,7 +67,53 @@
   </div>
 </section>
 
-<!-- 5. PROCESS -->
+<section class="sec" id="interiors" aria-labelledby="int-h">
+  <div class="wrap">
+    <div class="sh reveal">
+      <h2 class="h2" id="int-h" data-c="copy.interiorsH">Inside the apartments</h2>
+      <div class="sh-p"><p data-c="copy.interiorsP"></p><a class="tlink int-3d" id="int-3d" href="#apartment/A-14-01">Explore an apartment in 3D</a></div>
+    </div>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+
+<section class="sec" id="building" aria-labelledby="bld-h">
+  <div class="wrap">
+    <div class="sh reveal">
+      <h2 class="h2" id="bld-h" data-c="copy.buildingH">Built properly, from the ground up</h2>
+      <p class="sh-p" data-c="copy.buildingP"></p>
+    </div>
+    <div class="bspec">
+      <ul class="spec-cols reveal" id="specs"></ul>
+      <figure class="bspec-img img-r reveal">
+        <picture>
+          <source type="image/avif" data-srcset="img/lobby-640.avif 640w, img/lobby-1024.avif 1024w, img/lobby-1600.avif 1600w, img/lobby-2048.avif 2048w" sizes="(min-width: 960px) 40vw, 100vw">
+          <source type="image/webp" data-srcset="img/lobby-640.webp 640w, img/lobby-1024.webp 1024w, img/lobby-1600.webp 1600w, img/lobby-2048.webp 2048w" sizes="(min-width: 960px) 40vw, 100vw">
+          <img data-src="img/lobby-1600.webp" width="2560" height="1920" loading="lazy" decoding="async" alt="The lobby entrance of Arbëria Heights under its slim steel canopy, with stone cladding and a warm lobby behind the glass">
+        </picture>
+        <figcaption>The lobby entrance on the street side</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="location" aria-labelledby="loc-h">
+  <div class="wrap">
+    <div class="sh reveal">
+      <h2 class="h2" id="loc-h" data-c="copy.locationH">Close to everything, quiet when you get home</h2>
+      <p class="sh-p" data-c="copy.locationP"></p>
+    </div>
+    <div class="loc">
+      <div class="map reveal" id="map" role="region" aria-label="Map of the location"><p class="map-ph">Map loading…</p></div>
+      <div class="loc-side reveal">
+        <p class="label">By car from Arbëria Heights</p>
+        <ul class="dist" id="dist"></ul>
+        <p class="loc-addr"><span data-c="contact.office">Rr. Arbëria 12, Prishtina</span><br><a class="tlink" id="dir-link" href="#" target="_blank" rel="noopener">Directions in Google Maps</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="sec" id="process" aria-labelledby="proc-h">
   <div class="wrap">
     <div class="sh reveal">
@@ -171,57 +137,6 @@
   </div>
 </section>
 
-<!-- 6. INTERIORS -->
-<section class="sec" id="interiors" aria-labelledby="int-h">
-  <div class="wrap">
-    <div class="sh reveal">
-      <h2 class="h2" id="int-h" data-c="copy.interiorsH">Inside the apartments</h2>
-      <div class="sh-p"><p data-c="copy.interiorsP"></p><a class="tlink int-3d" id="int-3d" href="#choose">Explore an apartment in 3D</a></div>
-    </div>
-    <div class="gal" id="gal"></div>
-  </div>
-</section>
-
-<!-- 7. BUILDING -->
-<section class="sec" id="building" aria-labelledby="bld-h">
-  <div class="wrap">
-    <div class="sh reveal">
-      <h2 class="h2" id="bld-h" data-c="copy.buildingH">Built properly, from the ground up</h2>
-      <p class="sh-p" data-c="copy.buildingP"></p>
-    </div>
-    <div class="bspec">
-      <ul class="spec-cols reveal" id="specs"></ul>
-      <figure class="bspec-img img-r reveal">
-        <picture>
-          <source type="image/avif" srcset="assets/img/lobby-640.avif 640w, assets/img/lobby-1024.avif 1024w, assets/img/lobby-1600.avif 1600w, assets/img/lobby-2048.avif 2048w, assets/img/lobby-2560.avif 2560w" sizes="(min-width: 960px) 40vw, 100vw">
-          <source type="image/webp" srcset="assets/img/lobby-640.webp 640w, assets/img/lobby-1024.webp 1024w, assets/img/lobby-1600.webp 1600w, assets/img/lobby-2048.webp 2048w, assets/img/lobby-2560.webp 2560w" sizes="(min-width: 960px) 40vw, 100vw">
-          <img src="assets/img/lobby-1600.jpg" width="2560" height="1920" loading="lazy" decoding="async" alt="The lobby entrance of Arbëria Heights under its slim steel canopy, with stone cladding and an oak-panelled lobby behind the glass">
-        </picture>
-        <figcaption>The lobby entrance on the street side</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- 8. LOCATION -->
-<section class="sec" id="location" aria-labelledby="loc-h">
-  <div class="wrap">
-    <div class="sh reveal">
-      <h2 class="h2" id="loc-h" data-c="copy.locationH">Close to everything, quiet when you get home</h2>
-      <p class="sh-p" data-c="copy.locationP"></p>
-    </div>
-    <div class="loc">
-      <div class="map reveal" id="map" role="region" aria-label="Map of the location"><p class="map-ph">Map loading…</p></div>
-      <div class="loc-side reveal">
-        <p class="label">By car from Arbëria Heights</p>
-        <ul class="dist" id="dist"></ul>
-        <p class="loc-addr"><span data-c="contact.office">Rr. Arbëria 12, Prishtina</span><br><a class="tlink" id="dir-link" href="#" target="_blank" rel="noopener">Directions in Google Maps</a></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 9. PROGRESS -->
 <section class="sec" id="progress" aria-labelledby="prog-h">
   <div class="wrap">
     <div class="sh reveal">
@@ -232,11 +147,9 @@
       <div class="tl-bar"><span class="tl-fill" id="tl-fill"></span></div>
       <ol class="tl-steps" id="tl-steps"></ol>
     </div>
-    <div class="cards cards-3" id="prog-photos"></div>
   </div>
 </section>
 
-<!-- 10. DEVELOPER -->
 <section class="sec" id="developer" aria-labelledby="dev-h">
   <div class="wrap">
     <div class="dev">
@@ -250,7 +163,6 @@
   </div>
 </section>
 
-<!-- 11. CONTACT -->
 <section class="contact" id="contact" aria-labelledby="ct-h">
   <div class="wrap ct">
     <div class="ct-l reveal">
@@ -284,11 +196,10 @@
   </div>
 </section>
 </main>
-
 <footer class="foot">
   <div class="wrap">
     <div class="foot-top">
-      <a class="logo" href="#top" aria-label="Arbëria Heights, back to top"><svg class="wordmark" viewBox="0 0 150 40" aria-hidden="true"><text x="0" y="17" data-wm="0">ARBËRIA</text><text x="0" y="37" data-wm="1">HEIGHTS</text></svg></a>
+      <a class="foot-name" href="#top">Arbëria Heights</a>
       <div class="foot-cols" id="foot-cols"></div>
     </div>
     <div class="foot-bot">
@@ -298,117 +209,20 @@
   </div>
 </footer>
 
-<!-- EXPLORER: floor plan → apartment in 3D, opens over the page -->
-<div class="xp" id="xp" hidden>
-  <div class="xp-win" id="xp-win" role="dialog" aria-modal="true" aria-labelledby="xp-title">
-    <header class="xp-head">
-      <a class="logo xp-logo" href="#top" aria-label="Arbëria Heights"><svg class="wordmark" viewBox="0 0 150 40" aria-hidden="true"><text x="0" y="17" data-wm="0">ARBËRIA</text><text x="0" y="37" data-wm="1">HEIGHTS</text></svg></a>
-      <nav class="xp-crumbs" aria-label="Where you are">
-        <button class="xp-cr" id="xp-cr0">Building</button>
-        <svg class="xp-sep" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
-        <button class="xp-cr" id="xp-cr1">Floor 7</button>
-        <svg class="xp-sep xp-cr2w" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
-        <span class="xp-cr cur xp-cr2w" id="xp-cr2">A-07-03</span>
-      </nav>
-      <h2 class="sr" id="xp-title">Floor 7</h2>
-      <a class="btn btn-sm xp-book" href="#contact" id="xp-book-top">Book a viewing</a>
-      <button class="xp-x" id="xp-x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
-    </header>
-
-    <div class="xp-main">
-      <!-- floor -->
-      <section class="xp-floor" id="xp-floor" aria-label="Floor plan">
-        <div class="xp-rail" id="xp-rail">
-          <button class="xp-step" id="xp-up" aria-label="One floor up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg></button>
-          <ol class="xp-floors" id="xp-floors" aria-label="Floors"></ol>
-          <button class="xp-step" id="xp-down" aria-label="One floor down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
-        </div>
-        <div class="xp-planwrap">
-          <div class="xp-fhead">
-            <p class="xp-fnum"><span id="xp-fnum">7</span><small id="xp-fword">Floor</small></p>
-            <p class="xp-fsum" id="xp-fsum"></p>
-          </div>
-          <div class="xp-fstage" id="xp-fstage">
-            <div class="xp-plan" id="xp-plan"></div>
-            <div class="xp-f3d" id="xp-f3d"></div>
-            <div class="xp-fviews" role="tablist" aria-label="Floor view">
-              <button role="tab" id="xp-fv3d" aria-selected="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 3.2v6.6L8 14.5l-6-3.2V4.7z M2 4.7l6 3.3 6-3.3 M8 8v6.5"/></svg>3D</button>
-              <button role="tab" id="xp-fv2d" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2z M2 8h6 M8 2v9 M11 8v6"/></svg>Plan</button>
-            </div>
-            <div class="xp-load" id="xp-fload" hidden><span></span>Building the floor in 3D</div>
-          </div>
-          <p class="xp-tip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l9 5-4 1-1 4z"/></svg>Click an apartment to step inside</p>
-        </div>
-        <aside class="xp-side">
-          <div class="xp-chips" id="xp-chips" role="group" aria-label="Show apartment type"></div>
-          <label class="xp-av"><input type="checkbox" id="xp-av"><span>Available only</span></label>
-          <ul class="xp-units" id="xp-units" aria-label="Apartments on this floor"></ul>
-          <p class="legend"><i class="sw available"></i>Available <i class="sw reserved"></i>Reserved <i class="sw sold"></i>Sold</p>
-        </aside>
-      </section>
-
-      <!-- apartment -->
-      <section class="xp-apt" id="xp-apt" aria-label="Apartment" hidden>
-        <div class="xp-stage" id="xp-stage">
-          <div class="xp-3d" id="xp-3d"></div>
-          <div class="xp-photo" id="xp-photo" hidden></div>
-          <div class="xp-2d" id="xp-2d"></div>
-          <div class="xp-views" role="tablist" aria-label="View">
-            
-            <button role="tab" id="xp-v3d" aria-selected="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 3.2v6.6L8 14.5l-6-3.2V4.7z M2 4.7l6 3.3 6-3.3 M8 8v6.5"/></svg>3D model</button>
-            <button role="tab" id="xp-vph" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h13v9h-13z M1.5 10.5l4-3.5 3 2.5 2.5-2 3.5 3"/><circle cx="11" cy="6" r="1"/></svg>Photo</button>
-            <button role="tab" id="xp-v2d" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2z M2 8h6 M8 2v9 M11 8v6"/></svg>Floor plan</button>
-          </div>
-          <div class="xp-ctrl" id="xp-ctrl">
-            <button id="xp-top" title="View from above"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6-3 6 3-6 3z M2 8.5l6 3 6-3 M2 12l6 3 6-3"/></svg><span>Top</span></button>
-            <button id="xp-walls" aria-pressed="false" title="Show the walls at full height"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V6h4v8M7 14V2h4v12M12 14V8h2v6M1 14h14"/></svg><span>Full walls</span></button>
-            <button id="xp-spin" aria-pressed="false" title="Turn slowly"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11 3.4 M11 1v3h3"/></svg><span>Turn</span></button>
-            <button id="xp-names" aria-pressed="false" title="Show room names"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h8M2 12h10"/></svg><span>Names</span></button>
-            <button id="xp-reset" title="Reset the view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9 M2 1.5v3h3"/></svg><span>Reset</span></button>
-          </div>
-          <button class="xp-gophoto" id="xp-gophoto" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h13v9h-13z M1.5 10.5l4-3.5 3 2.5 2.5-2 3.5 3"/></svg>See it as a photo<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-          <p class="xp-hint" id="xp-hint">Drag to turn · scroll or pinch to zoom · right-drag to move</p>
-          <div class="xp-load" id="xp-load" hidden><span></span>Building the 3D model</div>
-        </div>
-        <aside class="xp-info">
-          <div class="xp-sib">
-            <button class="xp-sb" id="xp-prev"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span></span></button>
-            <button class="xp-sb" id="xp-next"><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          </div>
-          <button class="xp-lift" id="xp-lift" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>Up to the penthouse</button>
-          <p class="kicker" id="ap-kicker">Floor 7 · North-east</p>
-          <h3 class="ap-id" id="ap-id">A-07-03</h3>
-          <p class="ap-type"><span id="ap-type">3-bedroom</span><span class="chip" id="ap-status">Available</span></p>
-          <p class="ap-price num" id="ap-price">€126,000</p>
-          <dl class="ap-facts" id="ap-facts"></dl>
-          <table class="specs-t" id="ap-specs"></table>
-          <div class="ap-actions">
-            <a class="btn" id="ap-book" href="#contact">Book a viewing</a>
-            <a class="btn btn-ghost" id="ap-wa" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1.1-3.6A7.5 7.5 0 1 1 7 16.1z"/><path d="M7.4 6.8c.2 2.6 2.3 5 5 5.6l1-1.2-1.7-.9-.8.8c-1-.4-1.8-1.2-2.2-2.2l.8-.8-.9-1.7z" class="fillc"/></svg>WhatsApp</a>
-          </div>
-          <button class="tlink" id="ap-pdf">Download floor plan (PDF)</button>
-          <div class="ap-gal">
-            <p class="label">Interiors of this apartment type</p>
-            <div class="ap-thumbs" id="ap-thumbs"></div>
-          </div>
-        </aside>
-      </section>
-    </div>
-  </div>
+<!-- floors, homes and rooms open here, over the same page -->
+<div id="layer" hidden>
+  <canvas id="blur" aria-hidden="true"></canvas><div id="shot" aria-hidden="true"></div><img id="roomPic" alt="" aria-hidden="true">
+  <canvas id="c" tabindex="-1" aria-label="3D view. Drag to turn, scroll or pinch to zoom."></canvas><canvas id="hold" aria-hidden="true"></canvas><div id="pins"></div>
+  <aside id="card" class="glass"><div><h2></h2><p id="what"></p></div><strong id="price"></strong><div class="row"><button id="enter" class="pill warm">Step inside</button><button id="plan" class="pill">Floor plan</button></div></aside>
+  <button id="back" class="pill"><span aria-hidden="true">←</span> <span id="backText"></span></button>
+  <div id="frame"><div id="compass" class="pill small"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l4 9h-8z" fill="currentColor"/><path d="M12 21l4-9h-8z" fill="currentColor" opacity=".35"/></svg><span></span></div>
+    <div class="tr"><button id="full" class="pill round" aria-label="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="close" class="pill round" aria-label="Close the room"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <div class="bottom"><button id="prev" class="pill round" aria-label="Previous room">←</button><div><h2 id="roomName"></h2><p id="roomHint"></p></div><button id="next" class="pill round" aria-label="Next room">→</button></div></div>
+  <div id="sheet"><div id="sheetPic"></div><aside id="sheetSide" class="glass"></aside></div>
 </div>
-
-<div class="ftag" id="ftag" aria-hidden="true"><span class="ftag-n"></span><span class="ftag-t"></span><span class="ftag-go">View floor <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
-
-<!-- lightbox -->
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
-  <button class="lb-x" id="lb-x" aria-label="Close">✕</button>
-  <button class="lb-prev" id="lb-prev" aria-label="Previous image"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
-  <figure class="lb-fig"><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
-  <button class="lb-next" id="lb-next" aria-label="Next image"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-  <p class="lb-count" id="lb-count"></p>
-</div>
-
-<script src="assets/js/plans.js?v=20261221f"></script>
-<script src="assets/js/app.js?v=20261221f"></script>
+<div id="note" class="pill small" role="status"></div>
+<div id="wait" class="glass" hidden><span role="status">The connection is slow or was lost.</span><button id="again" class="pill warm small">Try again</button></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer" hidden><button class="lb-x" id="lb-x" aria-label="Close">✕</button><button class="lb-prev" id="lb-prev" aria-label="Previous image"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><figure class="lb-fig"><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure><button class="lb-next" id="lb-next" aria-label="Next image"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button><p class="lb-count" id="lb-count"></p></div>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

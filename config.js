@@ -47,10 +47,10 @@ window.SITE = {
   },
 
   types: {
-    '1+1': { label: '1-bedroom', slug: '1-bedroom', from: 78000, area: [52, 60], beds: 1, baths: 1, line: 'Floors 1 to 14, city or hill views', img: 'living2', gallery: ['living2', 'kitchen', 'bedroom2', 'bathroom'] },
-    '2+1': { label: '2-bedroom', slug: '2-bedroom', from: 118000, area: [78, 88], beds: 2, baths: 1, line: 'Floors 1 to 14, two balconies, corner units', img: 'kitchen', gallery: ['living3', 'kitchen', 'bedroom', 'bathroom2'] },
-    '3+1': { label: '3-bedroom', slug: '3-bedroom', from: 165000, area: [108, 124], beds: 3, baths: 2, line: 'Floors 1 to 14, two bathrooms, loggia', img: 'living', gallery: ['living', 'kitchen', 'bedroom', 'bathroom', 'bathroom2'] },
-    PH: { label: 'Penthouse', slug: 'penthouse', from: 310000, area: [165, 198], beds: 3, baths: 2, line: 'Floors 15 and 16, private roof terrace', img: 'balcony', gallery: ['balcony', 'living', 'kitchen', 'bedroom', 'bathroom2'] }
+    '1+1': { label: '1-bedroom', slug: '1-bedroom', from: 84000, area: [56, 56], beds: 1, baths: 1, line: 'Floors 1 to 14, city or hill views', img: 'living2', gallery: ['living2', 'bedroom2', 'bathroom2'] },
+    '2+1': { label: '2-bedroom', slug: '2-bedroom', from: 121000, area: [80, 87], beds: 2, baths: 1, line: 'Floors 1 to 14, two balconies, corner units', img: 'living3', gallery: ['living3', 'bedroom2', 'bedroom', 'bathroom2'] },
+    '3+1': { label: '3-bedroom', slug: '3-bedroom', from: 172500, area: [113, 120], beds: 3, baths: 2, line: 'Floors 1 to 14, two bathrooms, loggia', img: 'living', gallery: ['living', 'kitchen', 'bedroom', 'bathroom', 'bathroom2'] },
+    PH: { label: 'Penthouse', slug: 'penthouse', from: 310000, area: [165, 198], beds: 3, baths: 2, line: 'Floors 15 and 16, private roof terrace', img: 'penthouse', gallery: ['penthouse', 'balcony', 'penthouse2', 'bedroom', 'bathroom2'] }
   },
 
   copy: {
@@ -64,7 +64,7 @@ window.SITE = {
     processH: 'How buying works',
     processP: 'Five clear steps from your first visit to your keys. We walk you through each one and put every payment in writing.',
     interiorsH: 'Inside the apartments',
-    interiorsP: 'Warm oak, light stone and matte black fittings. Large windows, and a balcony or loggia in every apartment.',
+    interiorsP: 'Warm oak, light stone and brass fittings. Large windows, and a balcony or loggia in every apartment.',
     buildingH: 'Built properly, from the ground up',
     buildingP: 'What goes into the walls matters more than what goes on them. These are the specifications in our contract.',
     locationH: 'Close to everything, quiet when you get home',
@@ -87,7 +87,7 @@ window.SITE = {
     { t: 'Choose your apartment', p: 'Pick a floor and a plan on this site or at the sales office. Every price and every status is shown here.', img: 'bluehour', inset: 'plan' },
     { t: 'Reserve with \u20AC2,000', p: 'A \u20AC2,000 reservation takes the apartment off the market while you prepare the contract. It counts toward the price.', img: 'lobby', inset: 'plan' },
     { t: 'Sign the contract', p: 'The contract names your apartment, its floor plan, the specifications and the handover date.', img: 'courtyard', inset: 'plan' },
-    { t: 'Pay in installments', p: '30% at signing, 40% in installments during construction, 30% at handover. Mortgages through partner banks.', img: 'progress-3', inset: 'plan' },
+    { t: 'Pay in installments', p: '30% at signing, 40% in installments during construction, 30% at handover. Mortgages through partner banks.', img: 'living', inset: 'plan' },
     { t: 'Get your keys', p: 'Handover is planned for Q4 2027. We walk through the apartment with you before you sign for the keys.', img: 'balcony', inset: 'plan' }
   ],
 
@@ -112,20 +112,15 @@ window.SITE = {
     steps: [
       { t: 'Permit', state: 'done' }, { t: 'Foundations', state: 'done' },
       { t: 'Structure', state: 'current', note: '45%' }, { t: 'Facade' }, { t: 'Interiors' }, { t: 'Handover', note: 'Q4 2027' }
-    ],
-    photos: [
-      { img: 'progress-1', date: 'March 2026', cap: 'Structure up to floor 5' },
-      { img: 'progress-2', date: 'July 2026', cap: 'Structure at floor 9, two cranes on site' },
-      { img: 'progress-3', date: 'November 2026', cap: 'Facade work started on the lower floors' }
     ]
   },
 
   interiors: [
-    { img: 'living', alt: 'Living room with oak wall panelling and large windows' },
-    { img: 'kitchen', alt: 'Open kitchen in white and oak with matte black pendant lights' },
-    { img: 'bedroom', alt: 'Calm bedroom with an oak bed frame and linen bedding' },
-    { img: 'bathroom', alt: 'Bathroom with a glass shower, stone tiles and black fittings' },
-    { img: 'balcony', alt: 'Balcony view over Prishtina toward the Gërmia hills at sunset' }
+    { img: 'living', alt: 'Corner living room with a cream sofa, a dining table and two balcony doors' },
+    { img: 'kitchen', alt: 'Walnut kitchen with a stone wall and brass tap' },
+    { img: 'bedroom', alt: 'Main bedroom with a walnut wall and soft evening light' },
+    { img: 'bathroom', alt: 'Bathroom in light stone with a glass shower and brass fittings' },
+    { img: 'balcony', alt: 'Penthouse living room with a stone island and doors to the terrace' }
   ],
 
   // Hero photo and the hand-traced floor outlines (pixel coordinates of the 2560 x 1593 master).
