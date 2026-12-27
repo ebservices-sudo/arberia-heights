@@ -11,7 +11,7 @@ This file is only in the branch, never on the live page. Newest state first.
 - [x] 0 Setup
 - [x] 1 Tower
 - [x] 2 Homes flicker
-- [ ] 3 Quick to detailed without a visible change
+- [x] 3 Quick to detailed without a visible change
 - [ ] 4 Smooth from the first second
 - [ ] 5 Loading, versions, `_headers`, DEPLOY.md
 - [ ] 6 Small visible things
@@ -45,6 +45,12 @@ This file is only in the branch, never on the live page. Newest state first.
 - MEASURED (computer, camera .0015 rad per frame, jump over 25): floors .110 to .201 % (goal .7), homes .014 to .158 % (goal .25), living rooms .28 to .40 % (goal .5). Phone: floors .13 to .17, homes .015 to .105, rooms .11 to .35.
 - Thin stems: measured under .02 % of the picture, so no minimum width was needed.
 - Tests: `q_flick.mjs`, `q_dots.mjs`, `q_soft.py`, `q_swap.mjs`, `q_mirtime.mjs`.
+
+### 3 Changes nobody sees (27 Dec)
+- Tool: `Arberia3D/scripts/q_film.mjs pc|phone TAG HOME` films the whole visit frame by frame (`EARLY=100 NET=20 CPU=4` = early tap, slow line, slow phone), `q_runs.py TAG` lists every jump.
+- Quick to detailed home in the film: .33 % of the points change by more than 25 (before 3.7), spread over a 600 ms fade that only runs while nothing moves.
+- New floor photos from the new light in `3d/f2/shot` (w, t, s; `q_shots.mjs w|t fronts`, `q_small_shots.py`), averaged from 8 shifted shots like the live picture at rest. The backs stay in `3d/fl/shot`.
+- FOUND and fixed (all also on the live page): phone, the camera jumped closer in ONE frame at the end of every flight to a home (half the screen changed); leaving a room, the dark background switched to the home in one frame and the texts jumped; the time slider hopped on phones; the back button changed its text while fading; room numbers popped in.
 
 ## The order, word for word (27 Dec 2026)
 
