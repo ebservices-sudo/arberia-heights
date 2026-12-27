@@ -73,6 +73,12 @@ This file is only in the branch, never on the live page. Newest state first.
 - Map: the page paints every tile grey itself (canvas), because the iPhone ignored the CSS filter. Could only be tried in WebKit on this PC, which showed grey before too: the owner should look once on his iPhone.
 - `report/6-small-before-after.jpg`, tool `Arberia3D/scripts/q_small.mjs port tag`.
 
+### 7 Tests (27 Dec, RUNNING)
+- Done: walk through Edge 1920x1080, Chrome 2560x1440, 1366x768 and 390x844, WebKit 375, 390, 430 and 1440x900; floors 1, 9, 14, 15, 16; four times; all nine homes with every room and the way back (`Arberia3D/scripts/q_all.mjs`, pictures `renders/q/all`). Edge and Chrome: no errors.
+- OPEN fault 1: from the second home of a visit on, mirrors show the room in too strong colours (brown, blue). First home is right, the live version is right, so a change in `viewer.js` of this branch caused it. Repeat: `node scripts/q_mir2.mjs 8130 renders/q/m2n 1366 768 msedge A-09-04:0:6 A-09-05:1:5` (DBG=1 prints the mirror program).
+- OPEN fault 2: WebKit phone, after several homes: "ImageBitmap has been detached": a texture is used after its picture was closed. `TRAP=1` in `q_all.mjs` names the caller.
+- Then: look at the pictures of the floors (c25, c13, w37, w43, c39, w14), before/after crops, ten minutes as a first-time buyer, point 8.
+
 ## The order, word for word (27 Dec 2026)
 
 Arbëria Heights: the final quality round. Do all of it.
