@@ -13,7 +13,7 @@ This file is only in the branch, never on the live page. Newest state first.
 - [x] 2 Homes flicker
 - [x] 3 Quick to detailed without a visible change
 - [x] 4 Smooth from the first second (computer reached apart from single stops of 35 to 45 ms; slow phone: up to 46 ms while moving, up to 0.1 s while the picture stands still)
-- [ ] 5 Loading, versions, `_headers`, DEPLOY.md
+- [x] 5 Loading, versions, `_headers`, DEPLOY.md
 - [ ] 6 Small visible things
 - [ ] 7 Tests
 - [ ] 8 Test address, REPORT.md
@@ -60,6 +60,13 @@ This file is only in the branch, never on the live page. Newest state first.
 - `readPixels` check at the start does not wait any more (pixel buffer and fence, `me.check`).
 - FOUND and fixed: "back" pressed during the very first flight left the site.
 - Checked: back button at each step, links to sections, scrolling right after coming back, WebKit walk with pictures (`scripts/q_wk.mjs`).
+
+### 5 Loading (27 Dec)
+- Each file once, no preload warnings in Edge and WebKit, phone and computer (`Arberia3D/scripts/q_twice.mjs base browser w h`). The fetch preloads are gone: a small script in `index.html` asks at once and `net.js` uses that answer (`window.FIRST`). `sq/depth.bin` and `up/depth-wide.bin` were loaded and never used.
+- 20 Mbit/s, new profile, nothing touched (`q_start.mjs`): COMPUTER picture .25 s, turns .93, sharp while turning 1.0 to 1.2, slider 1.6 to 1.7. PHONE (processor 4 times slower) picture .2, turns 1.2 to 1.4, slider 1.2 to 1.4. If a visitor turns the tower at once, the other times of day wait until the hand is off.
+- `tools/build.mjs` makes the package for Cloudflare: `3d/<version>/...`, `assets/<version>/...`, `img/<version>/...`, `_headers`, `wrangler.jsonc`, checks. In this repository the names stay without version, because the live page and the test address on GitHub share the files.
+- 3,912 files, 894 MB, biggest 13 MB. Built package tested in Edge and WebKit. The upload itself is not tested (no account).
+- Space on GitHub: live and new together 944 MB (limit 950). Four town pictures nobody used are gone (`3d/home/tex/city.jpg`, `city_day|gold|night.jpg`, 16.6 MB). AT GO LIVE delete what only the old page used: see `OLD` in `tools/build.mjs` (about 50 MB).
 
 ## The order, word for word (27 Dec 2026)
 

@@ -43,7 +43,7 @@ const get=(u,s,k=0)=>fetch(u,{signal:s}).then(r=>{if(!r.ok)throw 'get';return r.
 const PRE=new Map;
 onmessage=({data:d})=>{if(d.fmt){line=init(d.fmt);line.then(()=>postMessage({up:cpu?'cpu':'gpu'}),e=>postMessage({up:0,err:String(e?.message??e)}));return}
  if(d.stop){for(const c of ON)c.abort();return}
- const c=new AbortController;ON.add(c);const file=PRE.has(d.url)?Promise.resolve(PRE.get(d.url)):get(d.url,c.signal);
+ const c=new AbortController;ON.add(c);const file=d.file?Promise.resolve(d.file):PRE.has(d.url)?Promise.resolve(PRE.get(d.url)):get(d.url,c.signal);
  if(d.prime){file.then(b=>{ON.delete(c);if(PRE.size>200)PRE.delete(PRE.keys().next().value);PRE.set(d.url,b);postMessage({k:d.k,primed:1})},()=>{ON.delete(c);postMessage({k:d.k,err:'get'})});return}
  const img=file.catch(()=>{ON.delete(c);throw c.signal.aborted?'stop':'get'}).then(b=>{ON.delete(c);return(d.size?createImageBitmap(b,{resizeWidth:d.size[0],resizeHeight:d.size[1],resizeQuality:'high'}):createImageBitmap(b)).catch(()=>{throw 'dec'})});img.catch(()=>{});
  const work=async i=>{const w=i.width,h=i.height,W=w+3&~3,H=h+3&~3,M=cpu?1:d.mip??1,L=[];let a,n=0;for(let l=0;l<M;l++){const x=(W>>l)+3>>2,y=(H>>l)+3>>2;L.push([W>>l,H>>l,n*4,x*y*16,x,y]);n+=x*y*4}
