@@ -8,8 +8,8 @@ This file is only in the branch, never on the live page. Newest state first.
 - Live page = `main` ab2d3f3. Not touched until the owner writes "go live".
 
 ## Points
-- [ ] 0 Setup
-- [ ] 1 Tower
+- [x] 0 Setup
+- [x] 1 Tower
 - [ ] 2 Homes flicker
 - [ ] 3 Quick to detailed without a visible change
 - [ ] 4 Smooth from the first second
@@ -19,6 +19,15 @@ This file is only in the branch, never on the live page. Newest state first.
 - [ ] 8 Test address, REPORT.md
 
 ## Log
+### 1 Tower (27 Dec)
+- New pictures `3d/t3/w/TIME/042.avif` (computer, 2560x1440, the angles between the 9 degree round that stays in `3d/up`) and `3d/t3/q/TIME/042.webp` (upright phones, 1440x1440, all 120). Tablets and phones on their side: `3d/tower/m` (was online already). Made by `Arberia3D/scripts/q_pics.py` from the lossless renders.
+- New distances from Blender (`q_depth2.py`: window glass see-through, railing glass solid) packed by `q_dpack.py` (WIDE=0 CLOSE=9; size must divide 1440): `d9*.bin` 9 degree round, comes first (RAD=.09, 480); `d3*.bin` all angles (RAD=.034, 720). Last entry 9999 = nearest and farthest value per block, the shader searches only between them.
+- `js/tower.js`: per pixel it follows the line of sight through both pictures. Both see the same: mixed. Different: the nearer one, completely. Only one sees it: that one. None: soft filling. `js/pack.js` now also packs one smaller step (mip) and can load files for later (`prime`).
+- WARNING: small changes in the shader loop can make Windows build it for 3 to 23 SECONDS. After every change: `node scripts/q_comp.mjs site` (must stay under 300 ms).
+- No big standing picture below 3000 points of width, none on phones: so nothing changes when it stops.
+- Measured, blue hour, 12 angles in the middle between the live pictures: sky specks 303.7 -> 8.0, torn 1.088% -> 0.132%, mean error 5.13 -> 3.28. All times: torn 0.13 to 0.21%. Every half degree, 4 times, both sizes: single wrong dots 5.6 to 9.8 on average, the real pictures themselves 2.5 to 7.0 (in 1.3 million points).
+- First turn, new profile: PC turns after 1.0 s, whole round 2.0 s, slider 5 s (still to do in point 5), longest frame 30 ms. Phone with 4x slower processor and 20 Mbit: turns 1.6 s, round 2.1 s, longest frame 60 ms (point 4).
+- Tests: `q_turn.mjs`, `q_sweep.mjs`, `q_bench.mjs` + `q_cmp.py`, server `node scripts/q_serve.mjs 8130`.
 
 ## The order, word for word (27 Dec 2026)
 
