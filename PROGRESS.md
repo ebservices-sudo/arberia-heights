@@ -10,7 +10,7 @@ This file is only in the branch, never on the live page. Newest state first.
 ## Points
 - [x] 0 Setup
 - [x] 1 Tower
-- [ ] 2 Homes flicker
+- [x] 2 Homes flicker
 - [ ] 3 Quick to detailed without a visible change
 - [ ] 4 Smooth from the first second
 - [ ] 5 Loading, versions, `_headers`, DEPLOY.md
@@ -28,6 +28,23 @@ This file is only in the branch, never on the live page. Newest state first.
 - Measured, blue hour, 12 angles in the middle between the live pictures: sky specks 303.7 -> 8.0, torn 1.088% -> 0.132%, mean error 5.13 -> 3.28. All times: torn 0.13 to 0.21%. Every half degree, 4 times, both sizes: single wrong dots 5.6 to 9.8 on average, the real pictures themselves 2.5 to 7.0 (in 1.3 million points).
 - First turn, new profile: PC turns after 1.0 s, whole round 2.0 s, slider 5 s (still to do in point 5), longest frame 30 ms. Phone with 4x slower processor and 20 Mbit: turns 1.6 s, round 2.1 s, longest frame 60 ms (point 4).
 - Tests: `q_turn.mjs`, `q_sweep.mjs`, `q_bench.mjs` + `q_cmp.py`, server `node scripts/q_serve.mjs 8130`.
+
+### 2 Homes (27 Dec)
+- `js/viewer.js` `points()`: strong graphics card 2 points per screen point, others 1.5, decided before the first picture. `calmDown()`: at rest 16 shifted frames are averaged (computer and phone). `?pts=1|2`, `?nocalm` for tests.
+- Back sides are drawn a hair behind the front (`both2`, `SIDE`): undersides no longer fight with tops in the same place.
+- New folder `3d/f2` (quick floor: big, small, tiny pictures, shapes `KEY.bin.gz`, `fl.json`). `3d/fl` keeps `meta.json`, `tiny/city_*`, `tiny/t13_*`; its other files are only used by the live page (can go after "go live").
+  - `Arberia3D/scripts/q_relight.py KEY`: rays, hidden points take the colour of the nearest visible points, too dark places are computed again from the detailed home. `renders/fl` (old, kept) -> `renders/fl2`.
+  - `q_views.mjs ids` photographs quick and detailed home from nine directions, four times; `q_teach.py KEY` moves every point of the quick picture to the colour of the detailed one (IN, OUT, BL). `q_clean.py KEY` puts the best of all rounds together (fl2 + fl6 + old fl -> fl7: floors and walls only soft changes, cloth without halos, curtains even). `SRC=renders/fl7/ q_f2.py` packs.
+  - `q_plug.py KEY`: holes between cushions are closed with real cloth pieces from the detailed home, hair cracks get a lining 6 mm behind. Order: q_plug, q_lift, q_clean, q_f2.
+  - `q_poke.py`: leaves that come out on the other side of a wall -> `3d/f2/cut.json`, left out by `trim()` in viewer.js.
+  - Two-sided surfaces keep the light side towards the camera (`setMaterial` patch).
+  - `q_lift.py`: where two surfaces lay in exactly the same place (every painting on its paper, rugs), the upper one comes 2.5 mm forward. Detailed homes: `lift()` in viewer.js does the same for paintings.
+- Town: smaller picture steps with `textureGrad`, no line where the picture meets itself.
+- Leaves: soft edges (alpha to coverage).
+- FOUND, also on the live page: (a) black floor for good when a floor is clicked very early (the last step of the flight was 1.0000000000000002 -> not a number), about 1 in 25 early clicks; (b) after changing the time of day and back, the mirrors kept the picture of the other time. Both fixed here.
+- MEASURED (computer, camera .0015 rad per frame, jump over 25): floors .110 to .201 % (goal .7), homes .014 to .158 % (goal .25), living rooms .28 to .40 % (goal .5). Phone: floors .13 to .17, homes .015 to .105, rooms .11 to .35.
+- Thin stems: measured under .02 % of the picture, so no minimum width was needed.
+- Tests: `q_flick.mjs`, `q_dots.mjs`, `q_soft.py`, `q_swap.mjs`, `q_mirtime.mjs`.
 
 ## The order, word for word (27 Dec 2026)
 

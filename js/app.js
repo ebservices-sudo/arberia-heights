@@ -269,7 +269,7 @@ async function fly(back){if(moving)return;if(PIC){return out()}if(back&&LITE)ret
   if(m==0){cam.position.copy(p0);cam.quaternion.copy(q0);lensTo(l.A*kz,zoom.x+kz*l.bx,zoom.y+kz*l.by);return}
   const th=t0+dt*me,r=r0+(r1-r0)*me;cam.position.set(axis.x+Math.sin(th)*r,c0.y+(c1.y-c0.y)*(1-(1-m)**2.4),axis.z+Math.cos(th)*r);q.copy(q0).slerp(q1,me);cam.quaternion.copy(q);const A=Math.exp(Math.log(l.A*K)*(1-me)+Math.log(A1)*me),o=place(A,q,cam.position);
   lensTo(A,goal[0]*(1-me)+(w/2+end2[0])*me-o[0],goal[1]*(1-me)+(h/2+end2[1])*me-o[1])};
- V.ctl.enabled=false;B.dataset.at='flight';const ms=calm?1:back?1500:1900;let T0=0;wake();if(back)frame(1);await new Promise(done=>{V.drive=now=>{T0||=now;const s=Math.min(1,(now-T0)/ms);frame(back?1-s:S0?u0+(1-u0)*1.12*s*s/(s+.12):s);if(s==1){V.drive=null;done()}}});
+ V.ctl.enabled=false;B.dataset.at='flight';const ms=calm?1:back?1500:1900;let T0=0;wake();if(back)frame(1);await new Promise(done=>{V.drive=now=>{T0||=now;const s=Math.min(1,(now-T0)/ms);frame(back?1-s:S0?Math.min(1,u0+(1-u0)*1.12*s*s/(s+.12)):s);/* never more than 1: a hair more gave a broken camera and a black floor */if(s==1){V.drive=null;done()}}});
  aim=ang=sh=a;if(back){C.style.opacity=0;V.off=true;zoom=null;at('tower')}else{zoom=null;C.style.opacity=1;V.ctl.target.copy(end.t);cam.position.copy(end.e);cam.updateProjectionMatrix();V.ctl.enabled=true;V.ctl.update();V.draw();at('floor');setPins()}
  V.cam.updateProjectionMatrix();moving=false}
 /* leave the 3D: back to the tower, or to the place on the page where the visitor came from */
