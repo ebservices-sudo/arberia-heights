@@ -1,0 +1,112 @@
+# PROGRESS, quality round (branch `quality-round`)
+
+This file is only in the branch, never on the live page. Newest state first.
+
+## Where things are
+- 27 Dec 2026: the order says "different computer", but the work runs on the owner's MAIN PC (DESKTOP-TD6AOUR, NVIDIA RTX 4060). Folder: `arberia-quality/` (a git worktree of the same project, next to `arberia-heights/`, `arberia-testlink/`, `Arberia3D/`).
+- `origin/quality-round` already existed, empty (= ab2d3f3), made by somebody else after 23 Dec. So: fetch before every push, never force.
+- Live page = `main` ab2d3f3. Not touched until the owner writes "go live".
+
+## Points
+- [ ] 0 Setup
+- [ ] 1 Tower
+- [ ] 2 Homes flicker
+- [ ] 3 Quick to detailed without a visible change
+- [ ] 4 Smooth from the first second
+- [ ] 5 Loading, versions, `_headers`, DEPLOY.md
+- [ ] 6 Small visible things
+- [ ] 7 Tests
+- [ ] 8 Test address, REPORT.md
+
+## Log
+
+## The order, word for word (27 Dec 2026)
+
+Arbëria Heights: the final quality round. Do all of it.
+Owner's words: "When someone opens the website it must be very clean. No blurry images, no glitching when moving the tower or a floor, no flickering from the 3D models. Always smooth, straight away." It counts for computer AND phone.
+Order of importance: 1. nothing visibly wrong on the screen, 2. smooth, 3. fast to load. Keep the design, the prices, the texts and everything that already works.
+The reviewer tested the live site (main, commit ab2d3f3) on 27 Dec and read all the code. Everything marked PROVEN was tested on a copy. Do not trust these lines blindly: reproduce each fault first, then fix it, then measure again.
+0. Before you start
+
+* You are on a different computer. The folder `Arberia3D` (Blender files, scripts, original renders, old notes) is not here, and the branch `immersive-3d` was never uploaded. You do not need them: everything the live site uses is on GitHub. Do not look for them and do not ask for them. Blender itself is installed on this computer, but the project files are not: do not try to build the tower or the homes again. You may use Blender as a tool, for example to load the shapes from the website for the repair in point 2.2.
+* Get the project: `git clone https://github.com/ebservices-sudo/arberia-heights.git` (about 800 MB) into a new folder, or `git pull` if it is already here. Check that you are on the newest `main` (ab2d3f3 or later). Check that you can push as `ebservices-sudo`; if not, tell the owner at once how to sign in, before the long work.
+* Make a new `PROGRESS.md` in the branch, save this whole prompt in it, word for word, and tick off each point. Do not put it on the live page.
+* Work on a new branch `quality-round`, never directly on the live page. Push the branch after every finished point, so the work is also on GitHub and can go on from another computer. Put the result on a test address (`/arberia-heights/test/`, not indexed) that shares the big files. The live page stays as it is until the owner writes "go live".
+* New picture sets get new names or folders. The live page must keep working while you upload. Everything together stays under 950 MB.
+* Install what is missing (Node, Python with Pillow and OpenCV, ffmpeg, Playwright with Chromium and WebKit). No Higgsfield credits. Work without asking. Commit after every point.
+
+1. The tower breaks while it turns (most important)
+What is wrong, PROVEN. Between two pictures the tower has torn, jagged edges and black bits, mostly on the narrow side and along the roof, and small dark specks and dashed lines float in the sky beside it. When it stops on a picture, all of that jumps away. Phone and computer. See it: stop the tower at 39, 40.5, 42 or 48 degrees at 20:30. In 8 of 14 angles tested between 0 and 60 degrees there were more than 60 wrong pixels in the sky.
+Why.
+
+* There is one picture every 9 degrees (`grid:[9,18,36]` in `js/app.js`). The shader in `js/tower.js` (`find`, mode 1) has to move them by up to 4.5 degrees and cannot know what was hidden behind a balcony.
+* The distance pictures are tiny: `up/depth-wide.bin` is 320 x 180, `sq/depth.bin` 360 x 360, read without smoothing. So every edge is cut in steps.
+
+Fix.
+
+1. One picture every 3 degrees. PROVEN: with the 120 pictures that already exist (`3d/tower/m`, and `m` in `day`, `gold`, `night`, with `tower/depth.bin`) the torn edges at 40.5 degrees are practically gone.
+   * Computer: 120 per time of day at 2560 x 1440 in the small format of `3d/up`. Make them from the WebP files in `3d/tower/m`, `day/m`, `gold/m`, `night/m` (120 each, 2560 x 1440), in a quality where you see no difference at 100%.
+   * Phone: no rendering. PROVEN: the pictures `3d/sq/*/m....webp` (1152 x 1152) show exactly the same as the part from 1159/3840 to 3319/3840 of the width of those big pictures (checked at 4 angles and all 4 times). Cut all 120 angles of all four times that way, also the 40 that exist, so every angle has the same sharpness.
+   * Distance pictures: use `3d/tower/depth.bin` (120 angles, 640 x 360), four times as many points as the ones in use now. For the phone cut the same part out of it. Sharper ones would need the Blender file, that is not needed now.
+2. Loading order: first every 9 degrees as now, so it turns at once. Then the ones between, nearest to the current angle and in the direction of turning first. A slow turn must use neighbours 3 degrees apart. In a very fast turn the wider pair is fine.
+3. Memory: 120 packed pictures at 2560 are about 440 MB for one time. Keep the 9 degree round always, and of the others only those around the angle, prepared ahead in the worker. Phones: a smaller window. Never empty the round that is showing.
+4. Shader: when a pixel cannot be matched in one of the two pictures, take the other one completely, not a mix. When neither matches, take the one that lies further back (sky, hill), never the building. No single dark pixels may stay in the sky.
+5. Sharpness: pictures larger than the screen are now shrunk without smaller steps (plain LINEAR), so fine lines sparkle while it turns. Give them smaller steps (mipmaps) or shrink properly in the shader. The moment it stops there must be no visible jump to a "better" picture: same brightness, same edges, same place.
+
+Done when: at every whole degree and every half degree, at all four times, on both sizes: no specks in the sky, no torn edges. Compare: leave out one existing picture, let the site draw that angle from its neighbours, and compare it with the real one, at 12 random angles. Make a sheet of them and look at it yourself at 100%.
+2. The 3D homes flicker
+What is wrong, PROVEN. On a floor and in a home there are rows of black dots on sofa seams, around cushions, on bed edges and on the curtains. They jump with every small camera movement. In the home from above 1.03% of the pixels jump between neighbouring frames, on the whole floor about 2.8%.
+Fix.
+
+1. More points per screen point. PROVEN: drawing the home at double size brings the jumping pixels from 1.03% down to 0.20%. Now `points()` in `js/viewer.js` uses `min(devicePixelRatio, 2)`, which is only 1 on a normal monitor.
+   * Computer: 2 on a normal monitor when the graphics card can do it, otherwise 1.5. Decide before the 3D is shown for the first time, because the canvas size must never change afterwards.
+   * When the camera rests, everywhere also on phones: draw 8 to 16 frames, each moved by a part of a pixel, and average them. That gives a perfectly calm picture without a new canvas size.
+2. Repair the baked pictures (`3d/fl/big`, `3d/fl/small`, `3d/fl/tiny`, and `3d/homes/*/lm`). Where things touch (under a cushion, behind a curtain fold, between two seats) the baked light is black, and this black leaks out at every edge. PROVEN for the curtains: after filling dark spots next to bright ones, their dots became clearly fewer.
+   * The shapes with their place in the light picture are in the project (`3d/fl/*.bin.gz` and `3d/homes/*/home.bin.gz`, read by `js/geo.js`). For every point of the light picture send rays outwards from its place in the room (your own script, or load the shapes into Blender in the background and let it do this). Points that nobody can see get the colour of the nearest visible point of the same surface. Keep copies of the old pictures.
+   * Narrow gaps between seats and mattress parts: raise them to a soft shadow, not black.
+   * At least 8 pixels of the right colour around every piece, so the smaller steps of the picture cannot mix in a neighbour.
+   * Look at sofas, beds, chairs, curtains, rugs and shelves in all nine homes.
+3. The town below sparkles (parked cars, road lines, windows). The picture is read with `textureLod(...,0.)` and loaded with `nomip`. Give it smaller steps and use them, without a line at the seam.
+4. Thin things: plant stems, leaves, lamp cables, window bars and chair legs jump the most in rooms. Use soft edges for the leaves (alpha to coverage) and make stems and cables never thinner than about one screen point.
+5. Check for surfaces lying exactly on each other (rug on floor, picture on wall) and move them apart by 2 to 3 mm.
+
+Done when: in the same test (camera moved by 0.0015 radians per frame around the home, share of pixels whose brightness jumps by more than 25) every home from above is under 0.25%, every floor under 0.7%, every living room under 0.5%. No black dots on any sofa, bed or curtain at 100%.
+3. No visible change from the quick to the detailed home
+When the detailed home replaces the quick one, 3.7% of the pixels change clearly: grey mirrors become real, sofas and lamps change their shade. The owner sees this as a glitch. Match colour and brightness of both versions, give the quick one a ready mirror picture, and fade slowly (about 600 ms) only while nothing moves. The same for: tower to floor picture, floor picture to 3D, still room picture to live room. Film each change frame by frame. Nobody may be able to say when it happens.
+4. Smooth from the first second
+
+1. No work on the page while a finger or mouse moves: no unpacking, no uploads, no shader building, no reading back from the graphics card. At the start the browser reports three stops from `readPixels` (`me.check` in `tower.js`): do this check without waiting for the graphics card.
+2. Find every frame longer than 20 ms, with a new browser profile, in: first turn, first slider use, first floor, first home, first room, way back. The last known numbers were 45 to 75 ms when a floor opens. Split that work up or do it earlier in a calm moment.
+3. A movement never starts before its first picture is ready to be drawn, and never skips.
+4. Slow devices: fewer points first, never a lower quality of the pictures.
+
+Done when: 95% of the frames under 17 ms and none over 33 ms in all six cases, on this computer (write down its graphics card), and with the processor slowed down 4 times at phone size.
+5. Loading
+
+1. `3d/up/blue/mini-w.webp` is preloaded, but the browser reports it as never used: the worker loads it a second time. Phones report the same for `sq/blue/mini.webp`, `sq/depth.bin` and `apartments.json`. Fix it so each file is loaded once.
+2. Prepare the site for a better server:
+   * All big files get a version in their name (for example a short hash), and a `_headers` file for Cloudflare: one year, `immutable` for `/3d/*`, fonts and pictures, short for `index.html`. GitHub keeps files only 10 minutes, so everybody asks for them again.
+   * No file over 25 MB, fewer than 20,000 files (now: 3,350 files, largest 13 MB).
+   * Write `DEPLOY.md`: how to put the site on Cloudflare for a new client in 15 minutes, with their own domain. Do not create accounts and do not upload there without the owner.
+3. First screen: sharp tower under 1 second on 20 Mbit/s, turning and slider under 2 seconds.
+
+6. Small visible things
+
+* Phone: when scrolling, headings shine through the bar at the top ("Construction progress" behind the logo). Make the bar solid or blur more.
+* Computer: the roof of the tower touches the menu at the top. Leave a little air above it at 1366 x 768, 1440 x 900 and 1920 x 1080.
+* The map is grey on the computer and coloured on the iPhone. Make both grey.
+
+7. How to test. Numbers are not enough, look at the pictures
+
+* Sizes: 1366 x 768, 1920 x 1080 and 2560 x 1440 on the computer, 375 x 667, 390 x 844 and 430 x 932 on the phone. Chrome, Edge and WebKit.
+* All four times of day. Floors 1, 9, 14, 15, 16. All nine home types: from above, step inside, every room, way back.
+* For each point: before and after picture at 100%, side by side. Take crops of the edges, not only the whole screen.
+* Then use the site for 10 minutes like a buyer who sees it for the first time, with a new browser profile, and write down everything that looks wrong, even if it is not in this list. Fix it too.
+
+8. When everything is done
+
+* Put it on the test address, open it once from the real link in Chrome and WebKit, and send the link.
+* `REPORT.md` in the branch: a table with before and after for points 1 to 5, the pictures, and an honest list of what is not reached.
+* Keep `?perf` working on the test address, so the owner can send the numbers from his iPhone.
+* Do not go live. Wait for "go live".
+* Write in `PROGRESS.md` how to go on from the owner's main computer: pull `main` and `quality-round` first, because its own copy is older.
