@@ -120,7 +120,7 @@ let D=Q;
 /* numbers of the last turn, for the panel of ?perf */
 const PERF={marks:{},turn:null,last:null},mark=k=>{PERF.marks[k]??=Math.round(performance.now())};
 /* once the tower is ready it turns by itself a little, one time, and settles: everybody sees that it can be turned */
-let nudge=0,nudged=false;const greet=async()=>{if(!cfg?.free||calm||location.hash)return;for(let i=0;i<120&&!nudged;i++){await wait(150);if(turned||scrollY>40||B.dataset.at!='tower'||window.HAND||lit){nudged=true;return}if(HERO.className&&(roundHere(NOW())&&TOW.count(NOW())>=40||i>60&&roundHere(NOW()))&&(LITE||!G3||V?.can(FLOOR,tv)||i>60)&&idle()){nudged=true;await wait(350);if(!turned&&!window.HAND&&idle()){nudge=performance.now();wake()}}}};
+let nudge=0,nudged=false;const greet=async()=>{if(!cfg?.free||calm||location.hash)return;for(let i=0;i<120&&!nudged;i++){await wait(150);if(turned||scrollY>40||B.dataset.at!='tower'||window.HAND||lit){nudged=true;return}if(HERO.className&&(roundHere(NOW())&&TOW.count(NOW())>=40&&[0,9,18].every(k=>TOW.has(NOW(),k))||i>60&&roundHere(NOW()))&&(LITE||!G3||V?.can(FLOOR,tv)||i>60)&&idle()){nudged=true;await wait(350);if(!turned&&!window.HAND&&idle()){nudge=performance.now();wake()}}}};
 let weak=false;function loop(t){raf=0;if(seen||zoom)raf=requestAnimationFrame(loop);const dt=Math.min(250,t-last)/16.7,ms=t-last;last=t;if(!TOW||!cfg||B.dataset.at!='tower'&&!zoom)return;
  if(nudge&&(down||zoom||turned||B.dataset.at!='tower')){nudge=0;aim=null}if(nudge){const u=Math.max(0,Math.min(1,(t-nudge)/3600));ang=18*u*u*u*(u*(u*6-15)+10);aim=null;still=0;if(u==1){nudge=0;ang=aim=18}}
  else if(!down&&!zoom){if(aim===null){const e=ang+vel/.0726;aim=e+turn180(near(cfg.rest,e)-mod(e));vel=0}

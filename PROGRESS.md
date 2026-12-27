@@ -3,7 +3,8 @@
 This file is only in the branch, never on the live page. Newest state first.
 
 ## Where things are
-- 27 Dec 2026: the order says "different computer", but the work runs on the owner's MAIN PC (DESKTOP-TD6AOUR, NVIDIA RTX 4060). Folder: `arberia-quality/` (a git worktree of the same project, next to `arberia-heights/`, `arberia-testlink/`, `Arberia3D/`).
+- 27 Dec 2026, evening: the work moved to the owner's LAPTOP, folder `Arberia3D Demo/` (`Arberia3D/`, `arberia-quality/` = this branch, `arberia-testlink/` = main + test address, `arberia-heights/` = older copy, not touched).
+- 27 Dec 2026, before: the order says "different computer", but the work runs on the owner's MAIN PC (DESKTOP-TD6AOUR, NVIDIA RTX 4060). Folder: `arberia-quality/` (a git worktree of the same project, next to `arberia-heights/`, `arberia-testlink/`, `Arberia3D/`).
 - `origin/quality-round` already existed, empty (= ab2d3f3), made by somebody else after 23 Dec. So: fetch before every push, never force.
 - Live page = `main` ab2d3f3. Not touched until the owner writes "go live".
 
@@ -15,7 +16,7 @@ This file is only in the branch, never on the live page. Newest state first.
 - [x] 4 Smooth from the first second (computer reached apart from single stops of 35 to 45 ms; slow phone: up to 46 ms while moving, up to 0.1 s while the picture stands still)
 - [x] 5 Loading, versions, `_headers`, DEPLOY.md
 - [x] 6 Small visible things
-- [ ] 7 Tests
+- [x] 7 Tests (see REPORT.md, also for what is not reached)
 - [ ] 8 Test address, REPORT.md
 
 ## Log
@@ -73,14 +74,23 @@ This file is only in the branch, never on the live page. Newest state first.
 - Map: the page paints every tile grey itself (canvas), because the iPhone ignored the CSS filter. Could only be tried in WebKit on this PC, which showed grey before too: the owner should look once on his iPhone.
 - `report/6-small-before-after.jpg`, tool `Arberia3D/scripts/q_small.mjs port tag`.
 
-### 7 Tests (27 Dec, RUNNING)
-- Done: walk through Edge 1920x1080, Chrome 2560x1440, 1366x768 and 390x844, WebKit 375, 390, 430 and 1440x900; floors 1, 9, 14, 15, 16; four times; all nine homes with every room and the way back (`Arberia3D/scripts/q_all.mjs`, pictures `renders/q/all`). Edge and Chrome: no errors.
-- OPEN fault 1: from the second home of a visit on, mirrors show the room in too strong colours (brown, blue). First home is right, the live version is right, so a change in `viewer.js` of this branch caused it. Repeat: `node scripts/q_mir2.mjs 8130 renders/q/m2n 1366 768 msedge A-09-04:0:6 A-09-05:1:5` (DBG=1 prints the mirror program).
-- OPEN fault 2: WebKit phone, after several homes: "ImageBitmap has been detached": a texture is used after its picture was closed. `TRAP=1` in `q_all.mjs` names the caller.
-- Fault 1 comes only sometimes (not in every run). Program, colour table and mirror pictures were the same in a good run; still to compare with a bad run (`DBG=1`).
-- Floors looked at (all sizes and times): clean. To check: in WebKit the town around the floor was still soft 3 s after opening (w14, w43 pictures): does it get sharp a little later?
-- 27 Dec evening: the owner moves to his laptop and copies `Arberia3D` there. On the laptop: folder `arberia-quality` = this branch, next to `Arberia3D`; the scripts use Playwright from this PC's path (`C:/Users/Admin/AppData/Local/npm-cache/_npx/e41f203b7505f1fb`), change it there or install it. Test server: `node scripts/q_serve.mjs 8130`.
-- Then: look at the pictures of the floors (c25, c13, w37, w43, c39, w14), before/after crops, ten minutes as a first-time buyer, point 8.
+### 7 Tests (27 Dec, on the owner's LAPTOP, RTX 3050 Laptop 4 GB)
+- Fault 1 (mirrors with too strong colours) FIXED. Cause: stepping in before the detailed home was shown. `mirrorIn` photographed the simple homes behind the still picture and marked the mirror as finished. Now `show(true)` before every side. Repeat: `EARLY=1 KEEP=1 node scripts/q_mir4.mjs 8130 renders/q/m4/x 1920 1080 msedge A-09-04:0:5 A-09-05:2:4` (before 8,784 to 16,128 wrong points, now 0).
+- Fault 2 (closed picture used again after several homes) FIXED. Cause: `UB.*` still pointed to the light pictures of the home before. `clear()` sets them to `NONE`. Repeat: `node scripts/q_gl.mjs 8130 msedge 390 844 A-09-05:0:3 A-09-04:2:3 A-15-02:1:2` (must print 0 kinds of picture errors).
+- One queue (`inLine`, `LINEUP`) for all work on the graphics card, and `HELPQ` for opening pictures: the time of day that is on goes first. Town in WebKit sharp after 5 to 8 s (before 16 to 24), Edge 1 to 2 s, the finest one 5 s. Test: `AT=1,2,3,5,8 node scripts/q_town.mjs 8130 webkit 1440 900 1 OUT 14:0`.
+- Mirrors: nearest one first, each one is shown as soon as it is ready. Test: `q_mir5.mjs`. Slower than the live page (see REPORT.md).
+- Fades (`beside`, `pk.o`, `gone`) follow the clock, not the number of frames.
+- First-time buyer (`q_buyer.mjs`, `q_touch.mjs`, `q_labels.mjs`): slider stuck at both ends on phones, early menu tap lost, early list filters ignored, no turning from a label. All fixed.
+- Sky: white points above 1 became negative in the light formula (viewer.js, `max(1.-c,0)`), so turquoise and pink patches at 19:00. Live page has the same. Test: `q_all.mjs 8130 chrome 1366 768 1 OUT home:A-09-01:1`, room 5.
+- Tower, browsers without packed pictures: after a change of time the new pictures waited behind 41 distance pictures (5.3 s old light). `upload()` in tower.js now ranks: this time and angle first. `tend()`: waiting pictures of another time do not block. The welcome turn waits for its three pictures. Tests: `q_ready.mjs`, `q_spin.mjs`.
+- WebKit on Windows is only slow, not hanging: test limits there at least 70 s.
+
+### Going on from another computer
+- FIRST: `git fetch origin`, then in the project folder `git pull` on `main`, and `git worktree add ../arberia-quality quality-round` (or `git pull` in it). The copy on the owner's main PC (`arberia-heights/`, `arberia-quality/`) is OLDER than GitHub since 27 Dec evening: pull both branches before any change, never force.
+- `Arberia3D/` (Blender files, original renders, scripts, test pictures) is not on GitHub. The newest scripts are on the laptop.
+- `node_modules` with Playwright is in `Arberia3D/` (`npm install`, then `npx playwright install webkit`). Python with numpy, Pillow, opencv, scipy.
+- `scripts/kit_s.py` is missing on the laptop (only needed to pack material pictures again, `hpack.py` line 38): copy it from the main PC.
+- Test server: `node scripts/q_serve.mjs 8130` in `Arberia3D`. Test address: `node tools/test.mjs FOLDER` where FOLDER is a worktree of `main` that already has `3d/t3` and `3d/f2`.
 
 ## The order, word for word (27 Dec 2026)
 
