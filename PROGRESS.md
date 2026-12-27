@@ -77,6 +77,9 @@ This file is only in the branch, never on the live page. Newest state first.
 - Done: walk through Edge 1920x1080, Chrome 2560x1440, 1366x768 and 390x844, WebKit 375, 390, 430 and 1440x900; floors 1, 9, 14, 15, 16; four times; all nine homes with every room and the way back (`Arberia3D/scripts/q_all.mjs`, pictures `renders/q/all`). Edge and Chrome: no errors.
 - OPEN fault 1: from the second home of a visit on, mirrors show the room in too strong colours (brown, blue). First home is right, the live version is right, so a change in `viewer.js` of this branch caused it. Repeat: `node scripts/q_mir2.mjs 8130 renders/q/m2n 1366 768 msedge A-09-04:0:6 A-09-05:1:5` (DBG=1 prints the mirror program).
 - OPEN fault 2: WebKit phone, after several homes: "ImageBitmap has been detached": a texture is used after its picture was closed. `TRAP=1` in `q_all.mjs` names the caller.
+- Fault 1 comes only sometimes (not in every run). Program, colour table and mirror pictures were the same in a good run; still to compare with a bad run (`DBG=1`).
+- Floors looked at (all sizes and times): clean. To check: in WebKit the town around the floor was still soft 3 s after opening (w14, w43 pictures): does it get sharp a little later?
+- 27 Dec evening: the owner moves to his laptop and copies `Arberia3D` there. On the laptop: folder `arberia-quality` = this branch, next to `Arberia3D`; the scripts use Playwright from this PC's path (`C:/Users/Admin/AppData/Local/npm-cache/_npx/e41f203b7505f1fb`), change it there or install it. Test server: `node scripts/q_serve.mjs 8130`.
 - Then: look at the pictures of the floors (c25, c13, w37, w43, c39, w14), before/after crops, ten minutes as a first-time buyer, point 8.
 
 ## The order, word for word (27 Dec 2026)
