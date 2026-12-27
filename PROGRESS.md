@@ -6,7 +6,7 @@ This file is only in the branch, never on the live page. Newest state first.
 - 27 Dec 2026, evening: the work moved to the owner's LAPTOP, folder `Arberia3D Demo/` (`Arberia3D/`, `arberia-quality/` = this branch, `arberia-testlink/` = main + test address, `arberia-heights/` = older copy, not touched).
 - 27 Dec 2026, before: the order says "different computer", but the work runs on the owner's MAIN PC (DESKTOP-TD6AOUR, NVIDIA RTX 4060). Folder: `arberia-quality/` (a git worktree of the same project, next to `arberia-heights/`, `arberia-testlink/`, `Arberia3D/`).
 - `origin/quality-round` already existed, empty (= ab2d3f3), made by somebody else after 23 Dec. So: fetch before every push, never force.
-- Live page = `main` ab2d3f3. Not touched until the owner writes "go live".
+- `main` = ba86d99 since 27 Dec, late evening: ab2d3f3 plus only new files (`test/`, `3d/t3`, `3d/f2`, 993 files). The live page itself is still ab2d3f3, file for file, until the owner writes "go live".
 
 ## Points
 - [x] 0 Setup
@@ -17,7 +17,7 @@ This file is only in the branch, never on the live page. Newest state first.
 - [x] 5 Loading, versions, `_headers`, DEPLOY.md
 - [x] 6 Small visible things
 - [x] 7 Tests (see REPORT.md, also for what is not reached)
-- [ ] 8 Test address, REPORT.md
+- [x] 8 Test address, REPORT.md. NOT live: waits for the owner's "go live"
 
 ## Log
 ### 1 Tower (27 Dec)
@@ -84,6 +84,11 @@ This file is only in the branch, never on the live page. Newest state first.
 - Sky: white points above 1 became negative in the light formula (viewer.js, `max(1.-c,0)`), so turquoise and pink patches at 19:00. Live page has the same. Test: `q_all.mjs 8130 chrome 1366 768 1 OUT home:A-09-01:1`, room 5.
 - Tower, browsers without packed pictures: after a change of time the new pictures waited behind 41 distance pictures (5.3 s old light). `upload()` in tower.js now ranks: this time and angle first. `tend()`: waiting pictures of another time do not block. The welcome turn waits for its three pictures. Tests: `q_ready.mjs`, `q_spin.mjs`.
 - WebKit on Windows is only slow, not hanging: test limits there at least 70 s.
+
+### 8 Test address (27 Dec)
+- https://ebservices-sudo.github.io/arberia-heights/test/ (`?perf` shows the numbers). Opened from the real link in Chrome and WebKit: no errors, nothing missing, noindex. All 16 code files of the live page online are the same as in ab2d3f3.
+- New version of the test page: `node tools/test.mjs FOLDER` with FOLDER = `arberia-testlink`, look at the diff to `main` (only `test/`, `3d/t3`, `3d/f2` may change), commit there, `git push origin HEAD:main`.
+- Tests over the real line: `q_open.mjs URL browser w h OUT`, `q_net.mjs URL` (says how many files the near server had; right after an upload everything is slower).
 
 ### Going on from another computer
 - FIRST: `git fetch origin`, then in the project folder `git pull` on `main`, and `git worktree add ../arberia-quality quality-round` (or `git pull` in it). The copy on the owner's main PC (`arberia-heights/`, `arberia-quality/`) is OLDER than GitHub since 27 Dec evening: pull both branches before any change, never force.

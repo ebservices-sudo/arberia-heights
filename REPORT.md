@@ -1,6 +1,6 @@
 # Arbëria Heights: report of the quality round
 
-This file is only in the branch `quality-round`, never on the live page. The live page (`main`, ab2d3f3) has not been changed.
+This file is only in the branch `quality-round`, never on the live page. The live page (ab2d3f3) has not been changed. On `main` there are only new files for the test address: https://ebservices-sudo.github.io/arberia-heights/test/
 "Before" is the live page. "Now" is this branch, on the test address.
 
 Measured on two computers:
@@ -79,6 +79,7 @@ Measured on two computers:
 - **Mirrors need longer than on the live page.** The nearest mirror is right about 0.5 to 4.5 s after stepping in, a second one after 4 to 7 s (laptop). The live page needs 0.5 to 1.3 s, but does the work in one go and stutters. Until then the mirror is a calm picture without details.
 - **WebKit on Windows is slow.** The town around a floor is sharp after 5 to 8 s there (before this fix 16 to 24 s), in Edge after 1 to 2 s, at phone size in WebKit after 1 s.
 - **Fast turning in browsers without packed pictures** (WebKit on Windows, perhaps very old phones): only about 4 of 10 frames show the sharp pictures of the chosen time while the tower is thrown around, at 62 ms per frame. The live page is about the same (35 %, 51 to 61 ms). In Chrome it is 100 % at 7 ms.
+- **First floor about 1 s later than on the live page** when it is opened 2.5 s after the start, over the real line: 3.2 s against 2.1 s (one run each with the files close by, laptop, Chrome). The new version finishes the tower and the slider first. The real 3D of a room comes equally fast (9.2 against 9.4 s), a sharp all-round picture stands there meanwhile.
 - **No real iPhone was tested.** WebKit on Windows is close to Safari but not the same. Please send the numbers from the test address with `?perf`, and look if the map is grey.
 - **Cloudflare upload is not tested**, there is no account. The package itself is tested (`DEPLOY.md`).
 - **Space on GitHub is nearly full**: 944 MB of 950 MB while old and new are both there. At "go live" about 50 MB can go.
