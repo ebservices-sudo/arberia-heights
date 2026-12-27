@@ -14,7 +14,7 @@ This file is only in the branch, never on the live page. Newest state first.
 - [x] 3 Quick to detailed without a visible change
 - [x] 4 Smooth from the first second (computer reached apart from single stops of 35 to 45 ms; slow phone: up to 46 ms while moving, up to 0.1 s while the picture stands still)
 - [x] 5 Loading, versions, `_headers`, DEPLOY.md
-- [ ] 6 Small visible things
+- [x] 6 Small visible things
 - [ ] 7 Tests
 - [ ] 8 Test address, REPORT.md
 
@@ -67,6 +67,11 @@ This file is only in the branch, never on the live page. Newest state first.
 - `tools/build.mjs` makes the package for Cloudflare: `3d/<version>/...`, `assets/<version>/...`, `img/<version>/...`, `_headers`, `wrangler.jsonc`, checks. In this repository the names stay without version, because the live page and the test address on GitHub share the files.
 - 3,912 files, 894 MB, biggest 13 MB. Built package tested in Edge and WebKit. The upload itself is not tested (no account).
 - Space on GitHub: live and new together 944 MB (limit 950). Four town pictures nobody used are gone (`3d/home/tex/city.jpg`, `city_day|gold|night.jpg`, 16.6 MB). AT GO LIVE delete what only the old page used: see `OLD` in `tools/build.mjs` (about 50 MB).
+
+### 6 Small visible things (27 Dec)
+- Phone: the bar at the top is solid white when scrolled. Computer: the menu is 64 px high (before about 100), air between menu text and roof now 23 px at 1366, 33 at 1440, 48 at 1920.
+- Map: the page paints every tile grey itself (canvas), because the iPhone ignored the CSS filter. Could only be tried in WebKit on this PC, which showed grey before too: the owner should look once on his iPhone.
+- `report/6-small-before-after.jpg`, tool `Arberia3D/scripts/q_small.mjs port tag`.
 
 ## The order, word for word (27 Dec 2026)
 
