@@ -16,11 +16,11 @@ let tv=2,Q=mixOf(2),glide=0,slid=0;
 /* ---- the tower ---- */
 const TW=()=>T.clientWidth,TH=()=>T.clientHeight,UPM=matchMedia('(max-aspect-ratio:72/100)'),dir=n=>n=='blue'?'tower/':`tower/${n}/`;
 /* which set of pictures this screen gets */
-function kind(){const up=UPM.matches,wide={crop:[0,1],mini:n=>`up/${n}/mini-w.webp`,d0:['up/depth-wide.bin',10],grid:[9,18,36],rest:9,keep:40,pack:true,astc:QS.has('astc')},ph={saveDraw:true,lanes:2,steps:3,spare:24,stills:2};
+function kind(){const up=UPM.matches,wide={crop:[0,1],mini:n=>`up/${n}/mini-w.webp`,d0:['t3/d9w.bin',true],d1:['t3/d3w.bin'],grid:9,fine:3,win:16,rest:9,keep:40,pack:true,mip:2,astc:QS.has('astc')},ph={saveDraw:true,lanes:2,steps:16,win:12,spare:8,stills:1,mip:1};
  if(QS.has('nopack'))wide.pack=false;
- if(up)return{...wide,...ph,id:'up',free:true,crop:[1159/3840,3319/3840],mini:n=>`sq/${n}/mini.webp`,url:(n,a)=>`sq/${n}/m${pad(a*10,4)}.webp`,still:(n,a)=>`sq/${n}/s${pad(a*10,4)}.webp`,d0:['sq/depth.bin',10]};
- if(LITE)return{...wide,...ph,id:Math.min(innerWidth,innerHeight)<600?'land':'tab',grid:[6,12,18,36],rest:6,keep:60,url:(n,a)=>`phone/t/${n}/${pad(a)}.webp`,still:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,d1:['phone/depth.bin',1]};
- return{...wide,id:'pc',kit:1,spare:big&&navigator.hardwareConcurrency>=8?120:30,lanes:Math.max(1,Math.min(4,(navigator.hardwareConcurrency??4)>>1)),plain:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,url:(n,a)=>`up/${n}/w${pad(a*10,4)}.avif`,still:(n,a)=>`${dir(n)}s/${pad(a)}.webp`}}
+ if(up)return{...wide,...ph,id:'up',free:true,crop:[1159/3840,3319/3840],mini:n=>`sq/${n}/mini.webp`,url:(n,a)=>`t3/q/${n}/${pad(a)}.webp`,d0:['t3/d9q.bin',true],d1:['t3/d3q.bin']};
+ if(LITE){const land=Math.min(innerWidth,innerHeight)<600;return{...wide,...ph,id:land?'land':'tab',size:land?[1920,1080]:null,url:(n,a)=>`${dir(n)}m/${pad(a)}.webp`}}
+ return{...wide,id:'pc',kit:1,spare:big&&navigator.hardwareConcurrency>=8?120:30,lanes:Math.max(1,Math.min(4,(navigator.hardwareConcurrency??4)>>1)),plain:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,url:(n,a)=>a%9?`t3/w/${n}/${pad(a)}.avif`:`up/${n}/w${pad(a*10,4)}.avif`,still:(n,a)=>`${dir(n)}s/${pad(a)}.webp`}}
 let TOW=null,cfg=null,ang=0,sh=0,free=false,vel=0,aim=null,down=null,still=0,shown='',fade=0,last=0,zoom=null,seen=true,raf=0,heading=0,turned=false,DPR=Math.min(devicePixelRatio,LITE?3:2),slow=[],RS=LITE?Math.min(1,2/DPR):1,drawn=0;/* RS: size of the drawing while something moves. At rest always all points of the screen */
 /* upright phones: the whole tower stands free between the headline and the buttons, see #hero in app.css */
 const fit=(w,h)=>{const [a,b]=cfg.crop,c=b-a;if(cfg.free){const d=h/TH(),H=Math.min(Math.max(h-180*d,w),1.65*w),W=H*16/9;return{W,H,x:w/2-(a+c/2)*W,y:h-96*d-H}}if(c<1){const s=Math.max(h/9,w/(c*16)),W=16*s,H=9*s;return{W,H,x:w/2-(a+c/2)*W,y:(h-H)*.8}}const s=Math.max(w/16,h/9),W=16*s,H=9*s;return{W,H,x:(w-W)/2-(w<h?W*.083:0),y:(h-H)*.8}};
@@ -41,9 +41,13 @@ function build(){const id=(cfg=null,kind()).id;if(TOW&&TOW.id==id){cfg=TOW.cfg;r
 const GOT=new Map,once=(id,f)=>{if(GOT.has(id))return null;return()=>{const p=f();GOT.set(id,p);return p.catch(e=>{GOT.delete(id);throw e})}},low=(u,tag)=>grab(BIG+u,{low:true,tag});
 function one(n,a){if(!TOW||TOW.has(n,a)||TOW.blob(n,a)||TOW.coming(n,a))return null;if(TOW.packed&&TOW.waiting()>=TOW.lanes*2+2)return null;const k=`t:${n}:${a}`;return once(k,async()=>{const t=TOW;if(t.packed)try{await t.fetch(n,a,BIG+cfg.url(n,a))}finally{GOT.delete(k)}else t.add(n,a,await low(cfg.url(n,a),'tw'))})}
 const mini=n=>TOW&&!TIMES.some(roundHere)&&once('m:'+n,async()=>{const t=TOW;await t.sheet(n,BIG+cfg.mini(n),u=>grab(u,{low:true,tag:'tw'}));shown=''}),deep=k=>TOW&&cfg[k]&&once(k,async()=>{const t=TOW,[u,d]=cfg[k];await t.depth(await low(u,'tw'),d);shown=''});
-/* the whole round of one time: first every 36 degrees, so soon every angle has the same quality, then beside the finger, then the rest */
-function round(n){const g=cfg.grid[0],a=near(g,sh),L=[];for(let k=0;k<360;k+=g)L.push(k);const w=k=>{const d=gap(k,a);return k%36==0?d:d<=2*g?200+d:k%18==0?300+d:500+d};for(const k of L.sort((p,q)=>w(p)-w(q)-(heading?Math.sign(turn180(p-a)*heading)-Math.sign(turn180(q-a)*heading):0)*.5)){const j=one(n,k);if(j)return j}return null}
-const roundHere=n=>!TOW||TOW.count(n)>=360/cfg.grid[0];
+/* the round of one time, one picture every 9 degrees: the nearest first, and first where the tower is turning to */
+const byWay=(s,ok)=>{const L=[],hot=down?.go||aim!==ang,w=k=>{const d=turn180(k-sh);return Math.abs(d)-(heading&&d*heading>0?hot?40:1:0)};for(let k=0;k<360;k+=s)if(!ok||ok(k))L.push(k);return L.sort((p,q)=>w(p)-w(q))};
+function round(n){for(const k of byWay(cfg.grid)){const j=one(n,k);if(j)return j}return null}
+/* then the pictures between them, one every 3 degrees, around the angle on the screen. The others are only loaded, so they are quickly here */
+function fine(n){if(!TOW.packed||!TOW.fine)return null;const L=byWay(cfg.fine,k=>k%cfg.grid),r=cfg.win/2*4.5;for(const k of L)if(gap(k,sh)<r){const j=one(n,k);if(j)return j}return null}
+function store(n){if(!TOW.packed||!TOW.fine)return null;for(const k of byWay(cfg.fine,k=>k%cfg.grid))if(!LITE||gap(k,sh)<63){const j=!TOW.has(n,k)&&once(`q:${n}:${k}`,()=>TOW.prime(n,k,BIG+cfg.url(n,k)));if(j)return j}return null}
+const roundHere=n=>!TOW||TOW.count(n)>=360/cfg.grid;
 /* the tower turns and the slider answers: only then anything else may load */
 const towerReady=()=>!TOW||roundHere(NOW());
 const byTime=()=>{const i=TIMES.indexOf(Q.k>.5?Q.b:Q.a);return TIMES.filter((n,j)=>j!=i).sort((p,q)=>Math.abs(TIMES.indexOf(p)-i)-Math.abs(TIMES.indexOf(q)-i))};
@@ -57,8 +61,8 @@ function next(){const n=Q.k>.5?Q.b:Q.a,O=byTime(),a=near(cfg?.rest??9,sh),at=B.d
  if(tower&&TOW){
   if(!LITE&&!boot3d&&G3&&!hold3&&TOW.count(n)>=10){boot3d=true;return load3d}
   /* 1: this angle, the whole round in one quality, this angle at the other times. Nothing else until that is here */
-  const hot=down?.go||aim!==ang,g=near(cfg.rest,sh),j=one(n,g)||mini(n)||deep('d0')||(Q.k?one(Q.a,g)||one(Q.b,g):null)||deep('d1')||(hot?null:O.map(t=>one(t,g)).find(Boolean))||round(n);if(j)return j;if(!roundHere(n))return null;
-  const k=smallJob(FLOOR,NOW())||picJob(FLOOR,NOW())||smallJob(FLOOR,NOW(),1);if(k)return k}
+  const hot=down?.go||aim!==ang,g=near(cfg.rest,sh),j=one(n,g)||mini(n)||deep('d0')||(Q.k?one(Q.a,g)||one(Q.b,g):null)||(hot?null:O.map(t=>one(t,g)).find(Boolean))||round(n);if(j)return j;if(!roundHere(n))return null;const f=deep('d1')||fine(n);if(f)return f;
+  const k=smallJob(FLOOR,NOW())||picJob(FLOOR,NOW())||smallJob(FLOOR,NOW(),1)||store(n);if(k)return k}
  else{const p=picJob(FLOOR,NOW());if(p)return p}
  if(tower&&(hold3||LITE&&!idle()))return null;
  if(!boot3d&&(idle()||at!='tower')&&G3){boot3d=true;return async()=>{if(at=='tower')await quiet(350);return load3d()}}
@@ -132,7 +136,8 @@ let weak=false;function loop(t){raf=0;if(seen||zoom)raf=requestAnimationFrame(lo
  /* a slow graphics card: fewer points while it moves */
  if(moves&&ms<200){slow.push(ms);if(slow.length>40){slow.sort((p,q)=>p-q);if(slow[24]>21&&RS*DPR>1.1){RS=Math.max(1.1/DPR,RS*.78);weak=true}slow=[]}}}
 const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
-function getStill(a){if(!cfg.still)return;const n=NOW(),id=n+':'+a;if(TOW.hasStill(id)||getStill.id==id)return;getStill.id=id;TOW.still(id,BIG+cfg.still(n,a),u=>grab(u,{low:true})).catch(()=>{}).finally(()=>{if(getStill.id==id)getStill.id=''})}
+/* only screens with more points than the moving pictures have need the standing one */
+function getStill(a){if(!cfg.still||fit(T.width,T.height).W<3000)return;const n=NOW(),id=n+':'+a;if(TOW.hasStill(id)||getStill.id==id)return;getStill.id=id;TOW.still(id,BIG+cfg.still(n,a),u=>grab(u,{low:true})).catch(()=>{}).finally(()=>{if(getStill.id==id)getStill.id=''})}
 
 /* ---- the light: one slider for the tower, the floors and the homes ---- */
 const R=$('#hour'),clock=v=>{const i=Math.min(2,Math.floor(v)),h=HOURS[i]+(HOURS[i+1]-HOURS[i])*(v-i),m=Math.round(h*12)*5;return`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
