@@ -12,7 +12,7 @@ This file is only in the branch, never on the live page. Newest state first.
 - [x] 1 Tower
 - [x] 2 Homes flicker
 - [x] 3 Quick to detailed without a visible change
-- [ ] 4 Smooth from the first second
+- [x] 4 Smooth from the first second (computer reached apart from single stops of 35 to 45 ms; slow phone: up to 46 ms while moving, up to 0.1 s while the picture stands still)
 - [ ] 5 Loading, versions, `_headers`, DEPLOY.md
 - [ ] 6 Small visible things
 - [ ] 7 Tests
@@ -51,6 +51,15 @@ This file is only in the branch, never on the live page. Newest state first.
 - Quick to detailed home in the film: .33 % of the points change by more than 25 (before 3.7), spread over a 600 ms fade that only runs while nothing moves.
 - New floor photos from the new light in `3d/f2/shot` (w, t, s; `q_shots.mjs w|t fronts`, `q_small_shots.py`), averaged from 8 shifted shots like the live picture at rest. The backs stay in `3d/fl/shot`.
 - FOUND and fixed (all also on the live page): phone, the camera jumped closer in ONE frame at the end of every flight to a home (half the screen changed); leaving a room, the dark background switched to the home in one frame and the texts jumped; the time slider hopped on phones; the back button changed its text while fading; room numbers popped in.
+
+### 4 Smooth from the first second (27 Dec)
+- Computer of the test: NVIDIA GeForce RTX 4060 (8 GB), AMD Radeon built in, screen 200 Hz. Tool: `Arberia3D/scripts/q_smooth.mjs pc|phone [home]` (`CPU=4 NET=20 TRACE=phase PROF=phase V=0`): new profile, real mouse or finger, every frame of 11 steps.
+- Longest frame in ms, before -> now. COMPUTER: turn 24 -> 19 to 25; slider 65 to 70 -> 15 to 25; floor 114 to 163 -> 15 to 40; home 80 -> 26 to 40 (single outliers 60 and 87); room 42 to 76 -> 34 to 44; way back 51 to 174 -> 10 to 41. 95 % of the frames under 10.2 ms everywhere.
+- PHONE size, processor 4 times slower: turn 64 -> 15; slider 14 -> 15; floor 167 -> 43 in the flight, 79 while the picture stands; home 106 -> 30 in the flight, 106 after it; room 121 -> 35; way back 41 -> 25. 95 % under 10.2 ms. The first floor is live after 3.0 s (before 5.4), in WebKit 5.5 to 6.4 s (live page 6.8 to 8.4).
+- What it was: big pictures went to the graphics card in one piece (now slices, about 4 ms per frame, places for new pictures only in calm moments, a helper opens them on phones too); shader programs were built on first use (now while loading); Edge and Chrome build small drawing programs the first time a text moves (now rehearsed unseen, texts only fade); the page below the tower was laid out during flights (now rests, `.rest`); page address and scroll lock change after the flight; phones start the 3D after the flight; balls around shapes are measured in `geo.js`.
+- `readPixels` check at the start does not wait any more (pixel buffer and fence, `me.check`).
+- FOUND and fixed: "back" pressed during the very first flight left the site.
+- Checked: back button at each step, links to sections, scrolling right after coming back, WebKit walk with pictures (`scripts/q_wk.mjs`).
 
 ## The order, word for word (27 Dec 2026)
 
