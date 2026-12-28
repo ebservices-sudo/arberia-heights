@@ -278,7 +278,7 @@ footer{padding:56px var(--pad) 40px}
 .fo-b{display:flex;justify-content:space-between;gap:14px 60px;font-size:14px;line-height:1.55;color:var(--mut)}
 .fo-b p{max-width:46em}
 
-dialog{border:0;padding:0;color:var(--ink)}
+dialog{border:0;padding:0;color:var(--ink);outline:0}
 #home{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:var(--bg);overflow:auto;overscroll-behavior:contain}
 #home[open]{animation:up .4s var(--go)}
 @keyframes up{from{opacity:0;transform:translateY(24px)}}
@@ -292,8 +292,8 @@ dialog{border:0;padding:0;color:var(--ink)}
 .ho-i h2{font-size:clamp(46px,5.6vw,100px)}
 .ho-s{margin-top:12px}
 .ho-e{font:500 clamp(28px,2.6vw,46px)/1.2 var(--hd);letter-spacing:-.02em;margin-top:6px}
-.ho-i dl{margin:26px 0 28px}
-.ho-i dl div{display:flex;justify-content:space-between;gap:20px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.ho-i dl{margin:20px 0 24px}
+.ho-i dl div{display:flex;justify-content:space-between;gap:20px;padding:clamp(4px,.75vh,9px) 0;border-top:1px solid var(--line);font-size:16px}
 .ho-i dt{color:var(--mut)}
 .ho-i dd{text-align:right}
 .ho-i .btns .under{min-height:44px;margin-right:18px;font-size:16px}
@@ -448,4 +448,5 @@ body:not(.down) :is(.brand span,.x3){display:none}
 .intro .btns{left:16px;right:16px;top:calc(var(--vh) - 74px);flex-wrap:nowrap;gap:8px}
 .intro .btns .pill{flex:1;min-height:52px;padding:0 8px;font-size:clamp(14px,4.1vw,17px)}
 }
+@media(max-aspect-ratio:72/100) and (max-height:740px){.intro p{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{transition:none!important;animation:none!important}.js .rv img{transform:none!important}}

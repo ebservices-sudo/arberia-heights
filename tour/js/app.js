@@ -266,7 +266,8 @@ async function fly(back){if(moving)return;if(PIC){return out()}if(back&&LITE)ret
  const c0=p0.clone().sub(axis),c1=end.e.clone().sub(axis),r0=Math.hypot(c0.x,c0.z),r1=Math.hypot(c1.x,c1.z),t0=Math.atan2(c0.x,c0.z),dt=turn180((Math.atan2(c1.x,c1.z)-t0)*180/Math.PI)*Math.PI/180;
  const lensTo=(A,bx,by)=>{const n=cam.near=Math.max(.15,(cam.position.y-3.4)*.6),f=cam.far,m=cam.projectionMatrix;m.set(2*A/w,0,1-2*bx/w,0, 0,2*A/h,2*by/h-1,0, 0,0,-(f+n)/(f-n),-2*f*n/(f-n), 0,0,-1,0);cam.projectionMatrixInverse.copy(m).invert()};
  const place=(A,q,c)=>{v.copy(target).sub(c).applyQuaternion(q.clone().invert());return[A*v.x/-v.z,-A*v.y/-v.z]},goal=[w/2,h*.46],end2=place(A1,q1,end.e),q=new THREE.Quaternion;
- const frame=u=>{const z=Math.min(1,u/ZM),m=Math.max(0,(u-ZM)/(1-ZM)),kz=Math.pow(K,z*z*(1.6-.6*z)),g=z*z*(3-2*z),me=1-(1-m)**3;ang=sh=a0+da*Math.min(1,z*2);
+ /* m never above 1: rounding gave 1.0000000000000002 now and then, the camera lost its place and the floor stayed black */
+ const frame=u=>{const z=Math.min(1,u/ZM),m=Math.max(0,Math.min(1,(u-ZM)/(1-ZM))),kz=Math.pow(K,z*z*(1.6-.6*z)),g=z*z*(3-2*z),me=1-(1-m)**3;ang=sh=a0+da*Math.min(1,z*2);
   const sx=mid[0]+(goal[0]-mid[0])*g,sy=mid[1]+(goal[1]-mid[1])*g;zoom={k:kz,x:sx-kz*mid[0],y:sy-kz*mid[1]};C.style.opacity=Math.max(0,Math.min(1,(z-f0)/(.95-f0)));
   if(m==0){cam.position.copy(p0);cam.quaternion.copy(q0);lensTo(l.A*kz,zoom.x+kz*l.bx,zoom.y+kz*l.by);return}
   const th=t0+dt*me,r=r0+(r1-r0)*me;cam.position.set(axis.x+Math.sin(th)*r,c0.y+(c1.y-c0.y)*(1-(1-m)**2.4),axis.z+Math.cos(th)*r);q.copy(q0).slerp(q1,me);cam.quaternion.copy(q);const A=Math.exp(Math.log(l.A*K)*(1-me)+Math.log(A1)*me),o=place(A,q,cam.position);

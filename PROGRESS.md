@@ -8,10 +8,10 @@ So `arberia-heights` stays as it is for good. The website lives on `arberia-heig
 
 - [x] 0. The online version saved to GitHub, checked file by file (3353 of 3353 the same)
 - [x] 1. One project, three parts: `web/`, `tour/`, `shared/`. One command publishes both: `node tools/publish.mjs`
-- [x] 3. The 3D website: tower, list, slim footer. `tower.js`, `solid.js`, `viewer.js`, `pack.js`, `net.js`, `geo.js`, `plan.js`, `perf.js`, `shoot.js` are the same byte for byte
-- [ ] 2. The website
-- [ ] 4. Tests on the real addresses
-- [ ] 5. Report, both links to the owner
+- [x] 3. The 3D website: tower, list, slim footer. `tower.js`, `solid.js`, `viewer.js`, `pack.js`, `net.js`, `geo.js`, `plan.js`, `perf.js`, `shoot.js` are the same byte for byte. In `app.js` three faults were repaired (REPORT.md)
+- [x] 2. The website
+- [x] 4. Tests on the real addresses. Not done: Lighthouse, real phones (see REPORT.md)
+- [x] 5. Report, both links to the owner. DEPLOY.md written
 
 ---
 

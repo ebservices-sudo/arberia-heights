@@ -40,7 +40,7 @@ async function show(id){const F=await flats(),f=F.find(q=>q.id==id);if(!f||idOf(
  <dl>${[['Type',cap(f.typeLabel)],['Floor',f.floor],['Net area',f.net+' m²'],['Gross area',f.gross+' m²'],[f.type=='PH'?'Terrace':'Balcony',f.balcony+' m²'],['Bedrooms',f.bedrooms],['Bathrooms',f.bathrooms],['Direction',f.orientation],['View',f.view]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
  <div class="btns"><a class="pill dark big" href="${S.links.tour}/#apartment/${id}">See this apartment in 3D</a><a class="pill line big" data-book href="#contact">Book a viewing</a><button class="under" data-pdf>Download the plan as PDF</button><button class="under" data-link>Copy the link</button></div></div></div>
  <div class="ho-r">${G.map(n=>gpic(n,NAME[n])).join('')}</div><p class="ho-n">The pictures show an apartment of this type.</p></div>`;
- HO.scrollTop=0;if(!HO.open){last=document.activeElement;HO.showModal();root.classList.add('lock')}$('.ho-x').focus({preventScroll:true})}
+ HO.scrollTop=0;if(!HO.open){last=document.activeElement;HO.showModal();root.classList.add('lock')}HO.focus({preventScroll:true})}
 const shut=()=>{if(!HO.open)return;HO.close();root.classList.remove('lock');now=null;const id=last?.dataset?.id;(id?$(`[data-id="${id}"]`):last)?.focus?.({preventScroll:true})};
 const leave=()=>{if(cameFrom)history.back();else{history.replaceState(null,'',location.pathname+location.search);shut();$('#list').scrollIntoView()}};
 function sync(e){const id=idOf(location.hash);if(id){if(e&&!idOf(new URL(e.oldURL).hash))cameFrom=true;show(id)}else{shut();cameFrom=false}if(/^#(apartment|floor)\//.test(location.hash))location.replace(S.links.tour+'/'+location.hash)}

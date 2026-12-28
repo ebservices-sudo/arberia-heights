@@ -1,0 +1,47 @@
+# Report, 28 Dec 2026
+
+- The website: https://arberia-heights-web.ebservices-agency.workers.dev
+- The 3D: https://arberia-heights-3d.ebservices-agency.workers.dev
+- The old page `arberia-heights` was not touched: 3,353 of 3,353 files are the same as before.
+
+## Numbers
+Chrome, first visit, empty cache, real addresses. Old page and new website measured in the same way on the same evening.
+
+| | Old page | New website | Limit |
+|---|---|---|---|
+| Computer, first screen | 3.42 MB | **0.37 MB** | 0.8 MB |
+| Computer, scrolled to the end | 20.9 MB | **2.24 MB** | 4 MB |
+| Phone, first screen | 4.06 MB | **0.47 MB** | 0.5 MB |
+| Phone, scrolled to the end | 11.2 MB | **1.66 MB** | 2.5 MB |
+| Computer, main picture sharp at 5 Mbit/s | not measured in this way | **0.7 s** | 1.5 s |
+| Phone, main picture sharp at 5 Mbit/s | not measured in this way | **0.9 to 1.1 s** | 1.5 s |
+
+The order names 30.9 MB and 14 MB for the old page. That test scrolled more slowly, so the 3D loaded more in the background.
+Own code of the website: about 40 KB packed including the floor plans (limit 80 KB). Nothing comes from the 3D address. Of the 2.24 MB, 0.97 MB is the map of OpenStreetMap.
+
+## Tests on the real addresses
+- Website, Chrome 1366 x 768 and Safari engine 390 x 844: 124 checks, all good. All filters and sortings, ten apartments (plan, size, price, status, link to the 3D, number in the form), back button, sent links, PDF, pictures, form, menu, old links.
+- 3D, the same two: 74 checks, all good. The list with all filters and sortings, five homes opened and closed from it.
+- The whole way there and back with the back button only, Edge and Safari engine: 14 checks, all good.
+- 3D beside the old page, 32 views (6 directions at 4 times of day, 4 floors, 3 homes, 5 rooms with small steps): the same picture. 24 were equal at once, 8 when the picture had finished getting sharp. Floor 1 was compared by eye, because the old page stayed black in the second round (see below).
+- First visit of the 3D: the tower turns after 0.9 to 1.0 s, before 1.0 to 1.5 s. On the phone 0.9 s as before, one of three tries took 2.2 s.
+- The first picture stands at the same place and in the same size on both sites, at all five screen sizes.
+- One price changed in `shared/`, published, right on both, changed back.
+
+## Found and repaired in the 3D (`app.js`, the camera and picture code is unchanged)
+- A floor opened before the 3D was ready stayed black now and then (a rounding error at the end of the flight). After the repair 24 of 24 openings were good. **The old page still has this fault.**
+- The back button got stuck after coming back from the form.
+- "Back" from a home that was still loading stopped with an error.
+
+## Not reached, not tested
+- **Lighthouse was not run.** It is not installed here and needs a download. So the four values of 95 are not proven.
+- No real iPhone and no real Android phone. The Safari engine on Windows cannot show AVIF, it was tested with WebP.
+- The pictures of the four apartment types are 853 to 870 points wide, there is no larger original. On very large phones they are a little under full sharpness.
+- The map comes from OpenStreetMap, its speed is not in our hands.
+- Own domains (`www.client.com`) are prepared, not tried.
+
+## Pictures
+![Computer](docs/website-computer.jpg)
+![Phone, first half](docs/website-phone-1.jpg)
+![Phone, second half](docs/website-phone-2.jpg)
+![First screens of both, details of a home, list of the 3D](docs/first-screens-and-details.jpg)

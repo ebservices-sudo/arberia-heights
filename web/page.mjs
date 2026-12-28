@@ -120,7 +120,7 @@ export function page(S,F,css){const p=S.project,c=S.copy,T=S.types,K=Object.keys
  <div class="fo-t"><a class="fo-n" href="#top">${esc(p.name)}</a><nav aria-label="Footer">${nav}<a href="#progress">Progress</a><a href="#developer">Developer</a><a href="${tour}/">Explore in 3D</a></nav></div>
  <div class="fo-b"><p>${esc(p.disclaimer)}</p><p>${esc(p.copyright)}</p></div>
 </footer>
-<dialog id="home" aria-labelledby="ho-h"></dialog>
+<dialog id="home" aria-labelledby="ho-h" tabindex="-1"></dialog>
 <dialog id="lb" aria-label="Pictures"><button class="lb-x" aria-label="Close">✕</button><button class="lb-p" aria-label="Previous picture">←</button><figure><div></div><figcaption></figcaption></figure><button class="lb-n" aria-label="Next picture">→</button></dialog>
 <script src="config.js" defer></script><script type="module" src="js/app.js"></script>
 </body>
