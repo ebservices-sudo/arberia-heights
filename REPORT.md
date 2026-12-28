@@ -17,13 +17,13 @@ Chrome, first visit, empty cache, real addresses. Old page and new website measu
 | Phone, main picture sharp at 5 Mbit/s | not measured in this way | **0.9 to 1.1 s** | 1.5 s |
 
 The order names 30.9 MB and 14 MB for the old page. That test scrolled more slowly, so the 3D loaded more in the background.
-Own code of the website: about 40 KB packed including the floor plans (limit 80 KB). Nothing comes from the 3D address. Of the 2.24 MB, 0.97 MB is the map of OpenStreetMap.
+Own code of the website: about 35 KB packed including the floor plans (limit 80 KB). Nothing comes from the 3D address. Of the 2.24 MB, 0.97 MB is the map of OpenStreetMap.
 
 ## Tests on the real addresses
 - Website, Chrome 1366 x 768 and Safari engine 390 x 844: 124 checks, all good. All filters and sortings, ten apartments (plan, size, price, status, link to the 3D, number in the form), back button, sent links, PDF, pictures, form, menu, old links.
 - 3D, the same two: 74 checks, all good. The list with all filters and sortings, five homes opened and closed from it.
 - The whole way there and back with the back button only, Edge and Safari engine: 14 checks, all good.
-- 3D beside the old page, 32 views (6 directions at 4 times of day, 4 floors, 3 homes, 5 rooms with small steps): the same picture. 24 were equal at once, 8 when the picture had finished getting sharp. Floor 1 was compared by eye, because the old page stayed black in the second round (see below).
+- 3D beside the old page, 36 views (6 directions at 4 times of day, 4 floors, 3 homes, 5 rooms): the same picture. 28 were equal at once, 8 when the picture had finished getting sharp. Floor 1 was compared by eye, because the old page stayed black in the second round (see below).
 - First visit of the 3D: the tower turns after 0.9 to 1.0 s, before 1.0 to 1.5 s. On the phone 0.9 s as before, one of three tries took 2.2 s.
 - The first picture stands at the same place and in the same size on both sites, at all five screen sizes.
 - One price changed in `shared/`, published, right on both, changed back.
