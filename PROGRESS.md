@@ -6,7 +6,8 @@ This file is only in the branch, never on the live page. Newest state first.
 - 27 Dec 2026, evening: the work moved to the owner's LAPTOP, folder `Arberia3D Demo/` (`Arberia3D/`, `arberia-quality/` = this branch, `arberia-testlink/` = main + test address, `arberia-heights/` = older copy, not touched).
 - 27 Dec 2026, before: the order says "different computer", but the work runs on the owner's MAIN PC (DESKTOP-TD6AOUR, NVIDIA RTX 4060). Folder: `arberia-quality/` (a git worktree of the same project, next to `arberia-heights/`, `arberia-testlink/`, `Arberia3D/`).
 - `origin/quality-round` already existed, empty (= ab2d3f3), made by somebody else after 23 Dec. So: fetch before every push, never force.
-- `main` = ba86d99 since 27 Dec, late evening: ab2d3f3 plus only new files (`test/`, `3d/t3`, `3d/f2`, 993 files). The live page itself is still ab2d3f3, file for file, until the owner writes "go live".
+- LIVE: `main` = 00636b8 (27 Dec 2026). It has `index.html`, `css`, `js` of this branch at f0cb722. The page before it: ab2d3f3. The old picture files are still there on purpose (visitors with the old page open); they can go later, see `OLD` in `tools/build.mjs`.
+- NOT LIVE YET: the fix in `js/app.js` `handOver` (28 Dec): on a slow line the sharp first picture of the tower was swapped for the small soft one after 2 s. Now it stays until the canvas is just as sharp. Test: `LATE=9000 node scripts/q_slow.mjs 8130 1366 768 OUT`. The page before the quality round had the same fault.
 
 ## Points
 - [x] 0 Setup
@@ -17,7 +18,7 @@ This file is only in the branch, never on the live page. Newest state first.
 - [x] 5 Loading, versions, `_headers`, DEPLOY.md
 - [x] 6 Small visible things
 - [x] 7 Tests (see REPORT.md, also for what is not reached)
-- [x] 8 Test address, REPORT.md. NOT live: waits for the owner's "go live"
+- [x] 8 Test address, REPORT.md. LIVE since 27 Dec 2026, 23:40 (Kosovo time), the owner wrote "go live"
 
 ## Log
 ### 1 Tower (27 Dec)
@@ -94,7 +95,7 @@ This file is only in the branch, never on the live page. Newest state first.
 - FIRST: `git fetch origin`, then in the project folder `git pull` on `main`, and `git worktree add ../arberia-quality quality-round` (or `git pull` in it). The copy on the owner's main PC (`arberia-heights/`, `arberia-quality/`) is OLDER than GitHub since 27 Dec evening: pull both branches before any change, never force.
 - `Arberia3D/` (Blender files, original renders, scripts, test pictures) is not on GitHub. The newest scripts are on the laptop.
 - `node_modules` with Playwright is in `Arberia3D/` (`npm install`, then `npx playwright install webkit`). Python with numpy, Pillow, opencv, scipy.
-- `scripts/kit_s.py` is missing on the laptop (only needed to pack material pictures again, `hpack.py` line 38): copy it from the main PC.
+- `scripts/kit_s.py` does not exist any more (the owner looked on the main PC too). Only `hpack.py tex` uses it, to pack the material pictures again; the packed ones are in `3d/home/tex`. Write a new one if it is ever needed.
 - Test server: `node scripts/q_serve.mjs 8130` in `Arberia3D`. Test address: `node tools/test.mjs FOLDER` where FOLDER is a worktree of `main` that already has `3d/t3` and `3d/f2`.
 
 ## The order, word for word (27 Dec 2026)
