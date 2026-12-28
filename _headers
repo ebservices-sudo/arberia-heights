@@ -1,0 +1,11 @@
+# big files: keep them for 30 days, so a second visit loads almost nothing
+/3d/*
+  Cache-Control: public, max-age=2592000
+/assets/*
+  Cache-Control: public, max-age=2592000
+/img/*
+  Cache-Control: public, max-age=2592000
+# the page and its code: always ask if there is something new (what Cloudflare does by itself)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

@@ -1,0 +1,7 @@
+{
+  "name": "arberia-heights",
+  "account_id": "8a8dd7629adddc60a84f193058d8acd0",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./site" }
+}

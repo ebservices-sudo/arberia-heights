@@ -16,7 +16,7 @@ let tv=2,Q=mixOf(2),glide=0,slid=0;
 /* ---- the tower ---- */
 const TW=()=>T.clientWidth,TH=()=>T.clientHeight,UPM=matchMedia('(max-aspect-ratio:72/100)'),dir=n=>n=='blue'?'tower/':`tower/${n}/`;
 /* which set of pictures this screen gets */
-function kind(){const up=UPM.matches,wide={crop:[0,1],mini:n=>`up/${n}/mini-w.webp`,d0:['up/depth-wide.bin',10],grid:[9,18,36],rest:9,keep:40,pack:true,astc:QS.has('astc')},ph={saveDraw:true,lanes:2,steps:3,spare:24,stills:2};
+function kind(){const up=UPM.matches,wide={crop:[0,1],mini:n=>`up/${n}/mini-w.webp`,d0:['up/depth-wide.bin',10],grid:[9,18,36],rest:9,keep:40,pack:true,astc:QS.has('astc')},ph={phone:true,saveDraw:true,lanes:2,steps:3,spare:24,stills:2};
  if(QS.has('nopack'))wide.pack=false;
  if(up)return{...wide,...ph,id:'up',free:true,crop:[1159/3840,3319/3840],mini:n=>`sq/${n}/mini.webp`,url:(n,a)=>`sq/${n}/m${pad(a*10,4)}.webp`,still:(n,a)=>`sq/${n}/s${pad(a*10,4)}.webp`,d0:['sq/depth.bin',10]};
  if(LITE)return{...wide,...ph,id:Math.min(innerWidth,innerHeight)<600?'land':'tab',grid:[6,12,18,36],rest:6,keep:60,url:(n,a)=>`phone/t/${n}/${pad(a)}.webp`,still:(n,a)=>`${dir(n)}m/${pad(a)}.webp`,d1:['phone/depth.bin',1]};
@@ -40,6 +40,11 @@ function build(){const id=(cfg=null,kind()).id;if(TOW&&TOW.id==id){cfg=TOW.cfg;r
 /* ---- what to load next. Several loaders ask again and again for the most useful file that is still missing ---- */
 const GOT=new Map,once=(id,f)=>{if(GOT.has(id))return null;return()=>{const p=f();GOT.set(id,p);return p.catch(e=>{GOT.delete(id);throw e})}},low=(u,tag)=>grab(BIG+u,{low:true,tag});
 function one(n,a){if(!TOW||TOW.has(n,a)||TOW.blob(n,a)||TOW.coming(n,a))return null;if(TOW.packed&&TOW.waiting()>=TOW.lanes*2+2)return null;const k=`t:${n}:${a}`;return once(k,async()=>{const t=TOW;if(t.packed)try{await t.fetch(n,a,BIG+cfg.url(n,a))}finally{GOT.delete(k)}else t.add(n,a,await low(cfg.url(n,a),'tw'))})}
+/* the real shape of the tower and the city, with the skies: then nothing flickers beside the tower while it turns. The page starts without it; when it cannot come, the old way stays */
+let noShape=false;const shape=()=>TOW?.shaped()&&!TOW.solidReady()&&!noShape&&once('shape',async()=>{const t=TOW,n=NOW();try{const [s,k]=await Promise.all([low('ring/shape.bin','tw'),low(`ring/sky-${n}.webp`,'tw')]);await t.solid(s,{[n]:k})}catch(e){if(!/abort/i.test(e?.name))noShape=true;throw e}shown=''});
+/* while it comes it has the line for itself, after the pictures of the first turn */
+const shapeComes=()=>TOW.shaped()&&!TOW.solidReady()&&!noShape&&GOT.has('shape');
+const sky=n=>TOW?.solidReady()&&!TOW.hasSky(n)&&once('sky:'+n,async()=>{const t=TOW;await t.sky(n,await low(`ring/sky-${n}.webp`,'tw'));shown=''});
 const mini=n=>TOW&&!TIMES.some(roundHere)&&once('m:'+n,async()=>{const t=TOW;await t.sheet(n,BIG+cfg.mini(n),u=>grab(u,{low:true,tag:'tw'}));shown=''}),deep=k=>TOW&&cfg[k]&&once(k,async()=>{const t=TOW,[u,d]=cfg[k];await t.depth(await low(u,'tw'),d);shown=''});
 /* the whole round of one time: first every 36 degrees, so soon every angle has the same quality, then beside the finger, then the rest */
 function round(n){const g=cfg.grid[0],a=near(g,sh),L=[];for(let k=0;k<360;k+=g)L.push(k);const w=k=>{const d=gap(k,a);return k%36==0?d:d<=2*g?200+d:k%18==0?300+d:500+d};for(const k of L.sort((p,q)=>w(p)-w(q)-(heading?Math.sign(turn180(p-a)*heading)-Math.sign(turn180(q-a)*heading):0)*.5)){const j=one(n,k);if(j)return j}return null}
@@ -57,7 +62,7 @@ function next(){const n=Q.k>.5?Q.b:Q.a,O=byTime(),a=near(cfg?.rest??9,sh),at=B.d
  if(tower&&TOW){
   if(!LITE&&!boot3d&&G3&&!hold3&&TOW.count(n)>=10){boot3d=true;return load3d}
   /* 1: this angle, the whole round in one quality, this angle at the other times. Nothing else until that is here */
-  const hot=down?.go||aim!==ang,g=near(cfg.rest,sh),j=one(n,g)||mini(n)||deep('d0')||(Q.k?one(Q.a,g)||one(Q.b,g):null)||deep('d1')||(hot?null:O.map(t=>one(t,g)).find(Boolean))||round(n);if(j)return j;if(!roundHere(n))return null;
+  const hot=down?.go||aim!==ang,g=near(cfg.rest,sh),j=one(n,g)||mini(n)||deep('d0')||shape()||sky(n)||(Q.k?sky(Q.a)||sky(Q.b):null)||(Q.k?one(Q.a,g)||one(Q.b,g):null)||(TOW.shaped()&&!noShape?null:deep('d1'))||(shapeComes()&&TOW.count(n)+TOW.waiting()>2?null:(hot?null:O.map(t=>one(t,g)).find(Boolean))||round(n));if(j)return j;if(!roundHere(n))return null;for(const t of O){const q=sky(t);if(q)return q}
   const k=smallJob(FLOOR,NOW())||picJob(FLOOR,NOW())||smallJob(FLOOR,NOW(),1);if(k)return k}
  else{const p=picJob(FLOOR,NOW());if(p)return p}
  if(tower&&(hold3||LITE&&!idle()))return null;
@@ -76,7 +81,7 @@ function next(){const n=Q.k>.5?Q.b:Q.a,O=byTime(),a=near(cfg?.rest??9,sh),at=B.d
  if(V)for(const f of[FLOOR,12,8,3,16])if(!V.can(f,tv)){const j=ready3d(f);if(j)return j}
  for(const t of O){const q=picJob(FLOOR,t);if(q)return q}
  for(let d=1;d<16;d++)for(const f of[FLOOR-d,FLOOR+d])if(f>0&&f<17){const q=picJob(f,NOW());if(q)return q}
- if(tower&&TOW&&(cfg.id=='pc'&&cfg.spare>100))for(const t of O){const q=round(t);if(q)return q}
+ if(tower&&TOW&&(cfg.id=='pc'&&cfg.spare>100))for(const t of O){const q=sky(t)||round(t);if(q)return q}
  return null}
 /* a floor opens: the pictures of the tower stop, the line is free */
 let since=0;new MutationObserver(()=>{since=performance.now();if(B.dataset.at!='tower'){cancel('tw');TOW?.stop()}}).observe(B,{attributes:true,attributeFilter:['data-at']});
