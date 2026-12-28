@@ -6,7 +6,12 @@ This file is only in the branch, never on the live page. Newest state first.
 - 27 Dec 2026, evening: the work moved to the owner's LAPTOP, folder `Arberia3D Demo/` (`Arberia3D/`, `arberia-quality/` = this branch, `arberia-testlink/` = main + test address, `arberia-heights/` = older copy, not touched).
 - 27 Dec 2026, before: the order says "different computer", but the work runs on the owner's MAIN PC (DESKTOP-TD6AOUR, NVIDIA RTX 4060). Folder: `arberia-quality/` (a git worktree of the same project, next to `arberia-heights/`, `arberia-testlink/`, `Arberia3D/`).
 - `origin/quality-round` already existed, empty (= ab2d3f3), made by somebody else after 23 Dec. So: fetch before every push, never force.
-- LIVE: `main` = 00636b8 (27 Dec 2026). It has `index.html`, `css`, `js` of this branch at f0cb722. The page before it: ab2d3f3. The old picture files are still there on purpose (visitors with the old page open); they can go later, see `OLD` in `tools/build.mjs`.
+- TAKEN BACK on 28 Dec 2026, on the owner's order ("a million times worse", "turn everything back to how it was, we are gonna do it again later"). `main` = 356391b = `index.html`, `css`, `js` of ab2d3f3, checked online file by file (16 of 16). The quality round is NOT live; it stays in this branch.
+- What the owner saw (his laptop, Chrome, full screen 1920 wide, real page, slow line, first visit): (1) the tower very blurry and blocky, also while turned to other sides; (2) opening the kitchen of A-13-01: only a brown blur with the buttons on it; (3) the kitchen itself, later, soft; (4) floor from above: soft ground and cars, a jagged light path. The second visit was "a bit better but still so many errors".
+- LESSON for the next try: all tests before "go live" ran from a fast local server. Test on the real address, first visit, empty cache, 5 Mbit/s and slower, at 1920x1080, and compare side by side with the old page. Never show the tiny pictures large. Let the owner look at the test address BEFORE anything goes live.
+- Line measured on 28 Dec from the owner's laptop: GitHub 0.4 to 4.3 Mbit/s, first byte 0.7 to 2.0 s, two visits with a 503 for a picture (`3d/up/blue/mini-w.webp`, `3d/homes/C1/lm/shell_in.webp`), old page: floor after 34 s, room 25 s; Cloudflare 3.3 to 8.9 Mbit/s, first byte 0.07 to 0.3 s (3 tries each).
+- CLOUDFLARE (the owner's order, 28 Dec): folder `arberia-cloudflare` next to this one = the OLD page ab2d3f3, same files and names, only the share address in `index.html` changed, plus `_headers` (big files 30 days). Name `arberia-heights`, account of the agency. Tested locally in Chrome and WebKit, no errors. Not uploaded yet: needs wrangler and the owner's sign-in. Do not use `tools/build.mjs` for the old page: it leaves out files the old page needs.
+- It was live from 27 Dec 23:40 to 28 Dec 01:17: `main` 00636b8, with `index.html`, `css`, `js` of this branch at f0cb722. The page before it: ab2d3f3. The old picture files are still there on purpose (visitors with the old page open); they can go later, see `OLD` in `tools/build.mjs`.
 - NOT LIVE YET: the fix in `js/app.js` `handOver` (28 Dec): on a slow line the sharp first picture of the tower was swapped for the small soft one after 2 s. Now it stays until the canvas is just as sharp. Test: `LATE=9000 node scripts/q_slow.mjs 8130 1366 768 OUT`. The page before the quality round had the same fault.
 
 ## Points
@@ -18,7 +23,7 @@ This file is only in the branch, never on the live page. Newest state first.
 - [x] 5 Loading, versions, `_headers`, DEPLOY.md
 - [x] 6 Small visible things
 - [x] 7 Tests (see REPORT.md, also for what is not reached)
-- [x] 8 Test address, REPORT.md. LIVE since 27 Dec 2026, 23:40 (Kosovo time), the owner wrote "go live"
+- [x] 8 Test address, REPORT.md. Was live from 27 Dec 2026, 23:40 (Kosovo time), taken back on 28 Dec, 01:17, on the owner's order
 
 ## Log
 ### 1 Tower (27 Dec)

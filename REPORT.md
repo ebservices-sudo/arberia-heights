@@ -1,6 +1,6 @@
 # Arbëria Heights: report of the quality round
 
-This file is only in the branch `quality-round`, never on the live page. "Now" went live on 27 Dec 2026 (`main` 00636b8). The page before was ab2d3f3.
+This file is only in the branch `quality-round`, never on the live page. "Now" went live on 27 Dec 2026 and was TAKEN BACK on 28 Dec 2026: the owner saw blurry pictures on the real page and found it much worse than before. The live page is ab2d3f3 again. The numbers below come mostly from a fast local server and do not show what a first visitor on a slow line sees; see the top of PROGRESS.md.
 "Before" is the live page. "Now" is this branch, on the test address.
 
 Measured on two computers:
