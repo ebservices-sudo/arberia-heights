@@ -177,9 +177,7 @@ figcaption{font-size: 13px; color: var(--muted); margin-top: 10px;}
 .mpin{width: 18px; height: 18px; background: var(--text); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--text), 0 6px 16px rgba(0, 0, 0, .25);}
 .mpin-l{background: var(--text); color: #fff; font: 500 13px var(--f-body); padding: 6px 10px; white-space: nowrap;}
 .leaflet-container{font-family: var(--f-body); background: #ececea;}
-.leaflet-tile-pane{opacity: .9;}
-/* only when the page could not paint the tiles grey itself (js/site.js) */
-img.leaflet-tile{filter: grayscale(1) brightness(1.06) contrast(.82) !important;}
+.leaflet-tile-pane{filter: grayscale(1) brightness(1.06) contrast(.82); opacity: .9;}
 @media (max-width: 960px){.loc{grid-template-columns: 1fr;}
 .map{min-height: 340px;}}
 .tl{margin-bottom: 40px;}
