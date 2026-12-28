@@ -167,7 +167,9 @@ addEventListener('popstate',e=>{const st=e.state?.st;if(own){own=false;if(urlUp!
  if(!st){/* a link inside the page, or an address typed by hand */STEPS=[0];history.replaceState({st:[0]},'',location.href);if(!follow(location.hash)&&B.dataset.at!='tower')shut();return}
  if(st.length>=STEPS.length){if(st.length==STEPS.length)return;own=true;urlUp=null;return history.go(STEPS.length-st.length)}   /* forward: stay here */
  STEPS=st;if(!upping)stepUp()});
-async function stepUp(){upping=true;try{for(let n=0;n<8;n++){for(let i=0;i<80&&moving;i++)await wait(50);const s=B.dataset.at;if(LV[s]<=STEPS[STEPS.length-1])break;if(s=='plan')closePlan();else if(s=='room')await leave();else if(s=='home'&&STEPS[STEPS.length-1]>0)toFloor();else await out()}}finally{upping=false;flush()}}
+/* from a home to its floor, also while the 3D of the home is still on its way */
+const homeUp=()=>PIC?(PIC.home=null,V?.select(null),SHOT.style.transform='',at('floor'),setPins()):toFloor();
+async function stepUp(){upping=true;try{for(let n=0;n<8;n++){for(let i=0;i<80&&moving;i++)await wait(50);const s=B.dataset.at;if(LV[s]<=STEPS[STEPS.length-1])break;if(s=='plan')closePlan();else if(s=='room')await leave();else if(s=='home'&&STEPS[STEPS.length-1]>0)homeUp();else await out()}}finally{upping=false;flush()}}
 
 /* ---- which screen is open ---- */
 let backY=null;   // where on the page the visitor was when a home was opened from further down
@@ -322,7 +324,7 @@ async function enter(i=1){wantOut=false;if(moving||!V&&!PIC||B.dataset.at!='home
 async function leave(){if(moving){if(B.dataset.at=='room'){wantOut=true;outNow?.()}return}wantOut=false;moving=true;snap();C.style.opacity=0;HOLD.style.transformOrigin='50% 46%';const first=slide({transform:'none',opacity:1},{transform:'scale(.93)',opacity:1},360);B.classList.remove('full');$('#roomPic').classList.remove('on');await V.walk(false).catch(e=>console.warn(e));at('home');V.size();V.go(0,1);await steady(3,500);C.style.opacity=1;await first;await slide({transform:'scale(.93)',opacity:1},{transform:'scale(.62)',opacity:0},420);setPins();moving=false}
 const step=d=>{if(!V||PIC)return;const n=V.meta.pins.length,go=i=>(i-1+d+n)%n+1;if(V.inside||V.peeking)return V.choose(go(V.room));/* the first room is still coming: the picture of the wished room at once, the 3D goes there when it is ready */if(moving&&B.dataset.at=='room'){goal=go(goal);$('#roomPic').src=roomPic(goal);name(goal)}};
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#close').onclick=leave;$('#full').onclick=()=>{B.classList.toggle('full');V.size()};$('#enter').onclick=()=>enter(1);
-$('#back').onclick=()=>{const s=B.dataset.at;if(moving)return;if(s=='home')return PIC?(PIC.home=null,V?.select(null),SHOT.style.transform='',at('floor'),setPins()):toFloor();if(s!='plan')return out();if(SHEET.home&&from3d!='home')openPlan(FLOOR);else closePlan()};
+$('#back').onclick=()=>{const s=B.dataset.at;if(moving)return;if(s=='home')return homeUp();if(s!='plan')return out();if(SHEET.home&&from3d!='home')openPlan(FLOOR);else closePlan()};
 /* the name at the top: always the start of the page */
 $('#home').onclick=async e=>{e.preventDefault();if(moving)return;if(B.dataset.at=='tower')return scrollTo({top:0,behavior:calm?'instant':'smooth'});if(B.dataset.at=='room')await leave();await shut(0)};
 addEventListener('keydown',e=>{if(e.key!='Escape')return;if(!list.hidden)showList(false);else if(B.dataset.at=='room')B.classList.contains('full')?$('#full').click():leave();else if(B.dataset.at!='tower')$('#back').click()});
@@ -338,7 +340,9 @@ addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(!a||e
 function follow(h){const m=h.match(/^#floor\/(\d+)/),q=h.match(/^#apartment\/([\w-]+)(\/plan)?/);if(m){const n=+m[1];if(n<1||n>S.project.floors)return false;pick(n);return true}if(q){DATA.then(()=>{const f=flat(q[1]);if(f)q[2]?openPlan(f.floor,f.id):openHome(f.id)});return true}return false}
 
 /* ---- start ---- */
-build();setTime(2);placeTime();history.replaceState({st:[0]},'',location.href);
+build();setTime(2);placeTime();
+/* somebody comes back from the form on the website, or reloads: the steps that are in the history already are kept, so "back" leads up and out as before */
+{const s=history.state?.st;if(s?.length>1&&/^#(floor|apartment)\//.test(location.hash)){STEPS=s;pageUrl=location.pathname+location.search}else history.replaceState({st:[0]},'',location.href)}
 placeScale();knob();greet();requestAnimationFrame(loop);
 /* the first picture is already on the screen; the same file becomes the first sharp one of the tower */
 for(let i=0;i<(LITE?4:6);i++)loader();

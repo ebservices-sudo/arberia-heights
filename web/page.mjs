@@ -48,14 +48,14 @@ export function page(S,F,css){const p=S.project,c=S.copy,T=S.types,K=Object.keys
  <div class="ex-main">${pic('night-w','max(100vw, 160svh)','The tower at night with warm lights in the windows',{phone:['night-q','100vw'],cls:'fillp'})}
   <div class="ex-text"><h2 id="ex-h">${esc(c.exploreH)}</h2><p>${esc(c.exploreP)}</p><a class="pill warm big" href="${tour}/">Explore in 3D</a></div></div>
  <div class="ex-two">
-  <a class="ex-a" href="${tour}/#floor/14">${pic('floor','(max-width:760px) 100vw, 66vw','One floor from above: six apartments with their rooms and furniture',{cls:'rv'})}<span>Every floor from above</span></a>
+  <a class="ex-a" href="${tour}/#floor/14">${pic('floor','(max-width:760px) 125vw, 66vw','One floor from above: six apartments with their rooms and furniture',{cls:'rv'})}<span>Every floor from above</span></a>
   <a class="ex-b" href="${tour}/#apartment/A-14-01">${pic('room','(max-width:760px) 62vw, 30vw','A living room in the evening, as you see it in the 3D',{cls:'rv'})}<span>Every room from inside</span></a>
  </div>
 </section>
 
 <section id="apartments" aria-labelledby="ty-h">
  <div class="lead-in"><h2 id="ty-h">${esc(c.typesH)}</h2><p>${esc(c.typesP)}</p></div>
- <ul class="types">${K.map(k=>{const t=T[k];return`<li><a href="#list" data-t="${k}">${pic(TP[k]??t.img,'(max-width:760px) 78vw, 25vw',`${t.label}: ${t.line}`,{cls:'rv'})}<h3>${esc(t.label)}</h3><p class="t1">${m2(t)} m²</p><p class="t2">from ${eur(t.from)}</p><p class="t3">${esc(t.line)}</p></a></li>`}).join('')}</ul>
+ <ul class="types">${K.map(k=>{const t=T[k];return`<li><a href="#list" data-t="${k}">${pic(TP[k]??t.img,'(max-width:760px) 66vw, 25vw',`${t.label}: ${t.line}`,{cls:'rv'})}<h3>${esc(t.label)}</h3><p class="t1">${m2(t)} m²</p><p class="t2">from ${eur(t.from)}</p><p class="t3">${esc(t.line)}</p></a></li>`}).join('')}</ul>
 </section>
 
 <section id="list" aria-labelledby="li-h">
@@ -70,11 +70,11 @@ export function page(S,F,css){const p=S.project,c=S.copy,T=S.types,K=Object.keys
 
 <section id="inside" aria-labelledby="in-h">
  <div class="in-t"><h2 id="in-h">${esc(c.interiorsH)}</h2><p>${esc(c.interiorsP)}</p></div>
- ${inside(0,'(max-width:760px) 100vw, 68vw','g0')}${inside(1,'(max-width:760px) 100vw, 58vw','g1')}${inside(3,'(max-width:760px) 50vw, 32vw','g2')}${inside(2,'(max-width:760px) 50vw, 100vw','g3')}${inside(4,'(max-width:760px) 100vw, 80vw','g4')}
+ ${inside(0,'(max-width:760px) 178vw, 73vw','g0')}${inside(1,'(max-width:760px) 134vw, 68vw','g1')}${inside(3,'(max-width:760px) 94vw, 56vw','g2')}${inside(2,'(max-width:760px) 112vw, 100vw','g3')}${inside(4,'(max-width:760px) 114vw, 84vw','g4')}
 </section>
 
 <section id="building" aria-labelledby="bu-h">
- <figure>${pic('lobby','(max-width:760px) 100vw, 46vw','The lobby entrance under its slim steel canopy, with stone cladding and a warm lobby behind the glass',{cls:'rv fillp'})}<figcaption>The lobby entrance on the street side</figcaption></figure>
+ <figure>${pic('lobby','(max-width:760px) 100vw, 62vw','The lobby entrance under its slim steel canopy, with stone cladding and a warm lobby behind the glass',{cls:'rv fillp'})}<figcaption>The lobby entrance on the street side</figcaption></figure>
  <div class="bu-t"><h2 id="bu-h">${esc(c.buildingH)}</h2><p class="lead">${esc(c.buildingP)}</p><ul>${S.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
 </section>
 
