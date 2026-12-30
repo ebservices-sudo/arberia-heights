@@ -51,6 +51,15 @@ Own code of the website: about 35 KB packed including the floor plans (limit 80 
 - Google phone test: 96 now and then, because two tower files loaded beside the first picture. They start after it now. Three runs: 100, 100, 100. Computer 100.
 - Checks: 74 and 14, all good. `arberia-heights` unchanged.
 
+## 30 Dec 2026, third round (3D site only)
+- Skipped animation: the first still picture lay over the tower and did not move while the camera came closer under it. Now it moves along. The flight takes 1.35 s on phones and 1.6 s on computers (before 0.85 and 1.1 s).
+- An apartment opened from the tower or the list had only a cross-fade. Now it is one flight straight to the home. The penthouse picture always covers the whole screen.
+- Stops: large pictures wait until a movement is over. In Chrome and Edge on a computer they are handed over in parts. Safari and phones get them in one piece, parts were much slower there.
+- Graphics memory: only the light of the chosen time of day stays on the card. A home needs about 2.2 GB instead of 4.3 GB in Chrome's graphics process. New light after moving the slider on a floor: sharp after 1.5 to 2 s.
+- Checks on the live link: 74 and 14, all good; Google 100 on phone and computer; `arberia-heights` unchanged.
+- Open: a few short stops (up to about 0.2 s) when a room is entered. During the tests a test browser closed itself a few times, once also with the version before. Repeating the same tests did not bring it back, the cause is not proven.
+- Safari engine on Windows: the real 3D takes over from the picture after 8 to 10 s, before this round after about 7 s.
+
 ## Not reached, not tested
 - Google PageSpeed was run on 30 Dec 2026, see the next part.
 - No real iPhone and no real Android phone. The Safari engine on Windows cannot show AVIF, it was tested with WebP.
