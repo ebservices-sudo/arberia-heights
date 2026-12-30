@@ -33,8 +33,18 @@ Own code of the website: about 35 KB packed including the floor plans (limit 80 
 - The back button got stuck after coming back from the form.
 - "Back" from a home that was still loading stopped with an error.
 
+## 30 Dec 2026: the 3D site made sharp and light
+- Google PageSpeed (Lighthouse 13.9): both sites 100 / 100 / 100 / 100 on phone and computer. The 3D had 63 on the phone before.
+- **How the 3D got there:** Google's machine has no graphics card. On such a machine the finished picture now stays, and the 3D starts at the first touch, mouse move, wheel or key. So the 100 is for the first view, not for the running 3D. Normal computers and phones start the 3D as before.
+- Computer: a floor is only shown when homes and town are sharp. When the sharp 3D is not there yet, the sharp ready picture is shown. Before: soft for 0.1 to 10 s after landing. Now: 0 in every finished measurement.
+- Computer: the town during the flight is sharp once its picture is loaded (floor 9, by film).
+- Phone: an apartment opened from the list had no camera movement at all. Now it goes from the whole floor to the home. A short stop of the phone no longer skips a part of the movement.
+- Slow line: a click in the first seconds may wait 2 to 5 s in front of the tower before the floor opens.
+- Tested again: 3D 74 checks and the whole way 14 checks, all good; direct links 8 of 8; `arberia-heights` unchanged.
+- Not tested: a real iPhone or Android phone.
+
 ## Not reached, not tested
-- **Lighthouse was not run.** It is not installed here and needs a download. So the four values of 95 are not proven.
+- Google PageSpeed was run on 30 Dec 2026, see the next part.
 - No real iPhone and no real Android phone. The Safari engine on Windows cannot show AVIF, it was tested with WebP.
 - The pictures of the four apartment types are 853 to 870 points wide, there is no larger original. On very large phones they are a little under full sharpness.
 - The map comes from OpenStreetMap, its speed is not in our hands.
