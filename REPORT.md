@@ -43,6 +43,14 @@ Own code of the website: about 35 KB packed including the floor plans (limit 80 
 - Tested again: 3D 74 checks and the whole way 14 checks, all good; direct links 8 of 8; `arberia-heights` unchanged.
 - Not tested: a real iPhone or Android phone.
 
+## 30 Dec 2026, second round
+- Pictures on the room markers: they waited behind the large files of the home (48 s on a slow line). Now they come first: there after 0.3 s on the live link.
+- Flight into a floor: a click before everything was loaded crept for 1.1 to 1.7 s and then jumped. Now one movement, about 1.1 s.
+- Rooms: new folder `tour/3d/front`, one sharp first view for each of the 65 rooms at 4 times of day (260 files, 33 MB, about 124 KB each, taken by the 3D itself with `?shoot`). It lies in the middle of the all-round picture until the real room is there. After turning far to the side, the rest is still softer until then.
+- Home from above: the 3D takes over from the ready picture sooner, other files wait.
+- Google phone test: 96 now and then, because two tower files loaded beside the first picture. They start after it now. Three runs: 100, 100, 100. Computer 100.
+- Checks: 74 and 14, all good. `arberia-heights` unchanged.
+
 ## Not reached, not tested
 - Google PageSpeed was run on 30 Dec 2026, see the next part.
 - No real iPhone and no real Android phone. The Safari engine on Windows cannot show AVIF, it was tested with WebP.
